@@ -62,7 +62,7 @@ export async function registerForPushNotifications({ ask }: { ask: boolean }): P
     const projectId =
       Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
     if (!projectId) {
-      console.warn('No EAS projectId — run `npx eas-cli@latest init` to enable push notifications.');
+      console.warn('No EAS projectId: run `npx eas-cli@latest init` to enable push notifications.');
       return null;
     }
     const { data } = await Notifications.getExpoPushTokenAsync({ projectId });

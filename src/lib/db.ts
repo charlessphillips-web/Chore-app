@@ -123,7 +123,7 @@ export async function createHouse(uid: string, username: string, name: string, a
       return houseDoc.id;
     }
   }
-  throw new Error('Could not create a unique house code — please try again.');
+  throw new Error('Could not create a unique house code. Please try again.');
 }
 
 export async function joinHouse(uid: string, username: string, rawCode: string): Promise<string> {
@@ -667,7 +667,7 @@ export async function requestChore(opts: {
   if (!assignee) {
     throw new Error(opts.members.length > 1
       ? 'Nobody else can be asked right now: everyone else is away or doesn’t use this one.'
-      : "You're the only one in the house so far — share your house code first!");
+      : "You're the only one in the house so far. Share your house code first.");
   }
 
   const reqRef = doc(collection(db, 'houses', house.id, 'requests'));

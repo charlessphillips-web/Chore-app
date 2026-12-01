@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Celebration as C } from '../lib/celebrate';
 import { haptics } from '../lib/haptics';
-import { colors, fonts, tint } from './theme';
+import { colors, tint } from './theme';
 
 const KEY = 'rotawise.celebrations';
 let enabled = true;
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   line: { fontSize: 20, fontWeight: '600', color: colors.text, textAlign: 'center', marginTop: 2 },
   barBlock: { alignSelf: 'stretch', gap: 6, marginTop: 18 },
   barTop: { flexDirection: 'row', justifyContent: 'space-between' },
-  label: { fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1, color: colors.muted, textTransform: 'uppercase' },
+  label: { fontSize: 10, letterSpacing: 0, color: colors.muted },
   track: { height: 8, borderRadius: 4, borderCurve: 'continuous' as const, backgroundColor: colors.line, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 4, borderCurve: 'continuous' },
   btn: { alignSelf: 'stretch', backgroundColor: colors.primary, borderRadius: 12, borderCurve: 'continuous' as const, paddingVertical: 13, alignItems: 'center', marginTop: 18 },

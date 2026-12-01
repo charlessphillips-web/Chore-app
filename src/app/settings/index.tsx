@@ -5,7 +5,7 @@ import { useApp } from '../../context/AppContext';
 import { deleteAccount, isAppOwner, leaveHouse } from '../../lib/db';
 import { signOutUser } from '../../lib/account';
 import { Button, confirm, Icon, Label, ListGroup, ListRow, Loading, notify, Screen, Title, Toggle } from '../../components/ui';
-import { resetTips, Tip } from '../../components/Tip';
+import { Tip } from '../../components/Tip';
 import { Avatar } from '../../components/Avatar';
 import { haptics } from '../../lib/haptics';
 import { celebrations } from '../../components/Celebration';
@@ -211,7 +211,6 @@ export default function SettingsIndex() {
         <ListRow icon="information-circle-outline" title="How Rotawise works" onPress={() => router.push('/how-it-works')} />
         <ListRow icon="shield-checkmark-outline" title="Privacy policy" subtitle="What we collect and why" onPress={() => router.push('/privacy')} />
         <ListRow icon="document-text-outline" title="Terms of use" subtitle="The rules for using Rotawise" onPress={() => router.push('/terms')} />
-        <ListRow icon="bulb-outline" title="Show tips again" subtitle="The first-time tips on each tab" onPress={() => { resetTips(); notify('Done', 'Tips will show again on each tab.'); }} />
         <ListRow icon="bug-outline" title="Report a bug" subtitle="Something not working? Tell us" onPress={() => router.push({ pathname: '/settings/feedback', params: { type: 'bug' } })} />
         <ListRow icon="bulb-outline" title="Make a suggestion" subtitle="Ideas to make Rotawise better" onPress={() => router.push({ pathname: '/settings/feedback', params: { type: 'suggestion' } })} />
       </ListGroup>

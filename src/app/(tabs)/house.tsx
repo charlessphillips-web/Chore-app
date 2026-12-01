@@ -3,91 +3,113 @@ import { router } from 'expo-router';
 import { useApp } from '../../context/AppContext';
 import { Feed } from '../../components/Feed';
 import { YourHouseToday } from '../../components/YourHouseToday';
-import { tillLabel } from '../../lib/away';
+import { awayDaysBetween, tillLabel } from '../../lib/away';
+import { currentStreak, seedStreak } from '../../lib/streak';
 import { WEB_URL } from '../../lib/legal';
 import { nextCollections, scheduleLabel } from '../../lib/bins';
-import { Button, Card, HouseName, Icon, Label, Loading, Screen } from '../../components/ui';
-import { Tip } from '../../components/Tip';
+import { haptics } from '../../lib/haptics';
+import { Icon, Loading, Screen, Section, Title } from '../../components/ui';
 import { Avatar } from '../../components/Avatar';
-import { colors, fonts, space, type } from '../../components/theme';
+import { Tap } from '../../components/Tap';
+import { colors, fonts, soft } from '../../components/theme';
 
+/** House: what needs doing today, who's in the house (ranked), bin days, then the activity feed. */
 export default function HouseTab() {
   const { user, house, members, isAdmin } = useApp();
   if (!user || !house) return <Loading />;
 
-  const share = () =>
+  const share = () => {
+    haptics.tap();
     Share.share({ message: `Join our house "${house.name}" on Rotawise with code: ${house.code}\n${WEB_URL}` });
-  const sorted = [...members].sort((a, b) => a.joinedAt - b.joinedAt);
+  };
+  const now = new Date().getTime();
+  const pts = (m: (typeof members)[number]) => m.points ?? m.totalCompleted;
+  const ranked = [...members].sort((a, b) => pts(b) - pts(a));
+  const place = (i: number) => ranked.findIndex((m) => pts(m) === pts(ranked[i])) + 1;
+  const ordinal = (n: number) => `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10 > 3 || [11, 12, 13].includes(n % 100) ? 0 : n % 10] ?? 'th'}`;
 
   return (
     <Screen>
-      <HouseName name={house.name} />
+      <View style={styles.codeRow}>
+        <Text style={styles.codeLabel}>
+          House code <Text style={styles.code} selectable>{house.code}</Text>
+        </Text>
+        <Tap scaleTo={0.94} onPress={share} accessibilityRole="button" accessibilityLabel="Share the house code" hitSlop={8}>
+          <Text style={styles.link}>Share</Text>
+        </Tap>
+      </View>
+      <Title>House</Title>
+
       <YourHouseToday />
-      <Tip id="house">Share the house code with your housemates so they can join. Tap any activity to see its photo.</Tip>
 
-      <Card style={{ alignItems: 'center' }}>
-        <Text style={type.label}>House code</Text>
-        <Text style={styles.code} selectable accessibilityLabel={house.code}>{house.code}</Text>
-        <Button title="Share code" icon="share-outline" variant="secondary" onPress={share} style={{ alignSelf: 'stretch' }} />
-      </Card>
-
-      <Label>Bin days</Label>
-      {house.bins.length === 0 && (
-        <Card>
-          <Text style={type.small}>
-            {isAdmin ? 'No bin days yet. Add them in Settings → Bin days, and everyone is reminded on bin night until someone takes them out.' : 'No bin days yet. Ask your house admin to add them in Settings → Bin days.'}
-          </Text>
-          {isAdmin && <Button title="Set bin days" icon="trash-outline" variant="secondary" onPress={() => router.push('/settings/bins')} />}
-        </Card>
-      )}
-      {house.bins.length > 0 && (
-        <>
-          <Card style={{ paddingVertical: space.sm }}>
-            {house.bins.map((b, i) => {
-              const [n] = nextCollections(b, new Date(), 1);
-              return (
-                <View key={b.id} style={[styles.row, i < house.bins.length - 1 && styles.divider]}>
-                  <Icon name="trash-outline" size={18} color={colors.muted} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={type.body}>{b.name}</Text>
-                    <Text style={type.small}>{scheduleLabel(b)}{n ? ` · next ${n.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}` : ''}</Text>
-                  </View>
-                </View>
-              );
-            })}
-          </Card>
-        </>
-      )}
-
-      <Label>Housemates ({members.length})</Label>
-      <Card style={{ paddingVertical: space.sm }}>
-        {sorted.map((m, i) => (
-          <View key={m.uid} style={[styles.row, i < sorted.length - 1 && styles.divider]}>
-            <Avatar avatar={m.avatar} name={m.username} size={34} />
-            <View style={{ flex: 1 }}>
-              <Text style={type.body}>{m.username}{m.uid === user.uid ? ' (you)' : ''}</Text>
-              {m.away && <Text style={type.small}>✈️ Away till {tillLabel(m.aways, new Date().getTime())}</Text>}
+      <Section>Housemates</Section>
+      <View style={styles.group}>
+        {ranked.map((m, i) => {
+          const me = m.uid === user.uid;
+          const weeks = currentStreak(seedStreak(m.streak, m.lastCompletedAt), now, (a, b) => awayDaysBetween(m.aways, a, b));
+          const sub = [
+            `${pts(m)} point${pts(m) === 1 ? '' : 's'}`,
+            m.away ? `away till ${tillLabel(m.aways, now)}` : weeks >= 2 ? `${weeks}-week streak` : null,
+            m.uid === house.adminUid ? 'admin' : null,
+          ].filter(Boolean).join(' · ');
+          return (
+            <View key={m.uid} style={[styles.row, i > 0 && styles.divider]}>
+              <Avatar avatar={m.avatar} name={m.username} size={34} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.name, me && { color: colors.you }]}>{me ? 'You' : m.username}</Text>
+                <Text style={styles.sub}>{sub}</Text>
+              </View>
+              {!m.notifOn && <Icon name="notifications-off-outline" size={15} color={colors.faint} />}
+              {members.length > 1 && <Text style={styles.place}>{ordinal(place(i))}</Text>}
             </View>
-            {m.uid === house.adminUid && <Text style={styles.admin}>ADMIN</Text>}
-            <Icon
-              name={m.notifOn ? 'notifications' : 'notifications-off-outline'}
-              size={16}
-              color={m.notifOn ? colors.text : colors.muted}
-            />
-          </View>
-        ))}
-      </Card>
+          );
+        })}
+      </View>
 
-      <Label>House feed</Label>
+      <Section right={isAdmin ? (
+        <Tap scaleTo={0.94} onPress={() => { haptics.tap(); router.push('/settings/bins'); }} accessibilityRole="button" hitSlop={8}>
+          <Text style={styles.link}>{house.bins.length ? 'Edit' : 'Set up'}</Text>
+        </Tap>
+      ) : undefined}>Bin days</Section>
+      <View style={styles.group}>
+        {house.bins.length === 0 ? (
+          <View style={styles.row}>
+            <Text style={styles.sub}>
+              {isAdmin ? 'Add your bin days and everyone gets reminded on bin night.' : 'Your house admin can add bin days.'}
+            </Text>
+          </View>
+        ) : house.bins.map((b, i) => {
+          const [n] = nextCollections(b, new Date(), 1);
+          return (
+            <View key={b.id} style={[styles.row, i > 0 && styles.divider]}>
+              <View style={[styles.icon, { backgroundColor: soft(colors.success) }]}>
+                <Icon name="trash-outline" size={17} color={colors.success} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.name}>{b.name}</Text>
+                <Text style={styles.sub}>{scheduleLabel(b)}{n ? ` · next ${n.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}` : ''}</Text>
+              </View>
+            </View>
+          );
+        })}
+      </View>
+
+      <Section>Activity</Section>
       <Feed />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  code: { fontSize: 40, fontFamily: fonts.mono, letterSpacing: 6, color: colors.text, marginVertical: space.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 12 },
-  divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
-  admin: { fontSize: 10, fontFamily: fonts.mono, color: colors.muted, letterSpacing: 1.2 },
-  thumb: { width: 52, height: 52, borderRadius: 8, borderCurve: 'continuous' },
+  codeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  codeLabel: { fontSize: 14, fontWeight: '500', color: colors.muted },
+  code: { fontFamily: fonts.mono, letterSpacing: 2, color: colors.text },
+  link: { fontSize: 15, color: colors.brand },
+  group: { backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden', marginTop: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, paddingHorizontal: 14 },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  icon: { width: 32, height: 32, borderRadius: 9, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+  name: { fontSize: 16, fontWeight: '500', color: colors.text },
+  sub: { fontSize: 13, color: colors.muted, marginTop: 1 },
+  place: { fontSize: 15, color: colors.muted },
 });

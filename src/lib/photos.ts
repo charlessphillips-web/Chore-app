@@ -45,8 +45,9 @@ export async function takeChorePhoto(): Promise<ChorePhoto | null> {
     full = await toJpegBase64(uri, w, q);
     if (full.length <= MAX_FULL_BYTES) break;
   }
-  if (full.length > MAX_FULL_BYTES) throw new Error('That photo is too large — try again.');
-  const thumb = await toJpegBase64(uri, 240, 0.5);
+  if (full.length > MAX_FULL_BYTES) throw new Error('That photo is too large. Try again.');
+  // 400px wide: sharp enough to show big in the house feed, still small (~30KB).
+  const thumb = await toJpegBase64(uri, 400, 0.5);
   return { previewUri: `data:image/jpeg;base64,${thumb}`, thumb, full };
 }
 
@@ -60,7 +61,7 @@ async function smallJpeg(uri: string): Promise<string> {
     const data = await toJpegBase64(uri, w, q);
     if (data.length <= MAX_BEFORE_BYTES) return data;
   }
-  throw new Error('That photo is too large — try again.');
+  throw new Error('That photo is too large. Try again.');
 }
 
 /** A "before" photo: from the camera now, or (`fromLibrary`) one already taken. Base64 JPEG, or null if cancelled. */
@@ -88,7 +89,7 @@ export async function pickFromLibrary(): Promise<string | null> {
     const data = await toJpegBase64(uri, w, q);
     if (data.length <= MAX_FULL_BYTES) return data;
   }
-  throw new Error('That photo is too large — try another.');
+  throw new Error('That photo is too large. Try another.');
 }
 
 /** A picture picked for a profile photo, before it's cropped. */

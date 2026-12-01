@@ -5,7 +5,7 @@ import { ageBars, countSince, daily, eventTotals, funnel, signupsByWeek, tally, 
 import { EVENTS } from '../../lib/analytics';
 import { formatPrice } from '../../lib/money';
 import { Button, ErrorText, Label, Loading, Screen, Subtitle } from '../../components/ui';
-import { colors, fonts, type } from '../../components/theme';
+import { colors, type } from '../../components/theme';
 
 const DAY = 86_400_000;
 
@@ -178,5 +178,5 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous' as const, padding: 14, gap: 12 },
   track: { height: 6, backgroundColor: colors.line, borderRadius: 3, borderCurve: 'continuous' as const, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: colors.text, borderRadius: 3, borderCurve: 'continuous' },
-  num: { fontFamily: fonts.mono, fontSize: 11, color: colors.muted },
+  num: { fontSize: 11, color: colors.muted },
 });

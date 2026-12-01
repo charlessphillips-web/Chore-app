@@ -12,7 +12,7 @@ import { haptics } from '../../lib/haptics';
 import type { ChoreOffer } from '../../lib/types';
 import { Avatar } from '../../components/Avatar';
 import { Icon, Label, Loading, Screen, timeAgo, Title } from '../../components/ui';
-import { colors, fonts } from '../../components/theme';
+import { colors } from '../../components/theme';
 import { Tap } from '../../components/Tap';
 import { SkeletonCard, SkeletonList } from '../../components/Skeleton';
 import { Item } from '../../components/Motion';
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   wallet: { flexDirection: 'row', justifyContent: 'space-between' },
   highlight: { borderWidth: 1.5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  label: { fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.2, color: colors.muted, textTransform: 'uppercase' },
+  label: { fontSize: 10, letterSpacing: 0, color: colors.muted },
   money: { fontSize: 30, fontWeight: '700', letterSpacing: -1, color: colors.text },
   title: { fontSize: 16, fontWeight: '600', color: colors.text },
   sub: { fontSize: 13, color: colors.muted, marginTop: 2 },

@@ -2,7 +2,7 @@ import { Image, Text, View } from 'react-native';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { BGS, HAIR_COLORS, isLightBg, SKINS, type Avatar as AvatarData, type CharacterAvatar } from '../lib/avatar';
 import { jpegUri } from '../lib/photos';
-import { colors, fonts } from './theme';
+import { colors } from './theme';
 
 const INK = '#111111';
 
@@ -21,7 +21,7 @@ export function Avatar({ avatar, name, size = 40 }: { avatar: AvatarData | null 
   }
   return (
     <View style={[round, { backgroundColor: colors.cardRaised, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line }]}>
-      <Text style={{ fontFamily: fonts.mono, fontSize: size * 0.42, color: colors.text }}>
+      <Text style={{ fontSize: size * 0.42, color: colors.text }}>
         {(name.trim()[0] ?? '?').toUpperCase()}
       </Text>
     </View>

@@ -13,7 +13,7 @@ import { PayChoicePicker, usePayChoice } from '../../components/PayChoicePicker'
 import {
   Button, Card, confirm, BigNumber, ErrorText, Input, Label, Loading, notify, Screen, Subtitle, Title,
 } from '../../components/ui';
-import { colors, fonts, space, type } from '../../components/theme';
+import { colors, space, type } from '../../components/theme';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -70,7 +70,7 @@ export default function OfferScreen() {
     };
     return (
       <Screen edges={['left', 'right']}>
-        <Stack.Screen options={{ title: 'PAY SOMEONE TO DO IT' }} />
+        <Stack.Screen options={{ title: 'Pay someone to do it' }} />
         <Title>{request.choreName}</Title>
         <Subtitle>
           Offer your housemates money to do this for you. They can accept your price or make one counter offer each.
@@ -78,7 +78,7 @@ export default function OfferScreen() {
         <Label>Your price</Label>
         {priceBox}
         <Text style={type.small}>
-          You get the leaderboard point once it&apos;s been checked and you&apos;ve paid. You pay them directly —
+          You get the leaderboard point once it&apos;s been checked and you&apos;ve paid. You pay them directly.
           Rotawise never holds money.
         </Text>
         <ErrorText>{error}</ErrorText>
@@ -102,7 +102,7 @@ export default function OfferScreen() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <Stack.Screen options={{ title: 'CHORE OFFER' }} />
+      <Stack.Screen options={{ title: 'Chore offer' }} />
       <Text style={type.label}>{offer.choreName}</Text>
       <BigNumber value={price$} size={56} />
       <Text style={type.small}>
@@ -253,7 +253,7 @@ function PriceInput({ value, onChange }: { value: string; onChange: (v: string) 
         placeholder="3.00"
         keyboardType="decimal-pad"
         accessibilityLabel="Price in pounds"
-        style={{ flex: 1, fontFamily: fonts.mono }}
+        style={{ flex: 1 }}
         maxLength={6}
       />
     </View>
@@ -263,5 +263,5 @@ function PriceInput({ value, onChange }: { value: string; onChange: (v: string) 
 const styles = StyleSheet.create({
   pair: { flexDirection: 'row', gap: space.sm },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  pound: { fontSize: 22, fontFamily: fonts.mono, color: colors.muted },
+  pound: { fontSize: 22, color: colors.muted },
 });

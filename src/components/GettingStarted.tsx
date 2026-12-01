@@ -5,8 +5,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useApp } from '../context/AppContext';
 import { WEB_URL } from '../lib/legal';
 import { haptics } from '../lib/haptics';
-import { Icon } from './ui';
-import { colors, fonts, type } from './theme';
+import { Icon, Section } from './ui';
+import { colors, type } from './theme';
 
 type Step = { key: string; title: string; desc: string; done: boolean; action?: () => void; actionLabel?: string };
 
@@ -53,47 +53,51 @@ export function GettingStarted() {
     AsyncStorage.setItem(key, 'hidden').catch(() => {});
   };
 
+  // Only what's left, next one first. Done steps just count towards the bar.
+  const left = steps.filter((s) => !s.done);
   return (
-    <View style={styles.card} accessibilityLabel="Getting started">
-      <View style={styles.head}>
-        <Text style={type.label}>Getting started</Text>
-        <Text style={styles.count}>{done} of {steps.length}</Text>
-      </View>
-      <View style={styles.bar}><View style={[styles.fill, { width: `${(done / steps.length) * 100}%` }]} /></View>
-      {steps.map((s, i) => {
-        const tappable = !s.done && !!s.action;
-        return (
+    <View accessibilityLabel="Getting started">
+      <Section right={
+        <Pressable accessibilityRole="button" accessibilityLabel="Hide getting started" onPress={hide} hitSlop={8}>
+          <Text style={styles.hide}>Hide</Text>
+        </Pressable>
+      }>Getting started</Section>
+      <View style={styles.group}>
+        <View style={styles.progress}>
+          <View style={styles.bar}><View style={[styles.fill, { width: `${(done / steps.length) * 100}%` }]} /></View>
+          <Text style={styles.count}>{done} of {steps.length}</Text>
+        </View>
+        {left.map((s) => (
           <Pressable
             key={s.key}
-            accessibilityRole={tappable ? 'button' : undefined}
-            accessibilityLabel={s.done ? `${s.title}, done` : s.title}
-            disabled={!tappable}
+            accessibilityRole={s.action ? 'button' : undefined}
+            accessibilityLabel={s.title}
+            disabled={!s.action}
             onPress={() => { haptics.tap(); s.action!(); }}
-            style={({ pressed }) => [styles.row, i > 0 && styles.divider, pressed && { backgroundColor: colors.cardRaised }]}
+            style={({ pressed }) => [styles.row, styles.divider, pressed && { backgroundColor: colors.cardRaised }]}
           >
-            <View style={{ flex: 1, gap: 3 }}>
-              <Text style={[styles.title, s.done && styles.titleDone]}>{s.title}</Text>
-              {!s.done && <Text style={type.small}>{s.desc}</Text>}
+            <View style={styles.circle} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.title}>{s.title}</Text>
+              <Text style={type.small}>{s.desc}</Text>
             </View>
-            {s.done ? <Icon name="checkmark" size={20} color={colors.you} /> : tappable && <Icon name="chevron-forward" size={18} color={colors.muted} />}
+            {s.action && <Icon name="chevron-forward" size={16} color={colors.faint} />}
           </Pressable>
-        );
-      })}
-      <Pressable accessibilityRole="button" accessibilityLabel="Hide getting started" onPress={hide} hitSlop={8} style={{ alignSelf: 'flex-start' }}>
-        <Text style={type.small}>Hide</Text>
-      </Pressable>
+        ))}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 20, borderCurve: 'continuous' as const, padding: 18, gap: 10 },
-  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  count: { fontFamily: fonts.mono, fontSize: 11, color: colors.muted },
-  bar: { height: 3, backgroundColor: colors.line, borderRadius: 2, borderCurve: 'continuous' as const, overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: colors.text },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  group: { backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous' as const, overflow: 'hidden', marginTop: 8 },
+  progress: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
+  bar: { flex: 1, height: 4, backgroundColor: colors.line, borderRadius: 2, borderCurve: 'continuous' as const, overflow: 'hidden' },
+  fill: { height: '100%', backgroundColor: colors.brand },
+  count: { fontSize: 13, color: colors.muted },
+  hide: { fontSize: 15, color: colors.brand },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  title: { fontSize: 16, fontWeight: '600', color: colors.text },
-  titleDone: { color: colors.muted, textDecorationLine: 'line-through', fontWeight: '400' },
+  circle: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.faint },
+  title: { fontSize: 16, fontWeight: '500', color: colors.text },
 });

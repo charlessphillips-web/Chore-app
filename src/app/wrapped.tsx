@@ -10,7 +10,7 @@ import { WEB_URL } from '../lib/legal';
 import { haptics } from '../lib/haptics';
 import { track } from '../lib/analytics';
 import { Icon, Loading, notify } from '../components/ui';
-import { colors, fonts, shade, tint } from '../components/theme';
+import { colors, shade, tint } from '../components/theme';
 
 interface Slide { kicker: string; big?: string; title: string; body?: string; you?: boolean }
 
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   bar: { flex: 1, height: 3, borderRadius: 2, borderCurve: 'continuous' },
   close: { position: 'absolute', right: 18, top: 56, zIndex: 3 },
   body: { flex: 1, justifyContent: 'center', gap: 10 },
-  kicker: { fontFamily: fonts.mono, fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', opacity: 0.8 },
+  kicker: { fontSize: 11, letterSpacing: 0, opacity: 0.8 },
   title: { fontSize: 34, fontWeight: '700', letterSpacing: -1, color: W, lineHeight: 38 },
   big: { fontSize: 96, fontWeight: '700', letterSpacing: -4, lineHeight: 104 },
   text: { fontSize: 17, color: W, opacity: 0.85, lineHeight: 24 },
@@ -153,5 +153,5 @@ const styles = StyleSheet.create({
   ghost: { paddingVertical: 10, alignItems: 'center' },
   ghostText: { color: W, fontSize: 15 },
   hint: { color: W, opacity: 0.7, textAlign: 'center', fontSize: 14 },
-  site: { color: W, opacity: 0.5, textAlign: 'center', fontSize: 12, fontFamily: fonts.mono },
+  site: { color: W, opacity: 0.5, textAlign: 'center', fontSize: 12 },
 });

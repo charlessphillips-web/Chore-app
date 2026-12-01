@@ -78,17 +78,17 @@ export function todayItems(o: TodayInput): TodayItem[] {
     const what = listNames(bw.names);
     const go = bw.names.length > 1 ? 'go' : 'goes';
     if (done) {
-      out.push({ id: 'bins', kind: 'news', title: `${done.userId === me ? 'You' : done.username} took the bins out ✅`, sub: `${what} ${bw.morning ? 'today' : 'tomorrow'}`, url: '/house', score: 30 });
+      out.push({ id: 'bins', kind: 'news', title: `${done.userId === me ? 'You' : done.username} took the bins out`, sub: `${what} ${bw.morning ? 'today' : 'tomorrow'}`, url: '/house', score: 30 });
     } else {
       const req = o.requests.find((r) => r.kind === 'needs' && r.choreKey === BIG_BINS_KEY);
       const mine = req?.assignedTo === me;
       out.push({
         id: 'bins',
         kind: 'bins',
-        title: mine ? 'Your turn: bin night 🗑' : `Bin night 🗑 ${what} ${go} out`,
-        sub: req ? (mine ? `${what} ${go} out ${bw.morning ? 'this morning' : 'tonight'}` : `${req.assignedToName}'s turn`) : `Nobody's on it yet. Anyone can do it.`,
+        title: mine ? 'Your turn: bin night' : 'Bin night',
+        sub: req ? (mine ? `${what} ${go} out ${bw.morning ? 'this morning' : 'tonight'}` : `${req.assignedToName}'s turn`) : `${what} · nobody's on it yet`,
         url: `/chore/${encodeURIComponent(BIG_BINS_KEY)}`,
-        action: '📸 Do the bins',
+        action: 'Do it',
         // Loudest when it's yours or nobody's; the morning of is the last chance.
         score: (req && !mine ? 55 : 100) + (bw.morning ? 5 : 0),
       });
@@ -99,19 +99,19 @@ export function todayItems(o: TodayInput): TodayItem[] {
   for (const r of o.requests.filter((x) => x.assignedTo === me && !(x.kind === 'needs' && x.choreKey === BIG_BINS_KEY && bw))) {
     const age = t - r.createdAt;
     if (r.kind === 'redo') {
-      out.push({ id: `redo-${r.id}`, kind: 'redo', title: `Redo: ${lower(r.choreName)}`, sub: `“${r.reason ?? 'Sent back'}” (${r.requestedByName})`, url: `/chore/${encodeURIComponent(r.choreKey)}?requestId=${r.id}`, action: '📸 Redo it', score: 90 + Math.min(5, age / (6 * HOUR)) });
+      out.push({ id: `redo-${r.id}`, kind: 'redo', title: `Redo: ${lower(r.choreName)}`, sub: `“${r.reason ?? 'Sent back'}” (${r.requestedByName})`, url: `/chore/${encodeURIComponent(r.choreKey)}?requestId=${r.id}`, action: 'Redo', score: 90 + Math.min(5, age / (6 * HOUR)) });
     } else {
-      out.push({ id: `turn-${r.id}`, kind: 'turn', title: `Your turn: ${lower(r.needs)}`, sub: `${r.requestedByName} asked ${ago(age)}`, url: `/chore/${encodeURIComponent(r.choreKey)}?requestId=${r.id}`, action: '📸 Do it', score: 92 + Math.min(6, age / (4 * HOUR)) });
+      out.push({ id: `turn-${r.id}`, kind: 'turn', title: `Your turn: ${lower(r.needs)}`, sub: `${r.requestedByName} asked ${ago(age)}`, url: `/chore/${encodeURIComponent(r.choreKey)}?requestId=${r.id}`, action: 'Do it', score: 92 + Math.min(6, age / (4 * HOUR)) });
     }
   }
 
   // 4. Money you owe (chore done and checked, not paid yet).
   for (const of of o.offers.filter((x) => x.fromUid === me && x.status === 'done' && x.checked)) {
-    out.push({ id: `owe-${of.id}`, kind: 'owe', title: `Pay ${of.doerName ?? 'them'} ${formatPrice(of.agreedPrice ?? of.price)}`, sub: `for ${lower(of.choreName)}`, url: `/offer/${of.id}`, action: '💷 Pay', score: 85 });
+    out.push({ id: `owe-${of.id}`, kind: 'owe', title: `Pay ${of.doerName ?? 'them'} ${formatPrice(of.agreedPrice ?? of.price)}`, sub: `for ${lower(of.choreName)}`, url: `/offer/${of.id}`, action: 'Pay', score: 85 });
   }
   // Chores you agreed to do for someone count as your turn.
   for (const of of o.offers.filter((x) => x.doerUid === me && x.status === 'agreed')) {
-    out.push({ id: `deal-${of.id}`, kind: 'turn', title: `${of.choreName} for ${of.fromName}`, sub: `You get ${formatPrice(of.agreedPrice ?? of.price)} once it's checked`, url: `/offer/${of.id}`, action: '📸 Do it', score: 88 });
+    out.push({ id: `deal-${of.id}`, kind: 'turn', title: `${of.choreName} for ${of.fromName}`, sub: `You get ${formatPrice(of.agreedPrice ?? of.price)} once it's checked`, url: `/offer/${of.id}`, action: 'Do it', score: 88 });
   }
 
   // 5. Photos to check: one line. More urgent the older they are (they auto-pass after 24h).
@@ -125,7 +125,7 @@ export function todayItems(o: TodayInput): TodayItem[] {
       title: checks.length === 1 ? `${first.username}: ${lower(first.choreName)}` : `${checks.length} photos to check`,
       sub: checks.length === 1 ? 'Needs your check' : `${names(checks.map((l) => l.username))} · quick swipe through`,
       url: checks.length === 1 ? `/photo/${first.id}` : '/checks',
-      action: checks.length === 1 ? 'Check it' : 'Check them',
+      action: 'Check',
       score: 65 + Math.min(15, oldest / (2 * HOUR)),
     });
   }
@@ -134,7 +134,7 @@ export function todayItems(o: TodayInput): TodayItem[] {
   const grabs = o.offers.filter((x) => x.status === 'open' && x.fromUid !== me && !x.counters[me]);
   if (grabs.length) {
     const best = [...grabs].sort((a, b) => b.price - a.price)[0];
-    out.push({ id: `offer-${best.id}`, kind: 'offer', title: `${formatPrice(best.price)} to do ${lower(best.choreName)}`, sub: `from ${best.fromName}${grabs.length > 1 ? ` · ${grabs.length - 1} more on offer` : ''}`, url: `/offer/${best.id}`, action: '💰 See offer', score: 58 + Math.min(10, best.price / 100) });
+    out.push({ id: `offer-${best.id}`, kind: 'offer', title: `${formatPrice(best.price)} to do ${lower(best.choreName)}`, sub: `from ${best.fromName}${grabs.length > 1 ? ` · ${grabs.length - 1} more on offer` : ''}`, url: `/offer/${best.id}`, action: 'See', score: 58 + Math.min(10, best.price / 100) });
   }
 
   // 7. Streak at risk: from Thursday, more urgent each day, loudest on Sunday.
@@ -144,7 +144,7 @@ export function todayItems(o: TodayInput): TodayItem[] {
     out.push({
       id: 'streak',
       kind: 'streak',
-      title: sunday ? `Last day for your ${o.streak.weeks}-week streak 🔥` : `Keep your ${o.streak.weeks}-week streak 🔥`,
+      title: sunday ? `Last day for your ${o.streak.weeks}-week streak` : `Keep your ${o.streak.weeks}-week streak`,
       sub: sunday ? 'Do one chore today' : 'Do one chore by Sunday',
       url: '/home',
       score: sunday ? 80 : 40 + (dow - 4) * 8,
@@ -178,7 +178,7 @@ export function todayItems(o: TodayInput): TodayItem[] {
       out.push({
         id: 'table',
         kind: 'table',
-        title: place === 1 ? (gap === 0 ? `You're joint top 🏆` : `You're top by ${gap} 🏆`) : `You're ${ordinal(place)} · ${lead.username} leads by ${gap}`,
+        title: place === 1 ? (gap === 0 ? `You're joint top` : `You're top by ${gap}`) : `You're ${ordinal(place)} · ${lead.username} leads by ${gap}`,
         sub: daysToReset < 4 ? `Table resets in ${Math.max(1, Math.ceil(daysToReset))} day${Math.ceil(daysToReset) === 1 ? '' : 's'}` : 'It’s close',
         url: '/leaderboard',
         score: 30 + (close ? 10 : 0) + (daysToReset < 4 ? 25 : 0),
@@ -206,7 +206,7 @@ export function todayItems(o: TodayInput): TodayItem[] {
     out.push({
       id: 'away',
       kind: 'away',
-      title: away.length === 1 ? `${away[0].username}'s away${away[0].awayTill ? ` till ${away[0].awayTill}` : ''} ✈️` : `${names(away.map((m) => m.username))} are away ✈️`,
+      title: away.length === 1 ? `${away[0].username}'s away${away[0].awayTill ? ` till ${away[0].awayTill}` : ''}` : `${names(away.map((m) => m.username))} are away`,
       sub: 'They’re not in the rota while they’re gone',
       url: '/house',
       score: 18,
@@ -220,7 +220,7 @@ export function todayItems(o: TodayInput): TodayItem[] {
 export function allClear(items: TodayItem[], now: Date): string | null {
   const urgent = items.some((i) => ['bins', 'turn', 'redo', 'owe', 'check', 'offer', 'streak', 'fair'].includes(i.kind));
   if (urgent) return null;
-  return now.getHours() >= 17 ? 'All clear tonight ✅' : 'All clear today ✅';
+  return now.getHours() >= 17 ? 'All clear tonight' : 'All clear today';
 }
 
 function ago(ms: number): string {

@@ -107,26 +107,27 @@ function FeedItem({ log, me }: { log: ChoreLog; me: { uid: string; username: str
   return (
     <View style={styles.card}>
       <Tap
+        scaleTo={0.985}
         onPress={() => router.push({ pathname: '/photo/[logId]', params: { logId: log.id } })}
         accessibilityRole="button"
         accessibilityLabel={`${mine ? 'You' : log.username}: ${log.choreName}. Open photo`}
-        style={styles.row}
+        style={{ gap: 10 }}
       >
-        <Avatar avatar={who?.avatar} name={log.username} size={32} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={styles.text} numberOfLines={2}>
-            <Text style={[styles.name, mine && { color: colors.you }]}>{mine ? 'You' : log.username}</Text>
-            {' · '}{log.choreName}{log.creditToName ? ` for ${log.creditTo === me.uid ? 'you' : log.creditToName}` : ''}
-          </Text>
-          {log.note && <Text style={[styles.text, { fontSize: 14, fontStyle: 'italic' }]} numberOfLines={2}>&ldquo;{log.note}&rdquo;</Text>}
-          <Text style={styles.sub}>{timeAgo(log.at)} · +{log.points} pt{log.points === 1 ? '' : 's'}{log.beforePhoto ? ' · before & after' : ''}</Text>
-          <StatusBadge log={log} />
+        <View style={styles.row}>
+          <Avatar avatar={who?.avatar} name={log.username} size={32} />
+          <View style={{ flex: 1, gap: 1 }}>
+            <Text style={styles.text} numberOfLines={1}>
+              <Text style={[styles.name, mine && { color: colors.you }]}>{mine ? 'You' : log.username}</Text>
+              {' · '}{log.choreName}{log.creditToName ? ` for ${log.creditTo === me.uid ? 'you' : log.creditToName}` : ''}
+            </Text>
+            <Text style={styles.sub}>{timeAgo(log.at)} · {log.points} point{log.points === 1 ? '' : 's'}{log.beforePhoto ? ' · before and after' : ''}</Text>
+          </View>
+          <StatusBadge log={log} compact />
         </View>
+        {log.note && <Text style={styles.note}>{log.note}</Text>}
         {log.photoThumb ? (
-          <Image source={{ uri: jpegUri(log.photoThumb) }} style={styles.thumb} />
-        ) : (
-          <View style={[styles.thumb, { backgroundColor: colors.cardRaised }]} />
-        )}
+          <Image source={{ uri: jpegUri(log.photoThumb) }} style={styles.photo} resizeMode="cover" />
+        ) : null}
       </Tap>
 
       {(counts.length > 0 || !mine) && (
@@ -167,7 +168,8 @@ const styles = StyleSheet.create({
   text: { fontSize: 15, color: colors.text },
   name: { fontWeight: '700', color: colors.text },
   sub: { fontSize: 12, color: colors.muted },
-  thumb: { width: 48, height: 48, borderRadius: 10, borderCurve: 'continuous' },
+  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: 12, borderCurve: 'continuous' as const, backgroundColor: colors.cardRaised },
+  note: { fontSize: 15, color: colors.text, lineHeight: 21 },
   reactions: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
   chip: { backgroundColor: colors.cardRaised, borderRadius: 10, borderCurve: 'continuous' as const, paddingVertical: 5, paddingHorizontal: 10, borderWidth: 1, borderColor: 'transparent' },
   chipText: { fontSize: 13, color: colors.text },

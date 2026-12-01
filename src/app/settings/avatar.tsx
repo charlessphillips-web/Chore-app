@@ -11,7 +11,7 @@ import { haptics } from '../../lib/haptics';
 import { Avatar } from '../../components/Avatar';
 import { PhotoCropper } from '../../components/PhotoCropper';
 import { Button, Chip, ChipRow, ErrorText, Label, Loading, notify, Screen } from '../../components/ui';
-import { colors, fonts, space } from '../../components/theme';
+import { colors, space } from '../../components/theme';
 
 type Mode = 'photo' | 'character';
 
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   segment: { flexDirection: 'row', borderRadius: 999, borderCurve: 'continuous' as const, borderWidth: 1, borderColor: colors.line, padding: 3 },
   segBtn: { flex: 1, paddingVertical: 10, borderRadius: 999, borderCurve: 'continuous' as const, alignItems: 'center' },
   segOn: { backgroundColor: colors.text },
-  segText: { fontFamily: fonts.mono, fontSize: 12, letterSpacing: 1.2, color: colors.muted },
+  segText: { fontSize: 12, letterSpacing: 0, color: colors.muted },
   swatches: { flexDirection: 'row', gap: 12, flexWrap: 'wrap' },
   swatch: { width: 34, height: 34, borderRadius: 17, borderCurve: 'continuous' as const, borderWidth: 1, borderColor: colors.line },
   swatchOn: { borderWidth: 3, borderColor: colors.text },

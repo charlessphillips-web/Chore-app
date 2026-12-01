@@ -133,7 +133,7 @@ export default function AccountScreen() {
     <Screen edges={['left', 'right']}>
       <Subtitle>
         Right now your account only lives on this phone (or browser). Add an email and password so you can sign in
-        somewhere else — a new phone, or the website — and keep your house, scores and picture.
+        somewhere else (a new phone, or the website) and keep your house, scores and picture.
       </Subtitle>
       <SocialButtons />
       <Label>Email</Label>

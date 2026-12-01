@@ -153,7 +153,7 @@ export default function ChoreScreen() {
           <Choice
             icon="checkmark-circle-outline"
             title="I've done it"
-            subtitle="Take a photo — a housemate will check it"
+            subtitle="Take a photo for a housemate to check"
             onPress={() => setStep('done')}
           />
           {before ? (
@@ -177,7 +177,7 @@ export default function ChoreScreen() {
             title={chore.needs}
             subtitle={
               request
-                ? `Already flagged — waiting on ${request.assignedToName}`
+                ? `Already flagged · waiting on ${request.assignedToName}`
                 : assignee
                   ? `We'll ask ${assignee.username} (furthest below their fair share)`
                   : members.length > 1 ? 'Nobody else can be asked right now (away, or don’t use it)' : 'Nobody else in the house yet'

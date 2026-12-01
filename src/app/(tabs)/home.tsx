@@ -2,12 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { ChoreIcon } from '../../components/ChoreIcon';
-import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useApp } from '../../context/AppContext';
 import { NotificationCard } from '../../components/NotificationCard';
 import { GettingStarted } from '../../components/GettingStarted';
-import { BinBanner } from '../../components/BinBanner';
 import { setIntroTarget } from '../../components/IntroSplash';
 import { VerifyEmailBanner } from '../../components/VerifyEmailBanner';
 import { Avatar } from '../../components/Avatar';
@@ -18,12 +16,13 @@ import { needsStakeVote } from '../../components/StakesCard';
 import { standing } from '../../lib/standing';
 import { awayDaysBetween, awayLabel, currentOrNextAway, endAway } from '../../lib/away';
 import { setAways } from '../../lib/db';
-import { currentStreak, daysLeftThisWeek, doneThisWeek, seedStreak } from '../../lib/streak';
-import { Button, confirm, Icon, Label, Loading, Logo, notify, RowButton, Screen } from '../../components/ui';
-import { Tip } from '../../components/Tip';
+import { currentStreak, doneThisWeek, seedStreak } from '../../lib/streak';
+import { Button, confirm, HouseName, Icon, Loading, Logo, notify, RowButton, Screen, Section } from '../../components/ui';
+import { binNightNow } from '../../lib/pushEvents';
+import { BIG_BINS_KEY } from '../../lib/pushMessages';
 import { haptics } from '../../lib/haptics';
 import { track } from '../../lib/analytics';
-import { colors, fonts, isLight, shade, soft, streakColor, tint, type } from '../../components/theme';
+import { colors, soft, streakColor, type } from '../../components/theme';
 import { Tap } from '../../components/Tap';
 
 
@@ -44,7 +43,7 @@ function useWrappedOnce(houseId: string | undefined, prevKey: string, show: bool
 }
 
 export default function Home() {
-  const { user, profile, house, members, openRequests, wallpaper, isAdmin, stakes, membersIn } = useApp();
+  const { user, profile, house, members, openRequests, logs, wallpaper, isAdmin, stakes, membersIn } = useApp();
   const [peek, setPeek] = useState(false);
   const logoRef = useRef<React.ComponentRef<typeof View>>(null);
   const today = new Date();
@@ -93,6 +92,9 @@ export default function Home() {
     router.push({ pathname: '/chore/[key]', params: requestId ? { key, requestId } : { key } });
   const total = me?.totalCompleted ?? 0;
   const now = new Date();
+  // Bin night: the big bins tile says "Tonight" until someone logs them.
+  const binEve = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getHours() < 12 ? 1 : 0), 18).getTime();
+  const binNight = binNightNow(house.bins, now).filter(() => !logs.some((l) => l.choreKey === BIG_BINS_KEY && l.at >= binEve && l.status !== 'rejected'));
   // First week of a new period: show how last period's house stakes ended.
   const prev = previousPeriodKey(now, house.reset);
   const stakesNews = house.stakes && now.getTime() - periodStart(now, house.reset).getTime() < 7 * 24 * 3_600_000
@@ -104,29 +106,31 @@ export default function Home() {
       <View style={styles.top}>
         {/* The intro's flying logo lands exactly here. */}
         <View ref={logoRef} onLayout={() => logoRef.current?.measureInWindow((x, y, w) => w && setIntroTarget({ x, y, size: w }))}>
-          <Logo size={26} />
+          <Logo size={22} />
         </View>
-        <Text style={styles.house} numberOfLines={1}>{house.name}</Text>
+        <Text style={styles.date} numberOfLines={1}>{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
         <Tap
+          scaleTo={0.94}
           accessibilityRole="switch"
           accessibilityLabel="Away"
           accessibilityState={{ checked: awayNow }}
           onPress={toggleAway}
-          style={[styles.awayPill, awayNow && { backgroundColor: colors.you, borderColor: colors.you }]}
+          style={[styles.awayPill, awayNow && { backgroundColor: colors.you }]}
         >
-          <Icon name="airplane" size={13} color={awayNow ? colors.inverse : colors.text} />
+          <Icon name="airplane" size={13} color={awayNow ? colors.inverse : colors.muted} />
           <Text style={[styles.awayText, awayNow && { color: colors.inverse }]}>{awayNow ? 'Away' : 'Away?'}</Text>
         </Tap>
         <Tap
+          scaleTo={0.92}
           accessibilityRole="button"
-          accessibilityLabel="Settings"
-          hitSlop={10}
+          accessibilityLabel="Your profile and settings"
+          hitSlop={8}
           onPress={() => { haptics.tap(); router.push('/settings'); }}
-          style={[styles.cog]}
         >
-          <Icon name="settings-outline" size={22} color={colors.text} />
+          <Avatar avatar={me?.avatar} name={profile?.username ?? '?'} size={34} />
         </Tap>
       </View>
+      <HouseName name={house.name} />
 
       {awayNow && myTrip && !peek ? (
         <View style={styles.awayCard}>
@@ -145,33 +149,28 @@ export default function Home() {
       ) : (
       <>
 
-      <LinearGradient
-        colors={[isLight ? tint(colors.you, 0.82) : shade(colors.you, 0.6), colors.card]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0.55, y: 1 }}
-        style={styles.hero}
-      >
-        <View style={styles.helloRow}>
-          <Avatar avatar={me?.avatar} name={profile?.username ?? '?'} size={34} />
-          <Text style={styles.hello} numberOfLines={1}>Hey {profile?.username ?? ''}</Text>
-        </View>
+      <View style={styles.hero}>
         {s.active ? (
           <>
             <View style={styles.scoreRow}>
               <Text style={styles.score}>{s.sharePct}%</Text>
-              <Text style={styles.scoreText}>of the house&apos;s chores</Text>
+              <Text style={styles.scoreText}>of chores so far</Text>
             </View>
             <FairBar share={s.sharePct} fair={s.fairPct} />
-            <Text style={styles.fairLine}>
-              Fair share: {s.fairPct}% · you: {me?.points ?? total} point{(me?.points ?? total) === 1 ? '' : 's'} from {total} chore{total === 1 ? '' : 's'}
-            </Text>
+            <View style={styles.metaRow}>
+              <Text style={styles.meta}>Fair share {s.fairPct}% · {me?.points ?? total} point{(me?.points ?? total) === 1 ? '' : 's'}</Text>
+              {members.length > 1 && streakWeeks > 0 && (
+                <View style={styles.streak} accessibilityLabel={`${streakWeeks}-week streak${streakDone ? '' : ', do a chore this week to keep it'}`}>
+                  <Icon name="flame" size={13} color={streakColor} />
+                  <Text style={[styles.streakText, { color: streakColor }]}>{streakWeeks} week{streakWeeks === 1 ? '' : 's'}</Text>
+                </View>
+              )}
+            </View>
           </>
         ) : (
           <Text style={styles.scoreText}>{s.headline}</Text>
         )}
-        <Text style={type.small}>{s.hint}</Text>
-        {members.length > 1 && <StreakRow weeks={streakWeeks} done={streakDone} />}
-      </LinearGradient>
+      </View>
 
       {stakesNews && (
         <RowButton icon="trophy-outline" title="Last period's stakes" subtitle={stakesNews} onPress={() => router.push('/leaderboard')} />
@@ -189,18 +188,18 @@ export default function Home() {
         />
       )}
       <VerifyEmailBanner />
-      <BinBanner bins={house.bins} now={now} isAdmin={isAdmin} />
       <GettingStarted />
       <NotificationCard />
 
-      <Label>Chores</Label>
-      <Tip id="home">Tap a chore to log it with a photo, or to say it needs doing. Whoever is furthest below their fair share gets asked.</Tip>
+      <Section>Chores</Section>
       {tiles.length > 0 || isAdmin ? (
         <View style={styles.grid}>
           {tiles.map((t) => {
-            const waiting = t.group
-              ? others.find((r) => chores.some((c) => c.group === t.group && c.key === r.choreKey))
-              : others.find((r) => r.choreKey === t.key);
+            const inTile = (key: string) => (t.group ? chores.some((c) => c.group === t.group && c.key === key) : key === t.key);
+            const waiting = others.find((r) => inTile(r.choreKey));
+            const mine = openRequests.find((r) => r.assignedTo === user.uid && inTile(r.choreKey));
+            const tonight = t.key === BIG_BINS_KEY && binNight.length > 0;
+            const tag = mine ? (mine.kind === 'redo' ? 'Redo' : 'Your turn') : tonight ? (now.getHours() < 12 ? 'This morning' : 'Tonight') : null;
             return (
               <Tap
                 key={t.key}
@@ -211,9 +210,16 @@ export default function Home() {
                   if (t.group) router.push({ pathname: '/area/[group]', params: { group: t.group } });
                   else openChore(t.key);
                 }}
-                style={({ pressed }) => [styles.tile, pressed && { backgroundColor: colors.cardRaised, transform: [{ scale: 0.98 }] }]}
+                style={[styles.tile, mine && styles.tileMine]}
               >
-                <ChoreIcon choreKey={t.group ? 'bathroom' : t.key} />
+                <View style={styles.tileTop}>
+                  <ChoreIcon choreKey={t.group ? 'bathroom' : t.key} />
+                  {tag && (
+                    <View style={[styles.tag, { backgroundColor: soft(mine ? colors.warning : colors.success) }]}>
+                      <Text style={[styles.tagText, { color: mine ? colors.warning : colors.success }]}>{tag}</Text>
+                    </View>
+                  )}
+                </View>
                 <View>
                   <Text style={styles.tileText} numberOfLines={2}>{t.name}</Text>
                   {waiting ? (
@@ -262,31 +268,6 @@ export default function Home() {
   );
 }
 
-/** 🔥 N-week streak, with dots for recent weeks (the last one is this week). */
-function StreakRow({ weeks, done }: { weeks: number; done: boolean }) {
-  const left = daysLeftThisWeek(new Date().getTime());
-  const title = weeks > 0 ? `${weeks}-week streak` : 'Start a streak';
-  const sub = done
-    ? 'This week’s done ✓ See you next week'
-    : weeks > 0
-      ? `One chore in the next ${left} day${left === 1 ? '' : 's'} keeps it going`
-      : 'Log a chore every week to build one';
-  const past = Math.min(4, done ? weeks - 1 : weeks);
-  return (
-    <View style={[styles.streak, { backgroundColor: soft(streakColor) }]} accessibilityLabel={`${title}. ${sub}`}>
-      <Text style={{ fontSize: 22 }}>🔥</Text>
-      <View style={{ flex: 1 }}>
-        <Text style={[styles.streakTitle, { color: streakColor }]}>{title}</Text>
-        <Text style={styles.streakSub}>{sub}</Text>
-      </View>
-      <View style={{ flexDirection: 'row', gap: 4 }}>
-        {Array.from({ length: past }, (_, i) => <View key={i} style={[styles.sDot, { backgroundColor: streakColor }]} />)}
-        <View style={[styles.sDot, { borderWidth: 1.5, borderColor: streakColor }, done && { backgroundColor: streakColor }]} />
-      </View>
-    </View>
-  );
-}
-
 /** Your share, with a tick mark where a fair share is. Scaled so small shares are still visible. */
 function FairBar({ share, fair }: { share: number; fair: number }) {
   const max = Math.min(100, Math.max(fair * 2, share + 10));
@@ -301,36 +282,34 @@ function FairBar({ share, fair }: { share: number; fair: number }) {
 }
 
 const styles = StyleSheet.create({
-  cog: { width: 34, height: 34, borderRadius: 17, borderCurve: 'continuous' as const, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  house: { flex: 1, fontFamily: fonts.mono, fontSize: 11, letterSpacing: 1.2, color: colors.text, textTransform: 'uppercase' },
-  period: { fontFamily: fonts.mono, fontSize: 11, letterSpacing: 1.2, color: colors.muted, textTransform: 'uppercase' },
-  hero: { backgroundColor: colors.card, borderRadius: 20, borderCurve: 'continuous' as const, padding: 18, gap: 10 },
-  helloRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  hello: { fontSize: 18, fontWeight: '600', color: colors.text, flex: 1 },
-  scoreRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
-  score: { fontSize: 56, fontWeight: '700', color: colors.text, letterSpacing: -2, lineHeight: 62 },
-  scoreText: { fontSize: 16, color: colors.muted },
-  place: { color: colors.text, fontWeight: '600' },
+  date: { flex: 1, fontSize: 14, fontWeight: '500', color: colors.muted },
+  hero: { paddingTop: 6, paddingBottom: 4, gap: 10 },
+  scoreRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  score: { fontSize: 52, fontWeight: '700', color: colors.text, letterSpacing: -2, lineHeight: 58 },
+  scoreText: { fontSize: 17, color: colors.muted },
+  metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  meta: { fontSize: 14, color: colors.muted },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  streakText: { fontSize: 14, fontWeight: '600' },
   bar: { height: 6, backgroundColor: colors.line, borderRadius: 3, borderCurve: 'continuous' as const, overflow: 'hidden' },
-  fairWrap: { justifyContent: 'center', marginVertical: 4 },
+  fairWrap: { justifyContent: 'center', marginVertical: 2 },
   fairMark: { position: 'absolute', width: 2, height: 14, marginLeft: -1, backgroundColor: colors.text, borderRadius: 1, borderCurve: 'continuous' },
-  fairLine: { fontSize: 12, color: colors.muted },
-  awayPill: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: colors.line, borderRadius: 999, borderCurve: 'continuous' as const, paddingVertical: 5, paddingHorizontal: 10 },
-  awayText: { fontSize: 12, fontWeight: '600', color: colors.text },
+  awayPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.card, borderRadius: 999, borderCurve: 'continuous' as const, paddingVertical: 7, paddingHorizontal: 11 },
+  awayText: { fontSize: 13, fontWeight: '600', color: colors.muted },
   awayCard: { backgroundColor: colors.card, borderRadius: 22, borderCurve: 'continuous' as const, padding: 24, alignItems: 'center', gap: 6, marginTop: 8 },
   awayTitle: { fontSize: 30, fontWeight: '700', letterSpacing: -1, color: colors.text },
   awayBack: { fontSize: 17, color: colors.you, fontWeight: '600', marginBottom: 4 },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, borderCurve: 'continuous' as const, paddingVertical: 10, paddingHorizontal: 12, marginTop: 4 },
-  streakTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
-  streakSub: { fontSize: 12, color: colors.muted, marginTop: 1 },
-  sDot: { width: 8, height: 8, borderRadius: 4, borderCurve: 'continuous' },
   barFill: { height: '100%', backgroundColor: colors.text, borderRadius: 2, borderCurve: 'continuous' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
   tile: {
-    width: '49%', minHeight: 108, borderRadius: 16, borderCurve: 'continuous' as const, padding: 14, justifyContent: 'space-between',
+    width: '49%', minHeight: 104, borderRadius: 16, borderCurve: 'continuous' as const, padding: 14, justifyContent: 'space-between',
     backgroundColor: colors.card, gap: 8,
   },
+  tileMine: { borderWidth: 1.5, borderColor: colors.warning },
+  tileTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 6 },
+  tag: { borderRadius: 7, borderCurve: 'continuous' as const, paddingVertical: 3, paddingHorizontal: 7 },
+  tagText: { fontSize: 11, fontWeight: '700' },
   tileText: { fontSize: 15, fontWeight: '600', color: colors.text, letterSpacing: -0.2 },
   tileSub: { fontSize: 12, color: colors.muted, marginTop: 2 },
   addTile: { backgroundColor: 'transparent', borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line },

@@ -7,7 +7,7 @@ import { APP_NAME } from '../lib/legal';
 export default function TermsScreen() {
   return (
     <Screen edges={['left', 'right']}>
-      <Stack.Screen options={{ title: 'TERMS' }} />
+      <Stack.Screen options={{ title: 'Terms' }} />
       <Title>{APP_NAME} terms of use</Title>
       <Terms />
     </Screen>

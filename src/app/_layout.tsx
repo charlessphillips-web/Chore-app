@@ -39,13 +39,13 @@ export default function RootLayout() {
           <Stack.Screen name="how-it-works" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen name="wrapped" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen name="away-quick" options={{ ...modal, title: '' }} />
-          <Stack.Screen name="photo/[logId]" options={{ ...modal, title: 'PHOTO' }} />
-          <Stack.Screen name="offer/[id]" options={{ ...modal, title: 'CHORE OFFER' }} />
+          <Stack.Screen name="photo/[logId]" options={{ ...modal, title: 'Photo' }} />
+          <Stack.Screen name="offer/[id]" options={{ ...modal, title: 'Chore offer' }} />
           <Stack.Screen name="add-chore" options={{ ...modal, title: '' }} />
           <Stack.Screen name="stakes" options={{ ...modal, title: '' }} />
-          <Stack.Screen name="privacy" options={{ ...modal, title: 'PRIVACY' }} />
-          <Stack.Screen name="terms" options={{ ...modal, title: 'TERMS' }} />
-          <Stack.Screen name="sign-in" options={{ ...modal, title: 'SIGN IN' }} />
+          <Stack.Screen name="privacy" options={{ ...modal, title: 'Privacy' }} />
+          <Stack.Screen name="terms" options={{ ...modal, title: 'Terms' }} />
+          <Stack.Screen name="sign-in" options={{ ...modal, title: 'Sign in' }} />
           {/* Settings slides in from the right (swipe back to Home). */}
           <Stack.Screen name="settings" options={{ headerShown: false }} />
         </Stack>

@@ -41,7 +41,7 @@ export function checkLogin(email: string, password: string): string | null {
 /** Adds an email + password to the account you're using now (keeps everything). */
 export async function saveAccount(email: string, password: string): Promise<User> {
   const u = auth.currentUser;
-  if (!u) throw new Error('Still connecting — try again in a second.');
+  if (!u) throw new Error('Still connecting. Try again in a second.');
   const res = await linkWithCredential(u, EmailAuthProvider.credential(cleanEmail(email), password));
   return res.user;
 }

@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { haptics } from '../lib/haptics';
 import { Icon } from './ui';
-import { colors, fonts, space } from './theme';
+import { colors, space } from './theme';
 import { Tap } from './Tap';
 
 const KEY = 'choreboard.tipsSeen';
@@ -34,7 +34,15 @@ export async function resetTips() {
  * A one-off tip shown the first time someone opens a screen. "Got it"
  * hides it for good (on this phone).
  */
-export function Tip({ id, children }: { id: string; children: React.ReactNode }) {
+export function Tip(props: { id: string; children: React.ReactNode }) {
+  // Tips are switched off in the redesign (the app should explain itself).
+  // Kept so they can come back for brand-new features if needed.
+  return TIPS_ON ? <TipCard {...props} /> : null;
+}
+
+const TIPS_ON = false;
+
+function TipCard({ id, children }: { id: string; children: React.ReactNode }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     let live = true;
@@ -78,7 +86,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardRaised, borderWidth: 1, borderColor: colors.line,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  label: { fontFamily: fonts.mono, fontSize: 11, letterSpacing: 1.2, color: colors.muted },
+  label: { fontSize: 11, letterSpacing: 0, color: colors.muted },
   text: { fontSize: 15, lineHeight: 21, color: colors.text },
   btn: { alignSelf: 'flex-start', backgroundColor: colors.text, borderRadius: 999, borderCurve: 'continuous' as const, paddingHorizontal: 16, paddingVertical: 8, marginTop: 2 },
   btnText: { color: colors.inverse, fontSize: 14, fontWeight: '600' },

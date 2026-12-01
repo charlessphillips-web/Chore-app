@@ -34,7 +34,7 @@ export default function Onboarding() {
         submitLabel="Continue"
         footer={updating ? undefined : <AgreeBox value={agreed} onChange={setAgreed} />}
         onSubmit={async (p) => {
-          if (!user) throw new Error('Still connecting — try again in a second.');
+          if (!user) throw new Error('Still connecting. Try again in a second.');
           if (!updating && !agreed) throw new Error('Tick the box to agree to the privacy policy.');
           if (updating) await updateProfile(user.uid, p, profile!.houseId);
           else await createProfile(user.uid, p);

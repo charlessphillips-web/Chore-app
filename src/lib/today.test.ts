@@ -25,13 +25,13 @@ const ids = (o: TodayInput) => todayItems(o).map((i) => i.id);
 test('bin night comes first, for everyone, until someone logs it', () => {
   const items = todayItems(base(at(25, 20)));
   assert.equal(items[0].id, 'bins');
-  assert.equal(items[0].title, 'Bin night 🗑 Recycling goes out');
-  assert.equal(items[0].sub, "Nobody's on it yet. Anyone can do it.");
+  assert.equal(items[0].title, 'Bin night');
+  assert.equal(items[0].sub, "Recycling · nobody's on it yet");
   // Not bin night on Monday
   assert.ok(!ids(base(at(23, 20))).includes('bins'));
   // Logged → becomes quiet news
   const done = todayItems(base(at(25, 21), { logs: [{ id: 'l', userId: 's', username: 'Sam', choreKey: BIG, choreName: 'x', status: 'pending', checks: [], at: at(25, 20, 30).getTime() }] }));
-  assert.equal(done.find((i) => i.id === 'bins')?.title, 'Sam took the bins out ✅');
+  assert.equal(done.find((i) => i.id === 'bins')?.title, 'Sam took the bins out');
   assert.equal(done.find((i) => i.id === 'bins')?.kind, 'news');
 });
 
@@ -53,7 +53,7 @@ test('streak only shows Thursday–Sunday, loudest on Sunday', () => {
   const thu = todayItems(base(at(26, 13), s)).find((i) => i.id === 'streak')!;
   const sun = todayItems(base(at(29, 13), s)).find((i) => i.id === 'streak')!;
   assert.ok(sun.score > thu.score);
-  assert.equal(sun.title, 'Last day for your 4-week streak 🔥');
+  assert.equal(sun.title, 'Last day for your 4-week streak');
 });
 
 test('fair share and table get louder near the reset', () => {
@@ -84,7 +84,7 @@ test('photos to check, money owed, offers and all clear', () => {
   assert.equal(items[0].title, 'Pay Fabio £4');
   assert.equal(items.find((i) => i.kind === 'offer')?.title, '£5 to do oven');
   assert.equal(allClear(items, at(25, 14)), null);
-  assert.equal(allClear(todayItems(base(at(25, 20, 0), { bins: [] })), at(25, 20)), 'All clear tonight ✅');
+  assert.equal(allClear(todayItems(base(at(25, 20, 0), { bins: [] })), at(25, 20)), 'All clear tonight');
   assert.equal(partOfDay(at(25, 9)), 'This morning');
 });
 
@@ -98,7 +98,7 @@ test('who is away and house news fill the gaps', () => {
   });
   const items = todayItems(o);
   assert.deepEqual(items.map((i) => i.id), ['table', 'news', 'away']);
-  assert.equal(items[2].title, "Fabio's away till Sun 29 Nov ✈️");
+  assert.equal(items[2].title, "Fabio's away till Sun 29 Nov");
 });
 
 test('table: ties and an empty table', () => {
@@ -106,7 +106,7 @@ test('table: ties and an empty table', () => {
     { uid: 'me', username: 'Charlie', points: 5, away: false },
     { uid: 's', username: 'Sam', points: 5, away: false },
   ] });
-  assert.equal(todayItems(tie).find((i) => i.id === 'table')?.title, "You're joint top 🏆");
+  assert.equal(todayItems(tie).find((i) => i.id === 'table')?.title, "You're joint top");
   const zero = base(at(28, 13), { members: [
     { uid: 'me', username: 'Charlie', points: 0, away: false },
     { uid: 's', username: 'Sam', points: 0, away: false },

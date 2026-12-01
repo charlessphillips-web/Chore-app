@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { cropProfilePhoto, type PickedImage } from '../lib/photos';
 import { haptics } from '../lib/haptics';
 import { Button, ErrorText } from './ui';
-import { colors, fonts, space } from './theme';
+import { colors, space } from './theme';
 
 const MAX_ZOOM = 4;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -165,10 +165,10 @@ export function PhotoCropper({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', gap: space.md, paddingTop: space.md },
-  title: { fontFamily: fonts.mono, fontSize: 12, letterSpacing: 1.2, color: colors.text },
+  title: { fontSize: 12, letterSpacing: 0, color: colors.text },
   stage: { overflow: 'hidden', backgroundColor: '#050505' },
   zoomRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  zoomLabel: { color: colors.muted, fontSize: 18, fontFamily: fonts.mono },
+  zoomLabel: { color: colors.muted, fontSize: 18 },
   track: { height: 32, justifyContent: 'center' },
   trackLine: { height: 2, backgroundColor: colors.line, borderRadius: 1, borderCurve: 'continuous' },
   knob: { position: 'absolute', width: 20, height: 20, borderRadius: 10, borderCurve: 'continuous' as const, backgroundColor: colors.text, top: 6 },

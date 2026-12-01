@@ -9,7 +9,7 @@ import { router } from 'expo-router';
 import { track } from '../../lib/analytics';
 import { Tip } from '../../components/Tip';
 import { Avatar } from '../../components/Avatar';
-import { colors, fonts, radius, space, type } from '../../components/theme';
+import { colors, radius, space, type } from '../../components/theme';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -128,11 +128,11 @@ const styles = StyleSheet.create({
   table: { borderRadius: radius, borderCurve: 'continuous' as const, backgroundColor: colors.card, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 14, gap: 12 },
   head: { paddingVertical: 10 },
-  headText: { fontSize: 10, fontFamily: fonts.mono, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1.2 },
+  headText: { fontSize: 10, color: colors.muted, letterSpacing: 0 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   meRow: { backgroundColor: colors.cardRaised },
   pos: { width: 24 },
-  posText: { fontSize: 13, fontFamily: fonts.mono, color: colors.muted },
+  posText: { fontSize: 13, color: colors.muted },
   name: { fontSize: 16, fontWeight: '600', color: colors.text },
   bar: { height: 5, borderRadius: 3, borderCurve: 'continuous' as const, backgroundColor: colors.line, overflow: 'hidden' },
   fairMark: { position: 'absolute', width: 2, height: 12, marginLeft: -1, backgroundColor: colors.text, borderRadius: 1, borderCurve: 'continuous' },

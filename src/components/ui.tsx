@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, space, type } from './theme';
+import { colors, fonts, radius, space, type } from './theme';
 import { haptics } from '../lib/haptics';
 import { Tap } from './Tap';
 
@@ -78,6 +78,16 @@ export function HouseName({ name, accent }: { name: string; accent?: string }) {
 
 export function Subtitle({ children }: { children: React.ReactNode }) {
   return <Text style={[type.small, { fontSize: 15, lineHeight: 21 }]}>{children}</Text>;
+}
+
+/** Heading for a part of a main screen ("Today", "Chores"). */
+export function Section({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: space.md }}>
+      <Text style={type.section} accessibilityRole="header">{children}</Text>
+      {right}
+    </View>
+  );
 }
 
 export function Label({ children }: { children: React.ReactNode }) {
@@ -314,7 +324,7 @@ export function Loading({ message = 'Getting your house…' }: { message?: strin
             <Logo size={84} />
           </Animated.View>
         </View>
-        <Text style={{ fontFamily: type.label.fontFamily, fontSize: 15, letterSpacing: 2.5, color: colors.text, fontWeight: '700' }}>ROTAWISE</Text>
+        <Text style={{ fontFamily: fonts.mono, fontSize: 15, letterSpacing: 2.5, color: colors.text, fontWeight: '700' }}>ROTAWISE</Text>
         <Text style={{ fontSize: 14, color: colors.muted }}>{message}</Text>
       </Animated.View>
     </View>

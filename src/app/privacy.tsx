@@ -7,7 +7,7 @@ import { APP_NAME } from '../lib/legal';
 export default function PrivacyScreen() {
   return (
     <Screen edges={['left', 'right']}>
-      <Stack.Screen options={{ title: 'PRIVACY' }} />
+      <Stack.Screen options={{ title: 'Privacy' }} />
       <Title>{APP_NAME} privacy policy</Title>
       <PrivacyPolicy />
     </Screen>

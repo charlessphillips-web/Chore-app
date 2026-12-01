@@ -77,7 +77,7 @@ export default function SignIn() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <Stack.Screen options={{ title: 'SIGN IN' }} />
+      <Stack.Screen options={{ title: 'Sign in' }} />
       <Title>{params.switch ? 'Switch account' : 'Welcome back'}</Title>
       <Subtitle>Type the email of the account you want to use. If you&apos;ve forgotten its password, type the email and tap the reset button.</Subtitle>
       {current && (

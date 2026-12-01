@@ -123,7 +123,10 @@ export const type = {
   heading: { fontSize: 18, fontWeight: '600' as const, color: colors.text, letterSpacing: -0.3 },
   body: { fontSize: 16, color: colors.text },
   small: { fontSize: 13, color: colors.muted, lineHeight: 18 },
-  label: { fontSize: 11, fontFamily: fonts.mono, color: colors.muted, textTransform: 'uppercase' as const, letterSpacing: 1.2 },
+  /** Small grey label above a list or field. */
+  label: { fontSize: 13, fontWeight: '600' as const, color: colors.muted },
+  /** Section heading on a main screen ("Today", "Chores"). */
+  section: { fontSize: 21, fontWeight: '700' as const, color: colors.text, letterSpacing: -0.4 },
   /** Big bold numbers (scores, prices). */
   number: { fontWeight: '700' as const, color: colors.text, letterSpacing: -2 },
 };
@@ -132,7 +135,7 @@ export const type = {
 export const darkHeader = {
   headerStyle: { backgroundColor: colors.bg },
   headerTintColor: colors.text,
-  headerTitleStyle: { fontFamily: fonts.mono, fontSize: 13, letterSpacing: 1 },
+  headerTitleStyle: { fontSize: 17, fontWeight: '600' as const },
   headerShadowVisible: false,
   contentStyle: { backgroundColor: colors.bg },
 };
