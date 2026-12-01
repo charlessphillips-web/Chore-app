@@ -8,6 +8,9 @@ import { currentStreak, seedStreak } from '../../lib/streak';
 import { WEB_URL } from '../../lib/legal';
 import { nextCollections, scheduleLabel } from '../../lib/bins';
 import { haptics } from '../../lib/haptics';
+import { useDebts } from '../../components/useDebts';
+import { owedFor } from '../../lib/debts';
+import { formatPrice } from '../../lib/money';
 import { Icon, Loading, Screen, Section, Title } from '../../components/ui';
 import { Avatar } from '../../components/Avatar';
 import { Tap } from '../../components/Tap';
@@ -16,6 +19,7 @@ import { colors, fonts, soft } from '../../components/theme';
 /** House: what needs doing today, who's in the house (ranked), bin days, then the activity feed. */
 export default function HouseTab() {
   const { user, house, members, isAdmin } = useApp();
+  const debts = useDebts();
   if (!user || !house) return <Loading />;
 
   const share = () => {
@@ -65,6 +69,31 @@ export default function HouseTab() {
           );
         })}
       </View>
+
+      {debts.length > 0 && (
+        <>
+          <Section right={
+            <Tap scaleTo={0.94} onPress={() => { haptics.tap(); router.push('/settle-up'); }} accessibilityRole="button" hitSlop={8}>
+              <Text style={styles.link}>Settle up</Text>
+            </Tap>
+          }>Money owed</Section>
+          <View style={styles.group}>
+            {debts.map((d, i) => (
+              <View key={d.offerId} style={[styles.row, i > 0 && styles.divider]}>
+                <View style={[styles.icon, { backgroundColor: soft(colors.warning) }]}>
+                  <Icon name="cash-outline" size={17} color={colors.warning} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.name}>
+                    {d.from === user.uid ? 'You owe' : `${d.fromName} owes`} {d.to === user.uid ? 'you' : d.toName} {formatPrice(d.amount)}
+                  </Text>
+                  <Text style={styles.sub}>{d.chore} · {owedFor(d.since, now)}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        </>
+      )}
 
       <Section right={isAdmin ? (
         <Tap scaleTo={0.94} onPress={() => { haptics.tap(); router.push('/settings/bins'); }} accessibilityRole="button" hitSlop={8}>

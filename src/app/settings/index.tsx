@@ -6,6 +6,7 @@ import { deleteAccount, isAppOwner, leaveHouse } from '../../lib/db';
 import { signOutUser } from '../../lib/account';
 import { Button, confirm, Icon, Label, ListGroup, ListRow, Loading, notify, Screen, Title, Toggle } from '../../components/ui';
 import { Tip } from '../../components/Tip';
+import { AppVersion } from '../../components/AppVersion';
 import { Avatar } from '../../components/Avatar';
 import { haptics } from '../../lib/haptics';
 import { celebrations } from '../../components/Celebration';
@@ -220,7 +221,8 @@ export default function SettingsIndex() {
       <Button title="Leave house" icon="exit-outline" variant="secondary" onPress={leave} loading={busy === 'leave'} disabled={!!busy} />
       <Button title="Delete my account" icon="trash-outline" variant="danger" onPress={del} loading={busy === 'delete'} disabled={!!busy} />
 
-      <Text selectable style={[type.small, { textAlign: 'center', marginTop: space.lg, fontFamily: fonts.mono, fontSize: 11 }]}>
+      <AppVersion />
+      <Text selectable style={[type.small, { textAlign: 'center', fontFamily: fonts.mono, fontSize: 11 }]}>
         Account ID: {user.uid}
       </Text>
     </Screen>

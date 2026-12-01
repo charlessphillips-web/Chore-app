@@ -102,6 +102,7 @@ export default function ChoreScreen() {
       house: house!, members, uid: user!.uid, username: profile!.username,
       chore: chore!, photo, requestId: request?.id ?? null, offer: doingForSomeone,
       note, before: before?.data ?? null,
+      openOffer: offers.find((o) => o.id === request?.id && o.status === 'open') ?? null,
     })
       .then(() => AsyncStorage.removeItem(beforeKey).catch(() => {}))
       .catch((e) => notify('That chore didn’t save', `${(e as Error).message} Please log it again.`));
@@ -238,7 +239,7 @@ export default function ChoreScreen() {
           {doingForSomeone && (
             <Card>
               <Text style={type.body}>
-                You&apos;re doing this for {doingForSomeone.fromName} for {formatPrice(doingForSomeone.agreedPrice ?? doingForSomeone.price)}. They get the point; you get paid once it&apos;s checked.
+                You&apos;re doing this for {doingForSomeone.fromName} for {formatPrice(doingForSomeone.agreedPrice ?? doingForSomeone.price)}. You keep the points until they pay you; then the points move to them.
               </Text>
             </Card>
           )}

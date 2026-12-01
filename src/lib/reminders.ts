@@ -10,7 +10,7 @@ import * as Notifications from 'expo-notifications';
 import { wants, type NotifyPrefs } from './notifyPrefs';
 import { binNightPlan, type BinNightInput } from './binNight';
 import { turnReminderPlan, type MyTurn } from './turnReminders';
-import type { PushMessage } from './pushMessages';
+import { oweReminder, type PushMessage } from './pushMessages';
 
 const PREFIX = 'rw-';
 const level = { big: 'timeSensitive', normal: 'active', quiet: 'passive' } as const;
@@ -22,6 +22,8 @@ export async function scheduleReminders(opts: {
   periodEnd: Date;
   /** Chores you've been given and haven't done: follow-up reminders until you do. */
   turns?: MyTurn[];
+  /** Money you owe for chore deals: a reminder every evening until it's paid. */
+  owing?: { names: string[]; total: number; since: number } | null;
 }) {
   if (Platform.OS === 'web') return;
   // Start clean: remove every reminder we scheduled before.
@@ -49,6 +51,15 @@ export async function scheduleReminders(opts: {
 
   if (wants(opts.prefs, 'turn')) {
     for (const r of turnReminderPlan(opts.turns ?? [], now.getTime()).slice(0, 30)) await schedule(r.id, r.at, r.msg);
+  }
+
+  if (opts.owing && wants(opts.prefs, 'payments')) {
+    for (let d = 0; d < 7; d++) {
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 18, 30);
+      if (at <= now) continue;
+      const days = Math.floor((at.getTime() - opts.owing.since) / 86_400_000);
+      await schedule(`${PREFIX}owe-${at.getTime()}`, at, oweReminder({ names: opts.owing.names, total: opts.owing.total, days }));
+    }
   }
 
   if (wants(opts.prefs, 'reset')) {

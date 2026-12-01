@@ -81,6 +81,8 @@ export interface ChoreLog {
   requestId: string | null;
   /** Small JPEG (base64). Full photo is in photos/{logId}. */
   photoThumb: string | null;
+  /** Done for someone paying: the doer holds the points until they're paid. */
+  doerCredited?: boolean;
   status: ReviewStatus;
   reviewedBy: string | null;
   reviewedByName: string | null;

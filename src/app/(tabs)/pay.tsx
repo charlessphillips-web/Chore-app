@@ -11,7 +11,8 @@ import { choreIcon } from '../../lib/chores';
 import { haptics } from '../../lib/haptics';
 import type { ChoreOffer } from '../../lib/types';
 import { Avatar } from '../../components/Avatar';
-import { Icon, Loading, Screen, Section, timeAgo, Title } from '../../components/ui';
+import { Icon, Loading, RowButton, Screen, Section, timeAgo, Title } from '../../components/ui';
+import { useDebts } from '../../components/useDebts';
 import { colors, soft } from '../../components/theme';
 import { Tap } from '../../components/Tap';
 import { SkeletonCard, SkeletonList } from '../../components/Skeleton';
@@ -27,6 +28,7 @@ type IconName = React.ComponentProps<typeof Icon>['name'];
 export default function Pay() {
   const { user, house, members, openRequests, offers, logs, houseLoaded } = useApp();
   const [paid, setPaid] = useState<ChoreOffer[]>([]);
+  const debts = useDebts();
   const houseId = house?.id;
   useEffect(() => (houseId ? watchPaidOffers(houseId, setPaid, () => {}) : undefined), [houseId]);
   if (!user || !house) return <Loading />;
@@ -72,6 +74,11 @@ export default function Pay() {
           <Text style={styles.money}>{formatPrice(spent)}</Text>
         </View>
       </View>
+
+      {debts.length > 0 && (
+        <RowButton icon="swap-horizontal" title="Settle up" highlight={debts.some((d) => d.from === uid)}
+          subtitle={`${debts.length} unpaid deal${debts.length === 1 ? '' : 's'} in the house`} onPress={() => router.push('/settle-up')} />
+      )}
 
       {answer.length + toPay.length + toDo.length > 0 && (
         <>
@@ -165,7 +172,7 @@ export default function Pay() {
           <View style={styles.emptyIcon}><Icon name="cash-outline" size={28} color={colors.brand} /></View>
           <Text style={styles.emptyTitle}>Hate a chore? Pay someone.</Text>
           <Text style={[styles.sub, { textAlign: 'center', lineHeight: 18 }]}>
-            When it&apos;s your turn, set a price. A housemate does it, you pay them, and you get the point.
+            When it&apos;s your turn, set a price. A housemate does it, and once you&apos;ve paid them, the points are yours.
           </Text>
           <View style={styles.steps}>
             {['Set price', 'They do it', 'You pay'].map((s, i) => (

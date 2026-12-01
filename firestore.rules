@@ -327,6 +327,8 @@ service cloud.firestore {
         // The admin gives someone bonus points (1-20, e.g. for chores before Rotawise),
         // only alongside a bonus record everyone can see in the feed.
         allow update: if isAdmin(houseId) && me() != uid && isBonus(houseId, uid);
+        // Paying for a chore deal moves its points from whoever did it to the payer.
+        allow update: if isMember(houseId) && me() != uid && isPaidTransfer(houseId, uid);
         // Leave yourself, or be removed by the admin.
         allow delete: if signedIn() && (me() == uid || isAdmin(houseId));
       }
@@ -564,13 +566,14 @@ service cloud.firestore {
         // Sent back by any one checker.
         || (keys.hasOnly(['status', 'reviewedBy', 'reviewedByName', 'reviewedAt', 'rejectReason'])
             && n.status == 'rejected' && n.reviewedBy == me()
-            && (o.get('creditTo', null) != null || scoreDropped(houseId, o))
+            && ((o.get('creditTo', null) != null && o.get('doerCredited', false) != true) || scoreDropped(houseId, o))
             && (n.get('rejectReason', null) == null || (n.rejectReason is string && n.rejectReason.size() <= 140)));
     }
 
     // ---- Chore offers ----
 
-    function validPrice(p) { return p is int && p >= 50 && p <= 5000; }
+    // Chore deals: 50p to £20.
+    function validPrice(p) { return p is int && p >= 50 && p <= 2000; }
 
     // How the doer wants paying for one deal: a Monzo/PayPal link, or cash.
     function validPay(p) {
@@ -615,7 +618,11 @@ service cloud.firestore {
           && (o.get('remindedAt', null) == null || request.time > o.remindedAt + duration.value(20, 'h')))
         // The offerer has paid.
         || (me() == o.fromUid && o.status == 'done' && keys.hasOnly(['paid', 'paidAt', 'closed'])
-          && n.paid == true && n.closed == true);
+          && n.paid == true && n.closed == true)
+        // Anyone can close an open offer once its chore is done or no longer needed
+        // (e.g. someone just did it themselves).
+        || (o.status == 'open' && keys.hasOnly(['status', 'closed']) && n.status == 'cancelled' && n.closed == true
+          && getAfter(/databases/$(database)/documents/houses/$(houseId)/requests/$(o.requestId)).data.status != 'open');
     }
 
     // A chore logged for someone else must match an offer agreed with you.
@@ -669,6 +676,25 @@ service cloud.firestore {
         && newStats[p].get('points', 0) == oldPts + b.points
         && newStats[p].get('total', 0) == oldStats.get([p, 'total'], 0)
         && newStats[p].get('chores', {}) == oldStats.get([p, 'chores'], {});
+    }
+
+    function isPaidTransfer(houseId, uid) {
+      let offerId = request.resource.data.lastPaidOffer;
+      let before = get(offerPath(houseId, offerId)).data;
+      let after = getAfter(offerPath(houseId, offerId)).data;
+      let log = get(logPath(houseId, after.logId)).data;
+      let p = log.period;
+      let k = log.choreKey;
+      let oldStats = resource.data.get('stats', {});
+      let newStats = request.resource.data.stats;
+      return after.doerUid == uid && after.fromUid == me()
+        && before.paid == false && after.paid == true
+        && log.userId == uid && log.get('doerCredited', false) == true && log.status != 'rejected'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stats', 'lastPaidOffer'])
+        && newStats.diff(oldStats).affectedKeys().hasOnly([p])
+        && newStats[p].total == oldStats.get([p, 'total'], 0) - 1
+        && newStats[p].get('points', newStats[p].total) == oldStats.get([p, 'points'], oldStats.get([p, 'total'], 0)) - log.get('points', 1)
+        && newStats[p].get(['chores', k], 0) == oldStats.get([p, 'chores', k], 0) - 1;
     }
 
     function isRejectAdjustment(houseId, uid) {

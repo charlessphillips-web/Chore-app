@@ -4,7 +4,7 @@ import { onAuthStateChanged, signInAnonymously, type User } from 'firebase/auth'
 import type { FirestoreError } from 'firebase/firestore';
 import { auth, isFirebaseConfigured } from '../lib/firebase';
 import {
-  CHECK_REMINDER_MS, clearFullPhoto, clearRemovedHouse, sendCheckReminder, setPushToken, toMember, touchLastSeen, watchHouse, watchMembers, watchOpenRequests, watchProfile,
+  CHECK_REMINDER_MS, clearFullPhoto, closeStaleOffer, clearRemovedHouse, sendCheckReminder, setPushToken, toMember, touchLastSeen, watchHouse, watchMembers, watchOpenRequests, watchProfile,
   watchOffers, watchRecentLogs, watchWallpaper, type MemberDoc, watchStakes,
 } from '../lib/db';
 import { periodEnd, periodKey, periodStart, previousPeriodKey } from '../lib/period';
@@ -13,6 +13,8 @@ import { AWAY_UNTIL_KEY } from '../lib/homeAway';
 import type { Stake } from '../lib/stakes';
 import { scheduleReminders } from '../lib/reminders';
 import { BIG_BINS_KEY } from '../lib/pushMessages';
+import { openDebts } from '../lib/debts';
+import { effectiveStatus } from '../lib/review';
 import { track } from '../lib/analytics';
 import { getNotificationStatus, registerForPushNotifications, type NotificationStatus } from '../lib/notifications';
 import { jpegUri } from '../lib/photos';
@@ -55,6 +57,7 @@ interface AppState {
 const AppContext = createContext<AppState | null>(null);
 /** One shared empty list, so "nothing yet" doesn't count as a change on every render. */
 const EMPTY: never[] = [];
+const allLoadedHouse = (h: HouseData | null) => !!h && ['house', 'openRequests', 'offers'].every((k) => h.got.includes(k));
 
 export function useApp(): AppState {
   const ctx = useContext(AppContext);
@@ -255,6 +258,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     for (const id of clearIds.split(',')) clearFullPhoto(houseId, id).catch(() => {});
   }, [clearIds, houseId]);
 
+  // 4b. Tidy up: an open money offer whose chore has since been done (or cancelled) closes.
+  const staleOffers = allLoadedHouse(current)
+    ? current!.offers.filter((o) => o.status === 'open' && !current!.openRequests.some((r) => r.id === o.id)).map((o) => o.id).join(',')
+    : '';
+  useEffect(() => {
+    if (!staleOffers || !houseId) return;
+    for (const id of staleOffers.split(',')) closeStaleOffer(houseId, id).catch(() => {});
+  }, [staleOffers, houseId]);
+
   // 5. Phone reminders (bin night, leaderboard reset, Sunday summary), redone whenever they change:
   // e.g. someone logs the bins (tonight's reminders stop) or they're given to someone.
   const myDoc = current?.members.find((m) => m.id === uid)?.data;
@@ -264,12 +276,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const myTurns = (current?.openRequests ?? [])
     .filter((r) => r.assignedTo === uid && r.status === 'open')
     .map((r) => ({ id: r.id, kind: r.kind, needs: r.needs, choreKey: r.choreKey, choreName: r.choreName, createdAt: r.createdAt }));
+  // Money you owe for chore deals (checked, not paid): reminded every evening.
+  const owed = openDebts(current?.offers ?? [], (o) => {
+    const l = (current?.logs ?? []).find((x) => x.id === o.logId);
+    if (!l) return { at: o.createdAt, checked: true };
+    const st = effectiveStatus(l);
+    return { at: l.at, checked: st === 'verified' || st === 'auto_verified' };
+  }).filter((d) => d.from === uid);
+  const owing = owed.length
+    ? { names: [...new Set(owed.map((d) => d.toName))], total: owed.reduce((n, d) => n + d.amount, 0), since: Math.min(...owed.map((d) => d.since)) }
+    : null;
   // Only once everything's loaded, so a half-loaded house doesn't wipe reminders.
   const allLoaded = !!current && ['house', 'members', 'openRequests', 'logs'].every((k) => current.got.includes(k));
   const reminderKey = house && uid && notifStatus === 'granted' && allLoaded
     ? JSON.stringify({
       bins: house.bins, prefs: myDoc?.notifPrefs ?? {}, end: periodEnd(new Date(), house.reset).getTime(), binLogs,
-      turn: binReq ? { uid: binReq.assignedTo, name: binReq.assignedToName } : null, me: uid, aways: myDoc?.aways ?? [], turns: myTurns,
+      turn: binReq ? { uid: binReq.assignedTo, name: binReq.assignedToName } : null, me: uid, aways: myDoc?.aways ?? [], turns: myTurns, owing,
     })
     : null;
   useEffect(() => {
@@ -280,6 +302,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       prefs: r.prefs,
       periodEnd: new Date(r.end),
       turns: r.turns,
+      owing: r.owing,
     }).catch(() => {});
   }, [reminderKey]);
   // Scores for the current period, using the house's reset setting.

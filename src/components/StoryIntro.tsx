@@ -16,7 +16,7 @@ const STEPS: { icon: IconName; title: string; body: string }[] = [
   { icon: 'checkmark-done-outline', title: 'Check each\nother.', body: 'Two housemates check every photo. Not done properly? Anyone can send it back to redo.' },
   { icon: 'trash-outline', title: 'Never miss\nbin day.', body: 'Add your bin days once, and everyone is reminded on bin night until someone takes them out.' },
   { icon: 'trophy-outline', title: 'Play for\nstakes.', body: 'Optional: your house votes on a prize for whoever does the most, and a forfeit for whoever does the least. Loser cooks the roast.' },
-  { icon: 'wallet-outline', title: 'No time?\nPay to skip.', body: 'Offer your chore to a housemate for money. They do it, you pay them, and you keep the point.' },
+  { icon: 'wallet-outline', title: 'No time?\nPay to skip.', body: 'Offer your chore to a housemate for money. They do it, you pay them, and the points move to you.' },
 ];
 
 const native = Platform.OS !== 'web';

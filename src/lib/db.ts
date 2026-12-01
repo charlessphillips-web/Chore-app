@@ -336,6 +336,7 @@ export function watchRecentLogs(houseId: string, cb: (l: ChoreLog[]) => void, on
             reactions: d.reactions && typeof d.reactions === 'object' ? (d.reactions as Record<string, string>) : {},
             note: typeof d.note === 'string' && d.note.trim() ? d.note : null,
             beforePhoto: typeof d.beforePhoto === 'string' ? d.beforePhoto : null,
+            doerCredited: d.doerCredited === true,
           };
         }),
       ),
@@ -418,6 +419,8 @@ export async function logChore(opts: {
   note?: string | null;
   /** Optional "before" photo (small base64 JPEG). */
   before?: string | null;
+  /** An open money offer for this chore (closed if you do it yourself). */
+  openOffer?: ChoreOffer | null;
 }): Promise<{ streak: Streak; milestone: number | null }> {
   const { house, uid, username, photo } = opts;
   const { streak, milestone } = streakAfterLog(opts.members.find((m) => m.uid === uid));
@@ -439,13 +442,16 @@ export async function logChore(opts: {
     offerId: offer?.id ?? null, creditTo: offer?.fromUid ?? null, creditToName: offer?.fromName ?? null,
     note: opts.note?.trim().slice(0, NOTE_MAX) || null,
     beforePhoto: opts.before ?? null,
+    // Done for someone who's paying: you keep the points until they pay (then they move to them).
+    doerCredited: !!offer,
   });
   batch.set(doc(db, 'houses', house.id, 'photos', logRef.id), { userId: uid, data: photo.full });
-  if (offer) {
-    // The payer gets the point when they mark it as paid, not now.
-    batch.update(doc(db, 'houses', house.id, 'offers', offer.id), { status: 'done', logId: logRef.id });
-    batch.update(memberRef(house.id, uid), { streak });
-  } else {
+  if (offer) batch.update(doc(db, 'houses', house.id, 'offers', offer.id), { status: 'done', logId: logRef.id });
+  // Someone had offered money for this chore but you just did it: their offer closes.
+  if (opts.openOffer && opts.openOffer.status === 'open' && requestId && opts.openOffer.id === requestId) {
+    batch.update(doc(db, 'houses', house.id, 'offers', opts.openOffer.id), { status: 'cancelled', closed: true });
+  }
+  {
     // Dot-paths so only this period's / this chore's counters change.
     batch.update(memberRef(house.id, uid), {
       currentPeriod: period,
@@ -590,7 +596,7 @@ async function reviewChore(
     });
     if (reason && owner.exists()) {
       // Paid-for chores never added to the doer's score, so nothing to take off.
-      if (log.period && !log.creditTo) {
+      if (log.period && (!log.creditTo || log.doerCredited)) {
         const was = owner.data().stats?.[log.period] ?? {};
         tx.update(ownerRef, {
           [`stats.${log.period}.total`]: increment(-1),
@@ -901,6 +907,11 @@ export async function remindPayer(houseId: string, offer: ChoreOffer, members: M
   notifyQuietly(members, [{ to: [offer.fromUid], msg: Push.payReminder({ who: offer.doerName ?? 'Your housemate', chore: offer.choreName, price: offer.agreedPrice ?? offer.price, offerId: offer.id }) }]);
 }
 
+/** An offer whose chore is already done or no longer needed: close it (anyone can). */
+export async function closeStaleOffer(houseId: string, offerId: string) {
+  await updateDoc(offerRef(houseId, offerId), { status: 'cancelled', closed: true });
+}
+
 /** The offerer withdraws (only before anyone's agreed). */
 export async function cancelOffer(houseId: string, offer: ChoreOffer) {
   await updateDoc(offerRef(houseId, offer.id), { status: 'cancelled', closed: true });
@@ -914,6 +925,20 @@ export async function markOfferPaid(house: House, offer: ChoreOffer, members: Me
   const period = periodKey(new Date(), house.reset);
   const batch = writeBatch(db);
   batch.update(offerRef(house.id, offer.id), { paid: true, paidAt: serverTimestamp(), closed: true });
+  // The doer kept the points until now; they move to the payer.
+  if (offer.logId && offer.doerUid) {
+    const log = (await getDoc(doc(db, 'houses', house.id, 'logs', offer.logId))).data();
+    if (log?.doerCredited && log.status !== 'rejected' && log.period) {
+      const doer = (await getDoc(memberRef(house.id, offer.doerUid))).data();
+      const was = doer?.stats?.[log.period] ?? {};
+      batch.update(memberRef(house.id, offer.doerUid), {
+        [`stats.${log.period}.total`]: increment(-1),
+        [`stats.${log.period}.points`]: (was.points ?? was.total ?? 0) - (log.points ?? 1),
+        [`stats.${log.period}.chores.${log.choreKey}`]: increment(-1),
+        lastPaidOffer: offer.id,
+      });
+    }
+  }
   batch.update(memberRef(house.id, offer.fromUid), {
     currentPeriod: period,
     [`stats.${period}.total`]: increment(1),

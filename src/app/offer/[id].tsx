@@ -10,6 +10,8 @@ import { formatPrice, PAY_LABELS, parsePrice, payUrl, priceError, type PayChoice
 import { effectiveStatus } from '../../lib/review';
 import { haptics } from '../../lib/haptics';
 import { PayChoicePicker, usePayChoice } from '../../components/PayChoicePicker';
+import { useDebts } from '../../components/useDebts';
+import { payUpFirst } from '../../lib/debts';
 import {
   Button, Card, confirm, BigNumber, ErrorText, Input, Label, Loading, notify, Screen, Subtitle, Title,
 } from '../../components/ui';
@@ -28,6 +30,7 @@ export default function OfferScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const pay = usePayChoice();
+  const debts = useDebts();
 
   if (!user || !profile || !house) return <Loading />;
   const me = { uid: user.uid, username: profile.username };
@@ -60,6 +63,17 @@ export default function OfferScreen() {
     if (!request || request.assignedTo !== user.uid) {
       return <Screen edges={['left', 'right']}><Subtitle>This offer has finished.</Subtitle></Screen>;
     }
+    // You can't offer money while you owe someone for an earlier deal.
+    const owing = payUpFirst(user.uid, debts);
+    if (owing) {
+      return (
+        <Screen edges={['left', 'right']}>
+          <Title>Pay up first</Title>
+          <Subtitle>{owing}</Subtitle>
+          <Button title="See what you owe" onPress={() => router.replace('/pay')} />
+        </Screen>
+      );
+    }
     const send = () => {
       const err = priceError(price);
       if (err) return setError(err);
@@ -78,8 +92,8 @@ export default function OfferScreen() {
         <Label>Your price</Label>
         {priceBox}
         <Text style={type.small}>
-          You get the leaderboard point once it&apos;s been checked and you&apos;ve paid. You pay them directly.
-          Rotawise never holds money.
+          Whoever does it keeps the points until you pay them. Once you&apos;ve paid, the points move to you. You pay
+          them directly; Rotawise never holds money. Up to £20.
         </Text>
         <ErrorText>{error}</ErrorText>
         <Button title="Send offer" onPress={send} loading={busy === 'send'} disabled={!price.trim()} />
@@ -148,7 +162,7 @@ export default function OfferScreen() {
         <>
           <Subtitle>
             {offer.fromName} will pay {formatPrice(offer.price)} for someone to do this. You get paid once it&apos;s been
-            checked; {offer.fromName} keeps the leaderboard point.
+            checked, and you keep the points until {offer.fromName} pays.
           </Subtitle>
           <PayChoicePicker state={pay} />
           <Button title={`Do it for ${formatPrice(offer.price)}`} loading={busy === 'accept'} disabled={!!busy}

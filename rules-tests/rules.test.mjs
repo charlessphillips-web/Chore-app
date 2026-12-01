@@ -813,3 +813,58 @@ test('bonus points: admin only, 1-20, not to yourself, always with a visible rec
   // Outsiders can't see it
   await assertFails(getDocs(collection(db('stranger'), 'houses', 'h1', 'bonuses')));
 });
+
+test('paying moves the points from the doer to the payer; unpaid = the doer keeps them', async () => {
+  await createHouse('alice');
+  await joinHouse('cam');
+  await joinHouse('sam');
+  await needsRequest('sam', 'alice', 'r9');
+  // £20 cap
+  await assertFails(setDoc(offerRef('alice', 'r9'), offerData('alice', 'r9', 5000)));
+  await assertSucceeds(setDoc(offerRef('alice', 'r9'), offerData('alice', 'r9', 2000)));
+  await assertSucceeds(updateDoc(offerRef('cam', 'r9'), { status: 'agreed', doerUid: 'cam', doerName: 'Cam', agreedPrice: 2000, doerPay: CASH, agreedAt: serverTimestamp() }));
+  // Cam does it: the points go to Cam for now
+  const fc = db('cam');
+  const ref = doc(collection(fc, 'houses', 'h1', 'logs'));
+  const b = writeBatch(fc);
+  b.set(ref, { ...logData('cam', 'bins', 'r9'), offerId: 'r9', creditTo: 'alice', creditToName: 'alice', doerCredited: true });
+  b.set(doc(fc, 'houses', 'h1', 'photos', ref.id), { userId: 'cam', data: 'fullphotodata' });
+  b.update(doc(fc, 'houses', 'h1', 'offers', 'r9'), { status: 'done', logId: ref.id });
+  b.update(doc(fc, 'houses', 'h1', 'requests', 'r9'), { status: 'done', completedBy: 'cam', completedAt: serverTimestamp() });
+  b.update(doc(fc, 'houses', 'h1', 'members', 'cam'), { currentPeriod: P, [`stats.${P}.total`]: increment(1), [`stats.${P}.points`]: 1, [`stats.${P}.chores.bins`]: increment(1), lastCompletedAt: serverTimestamp() });
+  await assertSucceeds(b.commit());
+  assert.equal((await stats('cam')).points, 1);
+
+  const payBatch = (who, camPoints, extra = {}) => {
+    const f = db(who);
+    const p = writeBatch(f);
+    p.update(doc(f, 'houses', 'h1', 'offers', 'r9'), { paid: true, paidAt: serverTimestamp(), closed: true });
+    p.update(doc(f, 'houses', 'h1', 'members', 'alice'), { currentPeriod: P, [`stats.${P}.total`]: increment(1), [`stats.${P}.points`]: 1, [`stats.${P}.chores.bins`]: increment(1), lastCompletedAt: serverTimestamp() });
+    p.update(doc(f, 'houses', 'h1', 'members', 'cam'), { [`stats.${P}.total`]: increment(-1), [`stats.${P}.points`]: camPoints, [`stats.${P}.chores.bins`]: increment(-1), lastPaidOffer: 'r9', ...extra });
+    return p.commit();
+  };
+  // Taking too much off Cam, or touching anything else, fails; Sam can't pay on Alice's behalf
+  await assertFails(payBatch('alice', -5));
+  await assertFails(payBatch('alice', 0, { username: 'Loser' }));
+  await assertFails(payBatch('sam', 0));
+  await assertSucceeds(payBatch('alice', 0));
+  assert.equal((await stats('cam')).points, 0);
+  assert.equal((await stats('alice')).points, 1);
+  // Nobody can take points off Cam without a payment
+  await assertFails(updateDoc(doc(db('sam'), 'houses', 'h1', 'members', 'cam'), { [`stats.${P}.points`]: -1, lastPaidOffer: 'r9' }));
+});
+
+test('an open offer closes when someone just does the chore', async () => {
+  await createHouse('alice');
+  await joinHouse('cam');
+  await needsRequest('cam', 'alice', 'r8');
+  await assertSucceeds(setDoc(offerRef('alice', 'r8'), offerData('alice', 'r8', 300)));
+  // Request still open: nobody else can close it
+  await assertFails(updateDoc(offerRef('cam', 'r8'), { status: 'cancelled', closed: true }));
+  // Cam does the chore (closing the request) and the offer closes in the same write
+  const f = db('cam');
+  const b = writeBatch(f);
+  b.update(doc(f, 'houses', 'h1', 'requests', 'r8'), { status: 'done', completedBy: 'cam', completedAt: serverTimestamp() });
+  b.update(doc(f, 'houses', 'h1', 'offers', 'r8'), { status: 'cancelled', closed: true });
+  await assertSucceeds(b.commit());
+});

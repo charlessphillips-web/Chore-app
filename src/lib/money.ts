@@ -4,7 +4,7 @@
  * other with their own bank app.
  */
 export const MIN_PRICE = 50; // £0.50
-export const MAX_PRICE = 5000; // £50
+export const MAX_PRICE = 2000; // £20
 
 /** "3", "£3.50", "3.5" -> pence, or null if it isn't a sensible price. */
 export function parsePrice(text: string): number | null {
@@ -16,7 +16,7 @@ export function parsePrice(text: string): number | null {
 
 export function priceError(text: string): string | null {
   if (!text.trim()) return 'Enter a price.';
-  return parsePrice(text) === null ? 'Enter a price between £0.50 and £50, e.g. 3 or 3.50.' : null;
+  return parsePrice(text) === null ? 'Enter a price between £0.50 and £20, e.g. 3 or 3.50.' : null;
 }
 
 /** 300 -> "£3", 350 -> "£3.50" */

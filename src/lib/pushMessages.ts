@@ -139,6 +139,18 @@ export const payReminder = (o: { who: string; chore: string; price: number; offe
 export const paid = (o: { who: string; price: number; offerId: string }): PushMessage =>
   ({ kind: 'payments', size: 'normal', title: `💷 ${o.who} paid you ${formatPrice(o.price)}`, url: `/offer/${o.offerId}` });
 
+/** Daily nudge to whoever owes money for chore deals (scheduled on their own phone). */
+export function oweReminder(o: { names: string[]; total: number; days: number }): PushMessage {
+  const who = o.names.length === 1 ? o.names[0] : `${o.names.length} housemates`;
+  return {
+    kind: 'payments',
+    size: o.days >= 3 ? 'big' : 'normal',
+    title: `💷 You owe ${who} ${formatPrice(o.total)}`,
+    body: o.days >= 1 ? `It's been ${o.days} day${o.days === 1 ? '' : 's'}. Pay, then mark it paid.` : 'Pay, then mark it paid.',
+    url: '/pay',
+  };
+}
+
 // ---------- Weekly ----------
 
 export function weekly(o: { top: string[]; me: boolean }): PushMessage {
