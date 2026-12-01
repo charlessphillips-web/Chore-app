@@ -60,7 +60,7 @@ export function NotificationCentre() {
     const url = urlOf(r.notification);
     if (r.actionIdentifier === 'verify' && typeof data.logId === 'string') {
       verifyChore(who.houseId, data.logId, { uid: who.uid, username: who.username })
-        .then(() => { haptics.success(); toast('Checked ✅ Thanks!'); })
+        .then(() => { haptics.success(); toast('Checked. Thanks!'); })
         .catch((e) => { toast((e as Error).message); if (url) router.push(url as never); });
       return;
     }

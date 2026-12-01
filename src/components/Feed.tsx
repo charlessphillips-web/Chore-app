@@ -15,7 +15,7 @@ import { haptics } from '../lib/haptics';
 import type { ChoreLog } from '../lib/types';
 import { Avatar } from './Avatar';
 import { StatusBadge } from './StatusBadge';
-import { Empty, notify, timeAgo } from './ui';
+import { Empty, Icon, notify, timeAgo } from './ui';
 import { colors, soft } from './theme';
 import { Tap } from './Tap';
 import { SkeletonList } from './Skeleton';
@@ -46,7 +46,7 @@ export function Feed({ step = 10 }: { step?: number }) {
           <Avatar avatar={m.avatar} name={m.username} size={32} />
           <Text style={[styles.text, { flex: 1 }]}>
             <Text style={styles.name}>{m.uid === user.uid ? 'You' : m.username}</Text>
-            {m.uid === user.uid ? ' are' : ' is'} away till {tillLabel(m.aways, now)} ✈️
+            {m.uid === user.uid ? ' are' : ' is'} away till {tillLabel(m.aways, now)}
           </Text>
         </View>
       ))}
@@ -55,13 +55,13 @@ export function Feed({ step = 10 }: { step?: number }) {
           <Avatar avatar={m.avatar} name={m.username} size={32} />
           <Text style={[styles.text, { flex: 1 }]}>
             <Text style={[styles.name, m.uid === user.uid && { color: colors.you }]}>{m.uid === user.uid ? 'You' : m.username}</Text>
-            {m.uid === user.uid ? ' are' : ' is'} on a {w}-week streak 🔥
+            {m.uid === user.uid ? ' are' : ' is'} on a {w}-week streak
           </Text>
         </View>
       ))}
       {bonuses.filter((b) => now - b.at < 30 * 86_400_000).map((b) => (
         <View key={`bonus-${b.id}`} style={[styles.card, styles.row]}>
-          <Text style={{ fontSize: 26 }}>🎁</Text>
+          <View style={[styles.rowIcon, { backgroundColor: soft(colors.brand) }]}><Icon name="gift-outline" size={17} color={colors.brand} /></View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.text}>
               <Text style={[styles.name, b.to === user.uid && { color: colors.you }]}>{b.to === user.uid ? 'You' : b.toName}</Text>
@@ -161,6 +161,7 @@ function FeedItem({ log, me }: { log: ChoreLog; me: { uid: string; username: str
 }
 
 const styles = StyleSheet.create({
+  rowIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous' as const, padding: 14 },
   more: { alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 18, borderRadius: 999, borderCurve: 'continuous' as const, borderWidth: 1, borderColor: colors.line },
   moreText: { color: colors.text, fontSize: 14, fontWeight: '600' },

@@ -11,8 +11,8 @@ import { choreIcon } from '../../lib/chores';
 import { haptics } from '../../lib/haptics';
 import type { ChoreOffer } from '../../lib/types';
 import { Avatar } from '../../components/Avatar';
-import { Icon, Label, Loading, Screen, timeAgo, Title } from '../../components/ui';
-import { colors } from '../../components/theme';
+import { Icon, Loading, Screen, Section, timeAgo, Title } from '../../components/ui';
+import { colors, soft } from '../../components/theme';
 import { Tap } from '../../components/Tap';
 import { SkeletonCard, SkeletonList } from '../../components/Skeleton';
 import { Item } from '../../components/Motion';
@@ -75,11 +75,11 @@ export default function Pay() {
 
       {answer.length + toPay.length + toDo.length > 0 && (
         <>
-          <Label>Needs you</Label>
+          <Section>Needs you</Section>
           {toPay.map((o) => (
             <ActionCard key={o.id} highlight avatar={{ data: avatarOf(o.doerUid), name: o.doerName ?? '?' }}
               title={`Pay ${o.doerName} ${price(o)}`}
-              subtitle={`${o.choreName} · checked ✓ · ${o.doerPay ? PAY_LABELS[o.doerPay.method] : 'cash'}`}
+              subtitle={`${o.choreName} · checked · ${o.doerPay ? PAY_LABELS[o.doerPay.method] : 'cash'}`}
               button="Pay" onPress={() => open(o.id)} />
           ))}
           {answer.map((o) => {
@@ -104,7 +104,7 @@ export default function Pay() {
 
       {grabs.length > 0 && (
         <>
-          <Label>Up for grabs 💰</Label>
+          <Section>Up for grabs</Section>
           {grabs.map((o) => {
             const c = o.counters[uid];
             const status = c
@@ -138,7 +138,7 @@ export default function Pay() {
 
       {waiting.length > 0 && (
         <>
-          <Label>In progress</Label>
+          <Section>In progress</Section>
           <View style={styles.card}>
             {waiting.map((o, i) => (
               <Tap key={o.id} onPress={() => open(o.id)} accessibilityRole="button"
@@ -162,7 +162,7 @@ export default function Pay() {
 
       {nothing && (
         <View style={[styles.card, styles.empty]}>
-          <Text style={{ fontSize: 40 }}>💸</Text>
+          <View style={styles.emptyIcon}><Icon name="cash-outline" size={28} color={colors.brand} /></View>
           <Text style={styles.emptyTitle}>Hate a chore? Pay someone.</Text>
           <Text style={[styles.sub, { textAlign: 'center', lineHeight: 18 }]}>
             When it&apos;s your turn, set a price. A housemate does it, you pay them, and you get the point.
@@ -229,6 +229,7 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   waitTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
   waitPrice: { fontSize: 15, fontWeight: '600', color: colors.text },
+  emptyIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: soft(colors.brand), alignItems: 'center', justifyContent: 'center' },
   empty: { alignItems: 'center', paddingVertical: 28, gap: 6 },
   emptyTitle: { fontSize: 18, fontWeight: '600', color: colors.text, marginTop: 4 },
   steps: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, flexWrap: 'wrap', justifyContent: 'center' },

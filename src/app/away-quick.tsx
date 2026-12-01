@@ -46,7 +46,7 @@ export default function AwayQuick() {
   return (
     <Screen edges={['left', 'right', 'bottom']}>
       <Stack.Screen options={{ title: '' }} />
-      <Title>Going away? ✈️</Title>
+      <Title>Going away?</Title>
       <Subtitle>You won&apos;t be asked to do chores, and your fair share shrinks for the days you&apos;re gone. Your housemates see you&apos;re away.</Subtitle>
       <View style={styles.card}>
         {options.map((o, i) => (

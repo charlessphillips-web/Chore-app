@@ -145,7 +145,7 @@ export default function ChoreScreen() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <Stack.Screen options={{ title: chore.name }} />
+      <Stack.Screen options={{ title: '' }} />
       <Title>{chore.name}</Title>
 
       {step === 'choose' && (
@@ -196,7 +196,7 @@ export default function ChoreScreen() {
                 try {
                   await nudgeChore(house.id, request, { uid: user.uid, username: profile.username }, members);
                   haptics.success();
-                  notify('Nudged 👋', `${request.assignedToName} has been reminded it's their turn.`);
+                  notify('Nudged', `${request.assignedToName} has been reminded it's their turn.`);
                 } catch (e) {
                   setError((e as Error).message);
                 } finally {

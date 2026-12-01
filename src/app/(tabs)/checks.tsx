@@ -8,13 +8,14 @@ import { sendBackChore, verifyChore } from '../../lib/db';
 import { jpegUri } from '../../lib/photos';
 import { checkProgress, effectiveStatus, needsCheckBy, needsRedo, redoReason, REDO_REASONS, timeLeft } from '../../lib/review';
 import type { ChoreLog } from '../../lib/types';
-import { Button, Card, Chip, ChipRow, Icon, Input, Label, Loading, notify, Screen, Title, timeAgo } from '../../components/ui';
+import { Button, Card, Chip, ChipRow, Icon, Input, Loading, notify, Screen, Section, Title, timeAgo } from '../../components/ui';
 import { Avatar } from '../../components/Avatar';
 import { toast } from '../../components/Celebration';
 
 import { periodStart } from '../../lib/period';
-import { colors, radius, space, type } from '../../components/theme';
+import { colors, soft, space, type } from '../../components/theme';
 import { Tap } from '../../components/Tap';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SkeletonList } from '../../components/Skeleton';
 import { Item } from '../../components/Motion';
 
@@ -34,24 +35,22 @@ export default function Checks() {
 
   return (
     <Screen>
-      <View style={styles.head}>
-        <Title>Checks</Title>
-        {toCheck.length > 0 && <Text style={styles.count}>{toCheck.length} to check</Text>}
-      </View>
+      <Text style={styles.count}>{toCheck.length ? `${toCheck.length} to check` : 'All caught up'}</Text>
+      <Title>Checks</Title>
 
       {toCheck.length === 0 ? (
         <>
           <View style={styles.empty}>
-            <Text style={{ fontSize: 44 }}>✨</Text>
-            <Text style={styles.emptyTitle}>All caught up</Text>
+            <View style={styles.emptyIcon}><Icon name="checkmark" size={30} color={colors.success} /></View>
+            <Text style={styles.emptyTitle}>Nothing to check</Text>
             <Text style={[type.small, { textAlign: 'center' }]}>
               {checkedByMe > 0
-                ? <>You&apos;ve checked <Text style={{ color: colors.you, fontWeight: '600' }}>{checkedByMe}</Text> chore{checkedByMe === 1 ? '' : 's'} this period. The house thanks you.</>
-                : 'Nothing to check right now.'}
+                ? <>You&apos;ve checked <Text style={{ color: colors.text, fontWeight: '600' }}>{checkedByMe}</Text> chore{checkedByMe === 1 ? '' : 's'} this period.</>
+                : 'When someone logs a chore, its photo shows up here.'}
             </Text>
           </View>
-          <Label>How checks work</Label>
-          <Card style={{ gap: 8 }}>
+          <Section>How checks work</Section>
+          <Card style={{ gap: 10, marginTop: 8 }}>
             <HowRow icon="camera-outline" text="Someone logs a chore with a photo" />
             <HowRow icon="eye-outline" text="Two housemates check it (one in a 2-person house)" />
             <HowRow icon="checkmark" text="Then it counts" />
@@ -64,8 +63,8 @@ export default function Checks() {
 
       {minePending.length > 0 && (
         <>
-          <Label>Yours, waiting for a check</Label>
-          <Card>
+          <Section>Yours, waiting</Section>
+          <Card style={{ marginTop: 8 }}>
             {minePending.map((l, i) => (
               <View key={l.id} style={[styles.mineRow, i > 0 && styles.divider]}>
                 <ChoreIcon choreKey={l.choreKey} size={28} />
@@ -116,7 +115,7 @@ function CheckCard({ log, reviewer }: { log: ChoreLog; reviewer: { uid: string; 
     setBusy('verify');
     Animated.timing(slide, { toValue: 1, duration: 220, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => setGone(true));
     verifyChore(house!.id, log.id, reviewer)
-      .then((r) => toast(r.done < r.needed ? `Checked ✓  ${r.needed - r.done} more housemate to go` : `Checked ✓  ${log.username}'s ${log.choreName.toLowerCase()} counts`))
+      .then((r) => toast(r.done < r.needed ? `Checked · ${r.needed - r.done} more housemate to go` : `Checked · ${log.username}'s ${log.choreName.toLowerCase()} counts`))
       .catch((e) => {
         slide.setValue(0);
         setGone(false);
@@ -140,55 +139,49 @@ function CheckCard({ log, reviewer }: { log: ChoreLog; reviewer: { uid: string; 
   if (gone) return null;
   return (
     <Animated.View style={{ opacity: slide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ translateX: slide.interpolate({ inputRange: [0, 1], outputRange: [0, 80] }) }] }}>
-    <Card style={{ padding: 10 }}>
+    <View style={{ gap: 12 }}>
       <Tap
+        scaleTo={0.985}
         onPress={() => router.push({ pathname: '/photo/[logId]', params: { logId: log.id } })}
         accessibilityRole="imagebutton"
-        accessibilityLabel={`Photo of ${log.choreName}`}
+        accessibilityLabel={`Photo of ${log.choreName} by ${log.username}. Open full size`}
+        style={styles.photoWrap}
       >
         {log.beforePhoto ? (
-          <View style={{ flexDirection: 'row', gap: 6 }}>
+          <View style={{ flexDirection: 'row', gap: 2 }}>
             {[['Before', log.beforePhoto], ['After', log.photoThumb]].map(([label, data]) => (
               <View key={label} style={{ flex: 1 }}>
-                {data ? <Image source={{ uri: jpegUri(data) }} style={[styles.photo, { aspectRatio: 3 / 4 }]} resizeMode="cover" />
-                  : <View style={[styles.photo, { aspectRatio: 3 / 4, backgroundColor: colors.cardRaised }]} />}
-                <Text style={styles.enlarge}>{label}</Text>
+                {data ? <Image source={{ uri: jpegUri(data) }} style={[styles.photo, { aspectRatio: 3 / 5 }]} resizeMode="cover" />
+                  : <View style={[styles.photo, { aspectRatio: 3 / 5, backgroundColor: colors.cardRaised }]} />}
+                <Text style={styles.ba}>{label}</Text>
               </View>
             ))}
           </View>
+        ) : log.photoThumb ? (
+          <Image source={{ uri: jpegUri(log.photoThumb) }} style={styles.photo} resizeMode="cover" />
         ) : (
-          <>
-            {log.photoThumb ? (
-              <Image source={{ uri: jpegUri(log.photoThumb) }} style={styles.photo} resizeMode="cover" />
-            ) : (
-              <View style={[styles.photo, { backgroundColor: colors.cardRaised }]} />
-            )}
-            <Text style={styles.enlarge}>tap to enlarge</Text>
-          </>
+          <View style={[styles.photo, { backgroundColor: colors.cardRaised }]} />
         )}
+        <LinearGradient colors={['transparent', 'rgba(0,0,0,0.85)']} style={styles.overlay} pointerEvents="none">
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Avatar avatar={who?.avatar} name={log.username} size={30} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.chore} numberOfLines={1}>{log.choreName}</Text>
+              <Text style={styles.by} numberOfLines={1}>
+                {log.username}{log.creditToName ? ` for ${log.creditToName}` : ''} · {timeAgo(log.at)}
+              </Text>
+            </View>
+          </View>
+          {log.note && <Text style={styles.noteOver} numberOfLines={2}>{log.note}</Text>}
+        </LinearGradient>
       </Tap>
-      <View style={{ padding: 6, paddingTop: 12, gap: space.sm }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Avatar avatar={who?.avatar} name={log.username} size={32} />
-          <View style={{ flex: 1 }}>
-            <Text style={type.heading} numberOfLines={1}>{log.choreName}</Text>
-            <Text style={type.small}>
-              {log.username}{log.creditToName ? ` (for ${log.creditToName})` : ''} · {timeAgo(log.at)} · {timeLeft(log.at)}
-            </Text>
-          </View>
-        </View>
-        {log.note && <Text style={[type.body, { fontStyle: 'italic' }]}>&ldquo;{log.note}&rdquo;</Text>}
-        {prog.needed > 1 && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Dots done={prog.done} needed={prog.needed} />
-            <Text style={type.small}>{prog.done} of {prog.needed}{log.checkNames.length ? ` · ${log.checkNames.join(', ')} ✓` : ''}</Text>
-          </View>
-        )}
-
+      <Text style={styles.meta}>
+        {prog.needed > 1 ? `${prog.done} of ${prog.needed} checks${log.checkNames.length ? ` (${log.checkNames.join(', ')})` : ''} · ` : ''}counts automatically in {timeLeft(log.at).replace(' left', '')}
+      </Text>
         {!sendingBack ? (
           <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <Button title="Send back" icon="arrow-undo" variant="secondary" style={{ flex: 1, paddingHorizontal: 10 }} onPress={() => setSendingBack(true)} disabled={!!busy} />
-            <Button title="Looks good" icon="checkmark" style={{ flex: 1, paddingHorizontal: 10 }} onPress={verify} loading={busy === 'verify'} disabled={!!busy} />
+            <Button title="Send back" variant="secondary" style={{ flex: 1, paddingHorizontal: 10 }} onPress={() => setSendingBack(true)} disabled={!!busy} />
+            <Button title="Looks good" style={{ flex: 1, paddingHorizontal: 10 }} onPress={verify} loading={busy === 'verify'} disabled={!!busy} />
           </View>
         ) : (
           <View style={{ gap: space.sm }}>
@@ -210,21 +203,31 @@ function CheckCard({ log, reviewer }: { log: ChoreLog; reviewer: { uid: string; 
             </View>
           </View>
         )}
-      </View>
-    </Card>
+    </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  count: { fontSize: 12, color: colors.text, backgroundColor: colors.cardRaised, borderRadius: 8, borderCurve: 'continuous' as const, paddingVertical: 4, paddingHorizontal: 9, overflow: 'hidden' },
-  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius - 4, borderCurve: 'continuous' },
+  count: { fontSize: 14, fontWeight: '500', color: colors.muted },
+  photoWrap: { borderRadius: 18, borderCurve: 'continuous', overflow: 'hidden' },
+  photo: { width: '100%', aspectRatio: 4 / 5 },
+  overlay: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 70, paddingHorizontal: 14, paddingBottom: 14, gap: 8 },
+  chore: { color: '#FFFFFF', fontSize: 20, fontWeight: '700', letterSpacing: -0.3 },
+  by: { color: 'rgba(255,255,255,0.8)', fontSize: 14 },
+  noteOver: { color: '#FFFFFF', fontSize: 15, lineHeight: 20 },
+  ba: {
+    position: 'absolute', left: 10, top: 10, fontSize: 12, fontWeight: '600', color: '#FFFFFF', backgroundColor: 'rgba(0,0,0,0.55)',
+    borderRadius: 8, borderCurve: 'continuous' as const, paddingVertical: 3, paddingHorizontal: 8, overflow: 'hidden',
+  },
+  meta: { fontSize: 13, color: colors.muted, textAlign: 'center' },
   enlarge: {
     position: 'absolute', left: 10, top: 10, fontSize: 11, color: '#FFFFFF', backgroundColor: 'rgba(0,0,0,0.55)',
     borderRadius: 8, borderCurve: 'continuous' as const, paddingVertical: 3, paddingHorizontal: 8, overflow: 'hidden',
   },
-  empty: { backgroundColor: colors.card, borderRadius: 20, borderCurve: 'continuous' as const, alignItems: 'center', paddingVertical: 32, paddingHorizontal: 18, gap: 6 },
+  empty: { alignItems: 'center', paddingVertical: 36, paddingHorizontal: 18, gap: 8 },
+  emptyIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: soft(colors.success), alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   emptyTitle: { fontSize: 20, fontWeight: '600', color: colors.text },
   mineRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },

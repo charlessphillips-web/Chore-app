@@ -134,7 +134,7 @@ export default function Home() {
 
       {awayNow && myTrip && !peek ? (
         <View style={styles.awayCard}>
-          <Text style={{ fontSize: 56 }}>✈️</Text>
+          <View style={styles.awayIcon}><Icon name="airplane" size={30} color={colors.you} /></View>
           <Text style={styles.awayTitle}>You&apos;re away</Text>
           <Text style={styles.awayBack}>Back {awayLabel(myTrip)}</Text>
           <Text style={[type.small, { textAlign: 'center' }]}>
@@ -298,6 +298,7 @@ const styles = StyleSheet.create({
   awayPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.card, borderRadius: 999, borderCurve: 'continuous' as const, paddingVertical: 7, paddingHorizontal: 11 },
   awayText: { fontSize: 13, fontWeight: '600', color: colors.muted },
   awayCard: { backgroundColor: colors.card, borderRadius: 22, borderCurve: 'continuous' as const, padding: 24, alignItems: 'center', gap: 6, marginTop: 8 },
+  awayIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: soft(colors.you), alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   awayTitle: { fontSize: 30, fontWeight: '700', letterSpacing: -1, color: colors.text },
   awayBack: { fontSize: 17, color: colors.you, fontWeight: '600', marginBottom: 4 },
   barFill: { height: '100%', backgroundColor: colors.text, borderRadius: 2, borderCurve: 'continuous' },

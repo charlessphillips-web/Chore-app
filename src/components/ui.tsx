@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, fonts, radius, space, type } from './theme';
+import { colors, fonts, radius, soft, space, type } from './theme';
 import { haptics } from '../lib/haptics';
 import { Tap } from './Tap';
 
@@ -114,7 +114,8 @@ export function Button({
   icon?: IconName;
 }) {
   const filled = variant === 'primary';
-  const fg = filled ? colors.inverse : variant === 'danger' ? colors.danger : colors.text;
+  // Solid purple = the main action; soft purple = everything else; red = destructive.
+  const fg = filled ? colors.primaryText : variant === 'danger' ? colors.danger : colors.brand;
   const off = disabled || loading;
   return (
     <Tap
@@ -129,9 +130,9 @@ export function Button({
       disabled={off}
       style={({ pressed }) => [
         styles.button,
-        filled && { backgroundColor: colors.primary, borderColor: colors.primary },
-        variant === 'danger' && { borderColor: colors.danger },
-        variant === 'ghost' && { borderColor: 'transparent' },
+        filled && { backgroundColor: colors.primary },
+        variant === 'secondary' && { backgroundColor: soft(colors.brand) },
+        variant === 'danger' && { backgroundColor: soft(colors.danger) },
         { opacity: off ? 0.4 : pressed ? 0.9 : 1 },
         style,
       ]}
@@ -369,7 +370,6 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 18, borderCurve: 'continuous' as const, padding: space.md, gap: space.sm },
   button: {
     borderRadius: 999, borderCurve: 'continuous' as const, paddingVertical: 15, paddingHorizontal: space.lg, alignItems: 'center',
-    borderWidth: 1, borderColor: colors.line,
   },
   buttonInner: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   buttonText: { fontSize: 16, fontWeight: '600', letterSpacing: -0.2 },

@@ -75,7 +75,7 @@ export default function AwayScreen() {
 
       {awayNow && current && (
         <Card style={{ borderColor: colors.you, borderWidth: 1.5, gap: 10 }}>
-          <Text style={type.heading}>✈️ You&apos;re away till {awayLabel(current)}</Text>
+          <Text style={type.heading}>You&apos;re away till {awayLabel(current)}</Text>
           <Text style={type.small}>Back early? Tap below and you&apos;ll be in the rota again straight away.</Text>
           <Button title="I'm back" onPress={() => save(endAway(aways, current, new Date().getTime()), 'Welcome back! You’re in the rota again.')} loading={busy} />
         </Card>

@@ -22,10 +22,11 @@ const DARK = {
   /** Text on filled (primary / "you") buttons. */
   inverse: '#000000',
   /** Filled buttons, selected chips, icons. */
-  primary: '#F2F2F2',
-  primaryBright: '#F2F2F2',
+  /** Main buttons: Rotawise purple. */
+  primary: '#9381F2',
+  primaryBright: '#9381F2',
   outline: '#2A2A2A',
-  primaryText: '#000000',
+  primaryText: '#0B0B0F',
   /** "You" (your bar, your name, your confetti). Purple unless you pick another in Settings → Your colour. */
   you: '#9381F2',
   /** Rotawise purple for house-wide things (stakes card). */
@@ -45,8 +46,8 @@ const LIGHT: typeof DARK = {
   muted: '#6B675F',
   faint: '#A39E95',
   inverse: '#FFFFFF',
-  primary: '#141414',
-  primaryBright: '#141414',
+  primary: '#6E58E6',
+  primaryBright: '#6E58E6',
   outline: '#E2DED7',
   primaryText: '#FFFFFF',
   you: '#6E58E6',
