@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Animated, Easing, Image, ImageBackground, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, Alert, Animated, Easing, Image, ImageBackground, Platform, Pressable, StyleSheet, Text, TextInput, View,
   type TextInputProps, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, fonts, radius, soft, space, type } from './theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { colors, fonts, isLight, radius, soft, space, TOP_GLOW, type } from './theme';
 import { haptics } from '../lib/haptics';
 import { Tap } from './Tap';
 
@@ -26,21 +27,42 @@ export function Screen({
   /** Optional wallpaper (data URI), shown faintly behind the page. */
   background?: string | null;
 }) {
+  // Dark mode: main screens fade from Rotawise purple at the top to black.
+  // The fade scrolls away with the page, so long lists stay plain black.
+  const glow = !isLight && !background && edges.includes('top');
+  const [scrollY] = useState(() => new Animated.Value(0));
+  const [glowY] = useState(() => scrollY.interpolate({ inputRange: [0, 600], outputRange: [0, -600], extrapolate: 'clamp' }));
   const content = (
     <SafeAreaView style={styles.screen} edges={edges}>
       <FadeIn>
-      <ScrollView
+      <Animated.ScrollView
         contentContainerStyle={styles.screenInner}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         automaticallyAdjustKeyboardInsets
+        scrollEventThrottle={16}
+        onScroll={glow ? Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true }) : undefined}
       >
         {children}
-      </ScrollView>
+      </Animated.ScrollView>
       </FadeIn>
     </SafeAreaView>
   );
-  if (!background) return <View style={styles.root}>{content}</View>;
+  if (!background) {
+    return (
+      <View style={styles.root}>
+        {glow && (
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.glow, { transform: [{ translateY: glowY }] }]}
+          >
+            <LinearGradient colors={TOP_GLOW} locations={[0, 0.3, 0.72, 1]} style={StyleSheet.absoluteFill} />
+          </Animated.View>
+        )}
+        {content}
+      </View>
+    );
+  }
   return (
     <ImageBackground source={{ uri: background }} style={styles.root} imageStyle={{ opacity: 0.28 }} resizeMode="cover">
       {content}
@@ -366,6 +388,7 @@ export function timeAgo(ms: number): string {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   screen: { flex: 1 },
+  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: 560 },
   screenInner: { paddingHorizontal: 16, paddingTop: space.md, gap: 12, paddingBottom: 160 },
   card: { backgroundColor: colors.card, borderRadius: 18, borderCurve: 'continuous' as const, padding: space.md, gap: space.sm },
   button: {

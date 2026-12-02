@@ -22,7 +22,9 @@ import { binNightNow } from '../../lib/pushEvents';
 import { BIG_BINS_KEY } from '../../lib/pushMessages';
 import { haptics } from '../../lib/haptics';
 import { track } from '../../lib/analytics';
-import { colors, soft, streakColor, type } from '../../components/theme';
+import { colors, fonts, isLight, PURPLE, soft, streakColor, type } from '../../components/theme';
+import { agoShort, isStale, roomOf, ROOM_ORDER, shortName } from '../../lib/rooms';
+import { useInbox } from '../../components/useInbox';
 import { Tap } from '../../components/Tap';
 
 
@@ -45,6 +47,7 @@ function useWrappedOnce(houseId: string | undefined, prevKey: string, show: bool
 export default function Home() {
   const { user, profile, house, members, openRequests, logs, wallpaper, isAdmin, stakes, membersIn } = useApp();
   const [peek, setPeek] = useState(false);
+  const { unseen } = useInbox();
   const logoRef = useRef<React.ComponentRef<typeof View>>(null);
   const today = new Date();
   const prevKey = house ? previousPeriodKey(today, house.reset) : '';
@@ -56,14 +59,14 @@ export default function Home() {
   const others = openRequests.filter((r) => r.assignedTo !== user.uid);
   const chores = house.chores.filter((c) => c.active);
   // Bathrooms show as one tile each (tap to pick toilet / shower / sink / whole).
-  const tiles: { key: string; name: string; group?: string; sub?: string }[] = [];
+  const base: { key: string; name: string; group?: string; groupSub?: string }[] = [];
   for (const c of chores) {
-    if (!c.group) tiles.push({ key: c.key, name: c.name });
-    else if (!tiles.some((t) => t.group === c.group)) {
+    if (!c.group) base.push({ key: c.key, name: c.name });
+    else if (!base.some((t) => t.group === c.group)) {
       const users = c.users ?? [];
-      tiles.push({
+      base.push({
         key: `group:${c.group}`, name: c.group, group: c.group,
-        sub: users.length === 0 ? 'Everyone' : users.includes(user.uid) ? 'Yours' : 'Not one you use',
+        groupSub: users.length === 0 ? 'Everyone' : users.includes(user.uid) ? 'Yours' : 'Not one you use',
       });
     }
   }
@@ -95,6 +98,25 @@ export default function Home() {
   // Bin night: the big bins tile says "Tonight" until someone logs them.
   const binEve = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getHours() < 12 ? 1 : 0), 18).getTime();
   const binNight = binNightNow(house.bins, now).filter(() => !logs.some((l) => l.choreKey === BIG_BINS_KEY && l.at >= binEve && l.status !== 'rejected'));
+  // Each tile: short name, one status line, and whether it's yours (filled in).
+  const tiles = base.map((t) => {
+    const inTile = (key: string) => (t.group ? chores.some((c) => c.group === t.group && c.key === key) : key === t.key);
+    const mine = openRequests.find((r) => r.assignedTo === user.uid && inTile(r.choreKey));
+    const waiting = others.find((r) => inTile(r.choreKey));
+    const tonight = t.key === BIG_BINS_KEY && binNight.length > 0;
+    const last = logs.find((l) => inTile(l.choreKey) && l.status !== 'rejected');
+    let sub = t.groupSub ?? '';
+    let warn = false;
+    if (mine) sub = mine.kind === 'redo' ? 'Redo' : 'Your turn';
+    else if (tonight) { sub = now.getHours() < 12 ? 'This morning' : 'Tonight'; warn = true; }
+    else if (waiting) sub = `${waiting.kind === 'redo' ? 'Redo:' : 'Waiting on'} ${waiting.assignedToName}`;
+    else if (last && !t.group) {
+      sub = `${last.userId === user.uid ? 'You' : last.username} · ${agoShort(last.at, nowMs)}`;
+      if (isStale(last.at, nowMs)) { sub = agoShort(last.at, nowMs); warn = true; }
+    }
+    return { ...t, label: t.group ? t.name : shortName(t), sub, warn, mine: !!mine, room: roomOf(t) };
+  });
+  const rooms = ROOM_ORDER.map((room) => ({ room, list: tiles.filter((t) => t.room === room) })).filter((r) => r.list.length > 0);
   // First week of a new period: show how last period's house stakes ended.
   const prev = previousPeriodKey(now, house.reset);
   const stakesNews = house.stakes && now.getTime() - periodStart(now, house.reset).getTime() < 7 * 24 * 3_600_000
@@ -105,9 +127,36 @@ export default function Home() {
     <Screen background={wallpaper}>
       <View style={styles.top}>
         {/* The intro's flying logo lands exactly here. */}
-        <View ref={logoRef} onLayout={() => logoRef.current?.measureInWindow((x, y, w) => w && setIntroTarget({ x, y, size: w }))}>
-          <Logo size={22} />
+        <View style={styles.brand}>
+          <View ref={logoRef} onLayout={() => logoRef.current?.measureInWindow((x, y, w) => w && setIntroTarget({ x, y, size: w }))}>
+            <Logo size={24} />
+          </View>
+          <Text style={styles.wordmark} accessibilityRole="header">ROTAWISE</Text>
         </View>
+        <View style={styles.pill}>
+          <Tap
+            scaleTo={0.9}
+            accessibilityRole="button"
+            accessibilityLabel={unseen ? `Notifications, ${unseen} new` : 'Notifications'}
+            hitSlop={6}
+            onPress={() => { haptics.tap(); router.push('/notifications'); }}
+            style={styles.bell}
+          >
+            <Icon name={unseen ? 'notifications' : 'notifications-outline'} size={18} color={colors.text} />
+            {unseen > 0 && <View style={styles.bellDot} />}
+          </Tap>
+          <Tap
+            scaleTo={0.9}
+            accessibilityRole="button"
+            accessibilityLabel="Your profile and settings"
+            hitSlop={6}
+            onPress={() => { haptics.tap(); router.push('/settings'); }}
+          >
+            <Avatar avatar={me?.avatar} name={profile?.username ?? '?'} size={32} />
+          </Tap>
+        </View>
+      </View>
+      <View style={styles.dateRow}>
         <Text style={styles.date} numberOfLines={1}>{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
         <Tap
           scaleTo={0.94}
@@ -117,17 +166,8 @@ export default function Home() {
           onPress={toggleAway}
           style={[styles.awayPill, awayNow && { backgroundColor: colors.you }]}
         >
-          <Icon name="airplane" size={13} color={awayNow ? colors.inverse : colors.muted} />
+          <Icon name="airplane" size={12} color={awayNow ? colors.inverse : colors.muted} />
           <Text style={[styles.awayText, awayNow && { color: colors.inverse }]}>{awayNow ? 'Away' : 'Away?'}</Text>
-        </Tap>
-        <Tap
-          scaleTo={0.92}
-          accessibilityRole="button"
-          accessibilityLabel="Your profile and settings"
-          hitSlop={8}
-          onPress={() => { haptics.tap(); router.push('/settings'); }}
-        >
-          <Avatar avatar={me?.avatar} name={profile?.username ?? '?'} size={34} />
         </Tap>
       </View>
       <HouseName name={house.name} />
@@ -191,76 +231,75 @@ export default function Home() {
       <GettingStarted />
       <NotificationCard />
 
-      <Section>Chores</Section>
-      {tiles.length > 0 || isAdmin ? (
-        <View style={styles.grid}>
-          {tiles.map((t) => {
-            const inTile = (key: string) => (t.group ? chores.some((c) => c.group === t.group && c.key === key) : key === t.key);
-            const waiting = others.find((r) => inTile(r.choreKey));
-            const mine = openRequests.find((r) => r.assignedTo === user.uid && inTile(r.choreKey));
-            const tonight = t.key === BIG_BINS_KEY && binNight.length > 0;
-            const tag = mine ? (mine.kind === 'redo' ? 'Redo' : 'Your turn') : tonight ? (now.getHours() < 12 ? 'This morning' : 'Tonight') : null;
-            return (
-              <Tap
-                key={t.key}
-                accessibilityRole="button"
-                accessibilityLabel={t.name}
-                onPress={() => {
-                  haptics.tap();
-                  if (t.group) router.push({ pathname: '/area/[group]', params: { group: t.group } });
-                  else openChore(t.key);
-                }}
-                style={[styles.tile, mine && styles.tileMine]}
-              >
-                <View style={styles.tileTop}>
-                  <ChoreIcon choreKey={t.group ? 'bathroom' : t.key} />
-                  {tag && (
-                    <View style={[styles.tag, { backgroundColor: soft(mine ? colors.warning : colors.success) }]}>
-                      <Text style={[styles.tagText, { color: mine ? colors.warning : colors.success }]}>{tag}</Text>
-                    </View>
-                  )}
-                </View>
-                <View>
-                  <Text style={styles.tileText} numberOfLines={2}>{t.name}</Text>
-                  {waiting ? (
-                    <Text style={styles.tileSub} numberOfLines={1}>
-                      {waiting.kind === 'redo' ? 'Being redone by' : 'Waiting on'} {waiting.assignedToName}
-                    </Text>
-                  ) : t.group && (
-                    <Text style={styles.tileSub} numberOfLines={1}>{t.sub}</Text>
-                  )}
-                </View>
-              </Tap>
-            );
-          })}
-          {isAdmin && !tiles.some((t) => t.group) && (
+      {tiles.length > 0 ? rooms.map(({ room, list }) => {
+        const forYou = list.filter((t) => t.mine).length;
+        return (
+          <View key={room}>
+            <Section right={forYou > 0 ? <Text style={styles.roomNote}>{forYou} for you</Text> : undefined}>{room}</Section>
+            <View style={styles.grid}>
+              {list.map((t) => (
+                <Tap
+                  key={t.key}
+                  scaleTo={0.96}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t.name}${t.sub ? `, ${t.sub}` : ''}`}
+                  onPress={() => {
+                    haptics.tap();
+                    if (t.group) router.push({ pathname: '/area/[group]', params: { group: t.group } });
+                    else openChore(t.key);
+                  }}
+                  style={[styles.tile, t.mine && { backgroundColor: colors.you }]}
+                >
+                  <View style={[styles.tileIcon, t.mine && { backgroundColor: isLight ? 'rgba(255,255,255,0.16)' : PURPLE }]}>
+                    <ChoreIcon choreKey={t.group ? 'bathroom' : t.key} size={27} centered color={t.mine ? '#FFFFFF' : undefined} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.tileText, t.mine && { color: colors.inverse }]} numberOfLines={1}>{t.label}</Text>
+                    {!!t.sub && (
+                      <Text
+                        style={[styles.tileSub, t.warn && styles.tileWarn, t.mine && { color: colors.inverse, opacity: 0.75 }]}
+                        numberOfLines={1}
+                      >
+                        {t.sub}
+                      </Text>
+                    )}
+                  </View>
+                </Tap>
+              ))}
+            </View>
+          </View>
+        );
+      }) : (
+        <>
+          <Section>Chores</Section>
+          <Text style={type.small}>No chores switched on. {isAdmin ? 'Add some below.' : 'The house admin can add some in Settings.'}</Text>
+        </>
+      )}
+      {isAdmin && (
+        <View style={[styles.grid, { marginTop: 4 }]}>
+          {!tiles.some((t) => t.group) && (
             <Tap
+              scaleTo={0.96}
               accessibilityRole="button"
               accessibilityLabel="Add a bathroom"
               onPress={() => { haptics.tap(); router.push('/settings/bathrooms'); }}
-              style={({ pressed }) => [styles.tile, styles.addTile, pressed && { backgroundColor: colors.card }]}
+              style={[styles.tile, styles.addTile]}
             >
-              <Icon name="water-outline" size={24} color={colors.muted} />
+              <Icon name="water-outline" size={18} color={colors.muted} />
               <Text style={[styles.tileText, { color: colors.muted }]}>Add bathrooms</Text>
             </Tap>
           )}
-          {isAdmin && (
-            <Tap
-              accessibilityRole="button"
-              accessibilityLabel="Add a chore"
-              onPress={() => {
-                haptics.tap();
-                router.push('/add-chore');
-              }}
-              style={({ pressed }) => [styles.tile, styles.addTile, pressed && { backgroundColor: colors.card }]}
-            >
-              <Icon name="add" size={24} color={colors.muted} />
-              <Text style={[styles.tileText, { color: colors.muted }]}>Add a chore</Text>
-            </Tap>
-          )}
+          <Tap
+            scaleTo={0.96}
+            accessibilityRole="button"
+            accessibilityLabel="Add a chore"
+            onPress={() => { haptics.tap(); router.push('/add-chore'); }}
+            style={[styles.tile, styles.addTile]}
+          >
+            <Icon name="add" size={20} color={colors.muted} />
+            <Text style={[styles.tileText, { color: colors.muted }]}>Add a chore</Text>
+          </Tap>
         </View>
-      ) : (
-        <Text style={type.small}>No chores switched on. The house admin can add some in Settings.</Text>
       )}
       </>
       )}
@@ -282,8 +321,15 @@ function FairBar({ share, fair }: { share: number; fair: number }) {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  date: { flex: 1, fontSize: 14, fontWeight: '500', color: colors.muted },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  wordmark: { fontFamily: fonts.display, fontSize: 26, color: colors.text, letterSpacing: -0.2, includeFontPadding: false },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 2, padding: 3, borderRadius: 22, borderCurve: 'continuous' as const, backgroundColor: isLight ? colors.card : 'rgba(255,255,255,0.1)' },
+  bell: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  bellDot: { position: 'absolute', top: 6, right: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger, borderWidth: 1.5, borderColor: isLight ? colors.card : '#2A2140' },
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6, marginBottom: -6 },
+  date: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.muted },
+  roomNote: { fontSize: 13, color: colors.muted },
   hero: { paddingTop: 6, paddingBottom: 4, gap: 10 },
   scoreRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   score: { fontSize: 52, fontWeight: '700', color: colors.text, letterSpacing: -2, lineHeight: 58 },
@@ -295,23 +341,21 @@ const styles = StyleSheet.create({
   bar: { height: 6, backgroundColor: colors.line, borderRadius: 3, borderCurve: 'continuous' as const, overflow: 'hidden' },
   fairWrap: { justifyContent: 'center', marginVertical: 2 },
   fairMark: { position: 'absolute', width: 2, height: 14, marginLeft: -1, backgroundColor: colors.text, borderRadius: 1, borderCurve: 'continuous' },
-  awayPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.card, borderRadius: 999, borderCurve: 'continuous' as const, paddingVertical: 7, paddingHorizontal: 11 },
-  awayText: { fontSize: 13, fontWeight: '600', color: colors.muted },
+  awayPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: isLight ? colors.card : 'rgba(255,255,255,0.1)', borderRadius: 999, borderCurve: 'continuous' as const, paddingVertical: 5, paddingHorizontal: 10 },
+  awayText: { fontSize: 12, fontWeight: '600', color: colors.muted },
   awayCard: { backgroundColor: colors.card, borderRadius: 22, borderCurve: 'continuous' as const, padding: 24, alignItems: 'center', gap: 6, marginTop: 8 },
   awayIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: soft(colors.you), alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   awayTitle: { fontSize: 30, fontWeight: '700', letterSpacing: -1, color: colors.text },
   awayBack: { fontSize: 17, color: colors.you, fontWeight: '600', marginBottom: 4 },
   barFill: { height: '100%', backgroundColor: colors.text, borderRadius: 2, borderCurve: 'continuous' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8, marginTop: 8 },
   tile: {
-    width: '49%', minHeight: 104, borderRadius: 16, borderCurve: 'continuous' as const, padding: 14, justifyContent: 'space-between',
-    backgroundColor: colors.card, gap: 8,
+    width: '48.8%', height: 58, borderRadius: 16, borderCurve: 'continuous' as const, paddingHorizontal: 10,
+    flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: colors.card,
   },
-  tileMine: { borderWidth: 1.5, borderColor: colors.warning },
-  tileTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 6 },
-  tag: { borderRadius: 7, borderCurve: 'continuous' as const, paddingVertical: 3, paddingHorizontal: 7 },
-  tagText: { fontSize: 11, fontWeight: '700' },
+  tileIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.iconBg, alignItems: 'center', justifyContent: 'center' },
   tileText: { fontSize: 15, fontWeight: '600', color: colors.text, letterSpacing: -0.2 },
-  tileSub: { fontSize: 12, color: colors.muted, marginTop: 2 },
-  addTile: { backgroundColor: 'transparent', borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line },
+  tileSub: { fontSize: 12, color: colors.muted, marginTop: 1 },
+  tileWarn: { color: colors.warning, fontWeight: '600' },
+  addTile: { backgroundColor: 'transparent', borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line, justifyContent: 'center' },
 });

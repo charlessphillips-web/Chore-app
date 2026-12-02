@@ -49,12 +49,12 @@ export function choreLook(key: string): { icon: MdiName; hue: Hue } {
   return { icon, hue: ORDER[h % ORDER.length] };
 }
 
-export function ChoreIcon({ choreKey, size = 38 }: { choreKey: string; size?: number }) {
+export function ChoreIcon({ choreKey, size = 38, color, centered }: { choreKey: string; size?: number; color?: string; centered?: boolean }) {
   const { icon } = choreLook(choreKey);
   // Every chore in Rotawise purple (the right object, no rainbow).
   return (
-    <View style={{ width: size, height: size, alignItems: 'flex-start', justifyContent: 'center' }}>
-      <MaterialCommunityIcons name={icon} size={Math.round(size * 0.68)} color={colors.brand} />
+    <View style={{ width: size, height: size, alignItems: centered ? 'center' : 'flex-start', justifyContent: 'center' }}>
+      <MaterialCommunityIcons name={icon} size={Math.round(size * 0.68)} color={color ?? colors.brand} />
     </View>
   );
 }

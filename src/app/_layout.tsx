@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { goBackOrHome } from '../lib/nav';
 import { useFonts } from 'expo-font';
 import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
+import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider } from '../context/AppContext';
@@ -28,7 +29,7 @@ const modal = { presentation: 'modal' as const, headerShown: true, headerLeft: (
 
 export default function RootLayout() {
   // Fonts load in a moment; until then the system font is used.
-  useFonts({ SpaceMono_400Regular, SpaceMono_700Bold });
+  useFonts({ SpaceMono_400Regular, SpaceMono_700Bold, BarlowCondensed_700Bold });
   return (
     <SafeAreaProvider style={{ backgroundColor: colors.bg }}>
       <AppProvider>
@@ -47,6 +48,7 @@ export default function RootLayout() {
           <Stack.Screen name="terms" options={{ ...modal, title: 'Terms' }} />
           <Stack.Screen name="sign-in" options={{ ...modal, title: 'Sign in' }} />
           <Stack.Screen name="settle-up" options={{ ...modal, title: '' }} />
+          <Stack.Screen name="notifications" options={{ ...modal, title: '' }} />
           {/* Settings slides in from the right (swipe back to Home). */}
           <Stack.Screen name="settings" options={{ headerShown: false }} />
         </Stack>

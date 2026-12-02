@@ -3,7 +3,7 @@ import { Platform, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTabsState } from '../../components/tabBadges';
-import { colors, isLight, type TabName } from '../../components/theme';
+import { colors, type TabName } from '../../components/theme';
 import { haptics } from '../../lib/haptics';
 import { track, type EventName } from '../../lib/analytics';
 
@@ -13,7 +13,7 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
  * (_layout.native.tsx).
  */
 /** Purple on the tab you're on (with a small dot under it), grey on the rest. */
-const tabTint = (_tab: TabName, focused: boolean) => (focused ? colors.brand : colors.muted);
+const tabTint = (_tab: TabName, focused: boolean) => (focused ? colors.primary : colors.muted);
 
 function icon(outline: IconName, filled: IconName, tab: TabName) {
   function TabIcon({ focused }: { focused: boolean }) {
@@ -27,7 +27,7 @@ function label(text: string, tab: TabName) {
     return (
       <View style={{ alignItems: 'center', marginTop: 4 }}>
         <Text style={{ fontSize: 11, lineHeight: 14, fontWeight: focused ? '700' : '500', color: tabTint(tab, focused) }}>{text}</Text>
-        <View style={{ width: 5, height: 5, borderRadius: 3, borderCurve: 'continuous' as const, marginTop: 3, backgroundColor: focused ? colors.brand : 'transparent' }} />
+        <View style={{ width: 5, height: 5, borderRadius: 3, borderCurve: 'continuous' as const, marginTop: 3, backgroundColor: focused ? colors.primary : 'transparent' }} />
       </View>
     );
   }
@@ -40,7 +40,7 @@ export default function TabsLayout() {
   if (redirect) return <Redirect href={redirect} />;
   // The iPhone home bar area. Home-screen web apps sometimes report 0, so keep a minimum.
   const bottom = Math.max(insets.bottom, Platform.OS === 'web' ? 14 : 0);
-  const badge = (_tab: TabName) => ({ backgroundColor: colors.brand, color: isLight ? '#FFFFFF' : '#000000', fontSize: 10, fontWeight: '700' as const });
+  const badge = (_tab: TabName) => ({ backgroundColor: colors.primary, color: colors.primaryText, fontSize: 10, fontWeight: '700' as const });
 
   return (
     <Tabs

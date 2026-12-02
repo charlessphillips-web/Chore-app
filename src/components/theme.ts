@@ -1,61 +1,70 @@
 /**
- * Rotawise look ("Graphite"): black background, soft grey cards and
- * tiles, white text and icons — or the Light version (warm off-white, white
- * cards, black buttons). Picked once when the app starts (Settings →
- * Appearance), so every screen's styles use the right colours. Purple means
- * "you": your bar, your name, your celebrations. Small labels use a mono
- * font; numbers are big and bold.
+ * Rotawise look.
+ *   Dark: graded. Rotawise purple at the top of each main screen, fading to
+ *   black by the chores (see Screen's TopGlow). Plum-black tiles, peach for
+ *   "you" and the main buttons.
+ *   Light: lavender paper. White tiles on a pale lilac-grey page, #523C94
+ *   for "you" and the main buttons.
+ * Picked once when the app starts (Settings → Appearance).
  */
 import { Appearance } from 'react-native';
 import { readAppearance } from '../lib/appearance';
 
+/** The Rotawise purple. */
+export const PURPLE = '#523C94';
+
 const DARK = {
   bg: '#000000',
-  card: '#121212',
-  cardRaised: '#1C1C1C',
-  border: '#1F1F1F',
+  card: '#16121C',
+  cardRaised: '#211A2C',
+  border: '#1F1828',
   /** Hairlines between list rows and around inputs. */
-  line: '#2A2A2A',
-  text: '#F2F2F2',
-  muted: '#8E8E8E',
-  faint: '#545454',
-  /** Text on filled (primary / "you") buttons. */
-  inverse: '#000000',
-  /** Filled buttons, selected chips, icons. */
-  /** Main buttons: Rotawise purple. */
-  primary: '#9381F2',
-  primaryBright: '#9381F2',
-  outline: '#2A2A2A',
-  primaryText: '#0B0B0F',
-  /** "You" (your bar, your name, your confetti). Purple unless you pick another in Settings → Your colour. */
-  you: '#9381F2',
-  /** Rotawise purple for house-wide things (stakes card). */
-  brand: '#9381F2',
+  line: '#2A2236',
+  text: '#F1EDF7',
+  muted: '#9C93AB',
+  faint: '#5A5266',
+  /** Text on filled (primary / "you") buttons and tiles. */
+  inverse: '#1E1424',
+  /** Main buttons. */
+  primary: '#FFB38A',
+  primaryBright: '#FFB38A',
+  outline: '#2A2236',
+  primaryText: '#1E1424',
+  /** "You" (your tiles, your bar, your name). Peach unless you pick another in Settings → Your colour. */
+  you: '#FFB38A',
+  /** Rotawise purple, lightened to read on black (links, chore icons). */
+  brand: '#B6A3EE',
+  /** Circle behind a chore's icon on a tile. */
+  iconBg: '#251D33',
   success: '#4ADE80',
-  danger: '#FF4D4D',
-  warning: '#F5A524',
+  danger: '#FF5A5A',
+  warning: '#FFA06B',
 };
 
 const LIGHT: typeof DARK = {
-  bg: '#F4F2EE',
+  bg: '#F2F0F6',
   card: '#FFFFFF',
-  cardRaised: '#F0EDE8',
-  border: '#E8E4DD',
-  line: '#E2DED7',
-  text: '#141414',
-  muted: '#6B675F',
-  faint: '#A39E95',
+  cardRaised: '#EEEBF5',
+  border: '#E6E2EE',
+  line: '#E2DEEA',
+  text: '#1B1726',
+  muted: '#7D768B',
+  faint: '#ADA7B8',
   inverse: '#FFFFFF',
-  primary: '#6E58E6',
-  primaryBright: '#6E58E6',
-  outline: '#E2DED7',
+  primary: PURPLE,
+  primaryBright: PURPLE,
+  outline: '#E2DEEA',
   primaryText: '#FFFFFF',
-  you: '#6E58E6',
-  brand: '#6E58E6',
+  you: PURPLE,
+  brand: PURPLE,
+  iconBg: '#F0EDF6',
   success: '#16A34A',
   danger: '#DC2626',
-  warning: '#B45309',
+  warning: '#B4532A',
 };
+
+/** Dark mode's purple fade at the top of main screens (top → black). */
+export const TOP_GLOW = ['#33255E', '#241A3C', '#120E19', '#000000'] as const;
 
 export const appearance = readAppearance();
 /** Is the app in Light mode right now? */
@@ -63,33 +72,36 @@ export const isLight = appearance === 'light' || (appearance === 'system' && App
 
 export const colors = { ...(isLight ? LIGHT : DARK) };
 
-/** Each tab's own colour (tab bar, page title). Deeper shades in Light mode. */
-const TAB_DARK = { home: '#9381F2', checks: '#5B9BFF', leaderboard: '#F5C542', pay: '#3DD6B0', house: '#FF7A59', settings: '#B8B8B8' };
-const TAB_LIGHT: typeof TAB_DARK = { home: '#6E58E6', checks: '#2F6FEB', leaderboard: '#B7860B', pay: '#0E9A76', house: '#E0552F', settings: '#6B675F' };
-export const tabColors = isLight ? TAB_LIGHT : TAB_DARK;
-export type TabName = keyof typeof TAB_DARK;
+/** Each tab's colour (tab bar, page title): one accent everywhere, so the app reads as one thing. */
+const ACCENT = isLight ? LIGHT.primary : DARK.primary;
+export const tabColors = { home: ACCENT, checks: ACCENT, leaderboard: ACCENT, pay: ACCENT, house: ACCENT, settings: colors.muted };
+export type TabName = keyof typeof tabColors;
 
 /** Streak orange. */
-export const streakColor = isLight ? '#C36A00' : '#F5A524';
+export const streakColor = isLight ? '#C36A00' : '#FFA06B';
 
-/** Colours you can pick for "you" (Settings → Your colour). `light` is a deeper shade for Light mode. */
+/**
+ * Colours you can pick for "you" (Settings → Your colour). `hex` is the saved
+ * id; `dark` and `light` are what's shown in each mode. The first is the
+ * Rotawise default (peach in Dark, purple in Light).
+ */
 export const YOU_COLORS = [
-  { name: 'Purple', hex: '#9381F2', light: '#6E58E6' },
-  { name: 'Blue', hex: '#5B9BFF', light: '#2F6FEB' },
-  { name: 'Green', hex: '#3DD6B0', light: '#0E9A76' },
-  { name: 'Orange', hex: '#F5A524', light: '#C36A00' },
-  { name: 'Pink', hex: '#FF7AB6', light: '#D63F80' },
-  { name: 'Red', hex: '#FF5C5C', light: '#D63434' },
+  { name: 'Rotawise', hex: '#9381F2', dark: '#FFB38A', light: PURPLE },
+  { name: 'Blue', hex: '#5B9BFF', dark: '#5B9BFF', light: '#2F6FEB' },
+  { name: 'Green', hex: '#3DD6B0', dark: '#3DD6B0', light: '#0E9A76' },
+  { name: 'Orange', hex: '#F5A524', dark: '#F5A524', light: '#C36A00' },
+  { name: 'Pink', hex: '#FF7AB6', dark: '#FF7AB6', light: '#D63F80' },
+  { name: 'Red', hex: '#FF5C5C', dark: '#FF5C5C', light: '#D63434' },
 ] as const;
 
-/** Set the "you" colour from its id (the dark hex). AppContext calls this, then re-renders everything. */
+/** Set the "you" colour from its id. AppContext calls this, then re-renders everything. */
 export function applyYouColor(hex: string) {
   const c = YOU_COLORS.find((x) => x.hex === hex);
-  if (c) colors.you = isLight ? c.light : c.hex;
+  if (c) colors.you = isLight ? c.light : c.dark;
 }
 
 /** A swatch's colour as shown in the current mode. */
-export const swatch = (c: (typeof YOU_COLORS)[number]) => (isLight ? c.light : c.hex);
+export const swatch = (c: (typeof YOU_COLORS)[number]) => (isLight ? c.light : c.dark);
 
 /** A soft background in a colour (selected chips): dark tint in Dark mode, pale tint in Light. */
 export function soft(hex: string): string {
@@ -114,6 +126,8 @@ export function shade(hex: string, amount: number): string {
 export const fonts = {
   mono: 'SpaceMono_400Regular',
   monoBold: 'SpaceMono_700Bold',
+  /** Condensed bold for the ROTAWISE wordmark. */
+  display: 'BarlowCondensed_700Bold',
 };
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };
