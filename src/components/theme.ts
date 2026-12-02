@@ -34,8 +34,9 @@ const DARK = {
   you: '#FFB38A',
   /** Rotawise purple, lightened to read on black (links, chore icons). */
   brand: '#B6A3EE',
-  /** Circle behind a chore's icon on a tile. */
-  iconBg: '#251D33',
+  /** Circle behind a chore's icon on a tile, and the icon itself. */
+  iconBg: '#24212A',
+  iconFg: '#F1EDF7',
   success: '#4ADE80',
   danger: '#FF5A5A',
   warning: '#FFA06B',
@@ -58,6 +59,7 @@ const LIGHT: typeof DARK = {
   you: PURPLE,
   brand: PURPLE,
   iconBg: '#F0EDF6',
+  iconFg: PURPLE,
   success: '#16A34A',
   danger: '#DC2626',
   warning: '#B4532A',

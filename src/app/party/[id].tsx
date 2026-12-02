@@ -65,7 +65,7 @@ export default function PartyScreen() {
                 <Icon
                   name={done ? 'checkmark-circle' : mine ? 'hand-left' : 'sparkles-outline'}
                   size={done ? 22 : 16}
-                  color={done ? colors.success : mine ? colors.inverse : colors.brand}
+                  color={done ? colors.success : mine ? colors.inverse : colors.iconFg}
                 />
               </View>
               <View style={{ flex: 1 }}>

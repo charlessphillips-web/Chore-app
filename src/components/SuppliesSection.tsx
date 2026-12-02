@@ -84,7 +84,7 @@ function SupplyRow({ supply: s, first }: { supply: Supply; first: boolean }) {
     <View style={[styles.rowWrap, !first && styles.divider]}>
       <View style={styles.row}>
         <View style={[styles.icon, myTurn && { backgroundColor: colors.you }]}>
-          <MaterialCommunityIcons name="paper-roll-outline" size={18} color={myTurn ? colors.inverse : colors.brand} />
+          <MaterialCommunityIcons name="paper-roll-outline" size={18} color={myTurn ? colors.inverse : colors.iconFg} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.name} numberOfLines={1}>{s.group ?? 'Whole house'}</Text>

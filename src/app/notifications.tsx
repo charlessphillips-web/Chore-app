@@ -47,7 +47,7 @@ export default function Notifications() {
                 style={[styles.row, n > 0 && styles.divider]}
               >
                 <View style={styles.icon}>
-                  <Icon name={ICON[i.kind]} size={17} color={colors.brand} />
+                  <Icon name={ICON[i.kind]} size={17} color={colors.iconFg} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.title, i.action && { fontWeight: '700' }]}>{i.title}</Text>

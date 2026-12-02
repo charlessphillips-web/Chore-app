@@ -54,7 +54,7 @@ export function ChoreIcon({ choreKey, size = 38, color, centered }: { choreKey: 
   // Every chore in Rotawise purple (the right object, no rainbow).
   return (
     <View style={{ width: size, height: size, alignItems: centered ? 'center' : 'flex-start', justifyContent: 'center' }}>
-      <MaterialCommunityIcons name={icon} size={Math.round(size * 0.68)} color={color ?? colors.brand} />
+      <MaterialCommunityIcons name={icon} size={Math.round(size * 0.68)} color={color ?? colors.iconFg} />
     </View>
   );
 }

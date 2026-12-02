@@ -31,7 +31,7 @@ export function Screen({
   // The fade scrolls away with the page, so long lists stay plain black.
   const glow = !isLight && !background && edges.includes('top');
   const [scrollY] = useState(() => new Animated.Value(0));
-  const [glowY] = useState(() => scrollY.interpolate({ inputRange: [0, 600], outputRange: [0, -600], extrapolate: 'clamp' }));
+  const [glowY] = useState(() => scrollY.interpolate({ inputRange: [0, 360], outputRange: [0, -360], extrapolate: 'clamp' }));
   const content = (
     <SafeAreaView style={styles.screen} edges={edges}>
       <FadeIn>
@@ -56,7 +56,7 @@ export function Screen({
             pointerEvents="none"
             style={[styles.glow, { transform: [{ translateY: glowY }] }]}
           >
-            <LinearGradient colors={TOP_GLOW} locations={[0, 0.3, 0.72, 1]} style={StyleSheet.absoluteFill} />
+            <LinearGradient colors={TOP_GLOW} locations={[0, 0.35, 0.75, 1]} style={StyleSheet.absoluteFill} />
           </Animated.View>
         )}
         {content}
@@ -388,7 +388,8 @@ export function timeAgo(ms: number): string {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   screen: { flex: 1 },
-  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: 560 },
+  // Fully black by about 360pt down: before the first section ("Kitchen").
+  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: 360 },
   screenInner: { paddingHorizontal: 16, paddingTop: space.md, gap: 12, paddingBottom: 160 },
   card: { backgroundColor: colors.card, borderRadius: 18, borderCurve: 'continuous' as const, padding: space.md, gap: space.sm },
   button: {

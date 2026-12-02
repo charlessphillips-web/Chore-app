@@ -180,8 +180,8 @@ function CheckCard({ log, reviewer }: { log: ChoreLog; reviewer: { uid: string; 
       </Text>
         {!sendingBack ? (
           <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <Button title="Send back" variant="secondary" style={{ flex: 1, paddingHorizontal: 10 }} onPress={() => setSendingBack(true)} disabled={!!busy} />
-            <Button title="Looks good" style={{ flex: 1, paddingHorizontal: 10 }} onPress={verify} loading={busy === 'verify'} disabled={!!busy} />
+            <Button title="Send back" icon="arrow-undo" variant="secondary" style={{ flex: 1, paddingHorizontal: 10 }} onPress={() => setSendingBack(true)} disabled={!!busy} />
+            <Button title="Looks good" icon="checkmark" style={{ flex: 1, paddingHorizontal: 10 }} onPress={verify} loading={busy === 'verify'} disabled={!!busy} />
           </View>
         ) : (
           <View style={{ gap: space.sm }}>
@@ -199,7 +199,7 @@ function CheckCard({ log, reviewer }: { log: ChoreLog; reviewer: { uid: string; 
             </Text>
             <View style={{ flexDirection: 'row', gap: space.sm }}>
               <Button title="Cancel" variant="ghost" style={{ flex: 1 }} onPress={() => setSendingBack(false)} disabled={!!busy} />
-              <Button title="Send back" variant="danger" style={{ flex: 1 }} onPress={sendBack} loading={busy === 'back'} disabled={!reason || !!busy} />
+              <Button title="Send back" icon="arrow-undo" variant="danger" style={{ flex: 1 }} onPress={sendBack} loading={busy === 'back'} disabled={!reason || !!busy} />
             </View>
           </View>
         )}
