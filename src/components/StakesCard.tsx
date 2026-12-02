@@ -1,15 +1,15 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useApp } from '../context/AppContext';
-import { periodKey, previousPeriodKey } from '../lib/period';
-import { lastResult, topStake, type Stake } from '../lib/stakes';
+import { periodKey } from '../lib/period';
+import { topStake, type Stake } from '../lib/stakes';
 import type { House } from '../lib/types';
 import { Button, Icon } from './ui';
-import { colors, radius, type } from './theme';
+import { colors, radius } from './theme';
 
 /** Big, purple-edged card at the top of Ranks: this period's prize and forfeit, and a Vote button. */
 export function StakesCard() {
-  const { user, house, stakes, membersIn, isAdmin } = useApp();
+  const { user, house, stakes, isAdmin } = useApp();
   if (!user || !house) return null;
   if (!house.stakes) {
     if (!isAdmin) return null;
@@ -28,11 +28,9 @@ export function StakesCard() {
   }
   const now = new Date();
   const p = periodKey(now, house.reset);
-  const prev = previousPeriodKey(now, house.reset);
   const prize = topStake(stakes, 'prize', p);
   const forfeit = topStake(stakes, 'forfeit', p);
   const votedAll = !needsStakeVote(user.uid, house, stakes);
-  const last = lastResult(stakes, prev, membersIn(prev).map((m) => ({ username: m.username, points: m.points ?? m.totalCompleted })));
   return (
     <View style={styles.card}>
       <View style={styles.head}>
@@ -40,14 +38,13 @@ export function StakesCard() {
         <Text style={styles.title}>House stakes</Text>
       </View>
       <View style={styles.line}>
-        <Text style={styles.tag}>TOP WINS</Text>
+        <Text style={styles.tag}>Top wins</Text>
         <Text style={styles.stake}>{prize ? prize.text : 'Nothing voted yet'}</Text>
       </View>
       <View style={styles.line}>
-        <Text style={styles.tag}>BOTTOM DOES</Text>
+        <Text style={styles.tag}>Bottom does</Text>
         <Text style={styles.stake}>{forfeit ? forfeit.text : 'Nothing voted yet'}</Text>
       </View>
-      {last && <Text style={type.small}>Last period: {last}</Text>}
       <Button title={votedAll ? 'See votes' : 'Vote on prize & forfeit'} variant={votedAll ? 'secondary' : 'primary'} onPress={() => router.push('/stakes')} />
     </View>
   );
@@ -61,11 +58,11 @@ export function needsStakeVote(uid: string, house: House, stakes: Stake[]): bool
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius, borderCurve: 'continuous' as const, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.brand, padding: 16, gap: 12 },
+  card: { borderRadius: radius, borderCurve: 'continuous' as const, backgroundColor: colors.card, padding: 16, gap: 12 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   title: { fontSize: 20, fontWeight: '700', color: colors.text, letterSpacing: -0.3 },
   body: { fontSize: 15, color: colors.muted, lineHeight: 21 },
   line: { gap: 2 },
-  tag: { fontSize: 10, letterSpacing: 1.2, color: colors.brand, fontWeight: '700' },
+  tag: { fontSize: 13, color: colors.muted, fontWeight: '500' },
   stake: { fontSize: 17, fontWeight: '600', color: colors.text },
 });

@@ -104,7 +104,8 @@ export default function Home() {
   const binEve = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getHours() < 12 ? 1 : 0), 18).getTime();
   const binNight = binNightNow(house.bins, now).filter(() => !logs.some((l) => l.choreKey === BIG_BINS_KEY && l.at >= binEve && l.status !== 'rejected'));
   // Each tile: short name, one status line, and whether it's yours (filled in).
-  const tiles = base.map((t) => {
+  // Bathrooms you don't use aren't shown at all.
+  const tiles = base.filter((t) => t.groupSub !== 'Not one you use').map((t) => {
     const inTile = (key: string) => (t.group ? chores.some((c) => c.group === t.group && c.key === key) : key === t.key);
     const mine = openRequests.find((r) => r.assignedTo === user.uid && inTile(r.choreKey));
     const waiting = others.find((r) => inTile(r.choreKey));

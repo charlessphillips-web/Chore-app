@@ -55,9 +55,11 @@ export function lastResult(stakes: Stake[], period: string, scores: { username: 
   const forfeit = topStake(stakes, 'forfeit', period);
   const result = stakeResult(scores);
   if (!result || (!prize && !forfeit)) return null;
+  // "Free pint?" already ends a sentence: don't add another full stop.
+  const end = (t: string) => (/[.!?]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
   const parts = [
-    prize && `${names(result.winners)} won: ${prize.text}`,
-    forfeit && `${names(result.losers)} ${result.losers.length > 1 ? 'owe' : 'owes'} the forfeit: ${forfeit.text}`,
+    prize && end(`${names(result.winners)} won: ${prize.text}`),
+    forfeit && end(`${names(result.losers)} ${result.losers.length > 1 ? 'owe' : 'owes'} the forfeit: ${forfeit.text}`),
   ].filter(Boolean);
-  return parts.join('. ') + '.';
+  return parts.join(' ');
 }

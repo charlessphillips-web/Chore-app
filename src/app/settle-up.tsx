@@ -60,7 +60,6 @@ export default function SettleUp() {
               </Tap>
             ))}
           </View>
-          <Text style={styles.sub}>Until a deal&apos;s paid, whoever did the chore keeps its points.</Text>
         </>
       )}
     </Screen>

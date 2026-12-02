@@ -2,13 +2,13 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useApp } from '../../context/AppContext';
 import { openTaskCounts, pickAssignee } from '../../lib/assign';
 import { fairShareOf, tillLabel } from '../../lib/away';
-import { periodEnd, periodLabel, periodStart, previousPeriodKey, resetLabel } from '../../lib/period';
+import { periodEnd, periodLabel, periodStart, previousPeriodKey } from '../../lib/period';
 import { StakesCard } from '../../components/StakesCard';
 import { Loading, RowButton, Screen, Section, Title } from '../../components/ui';
 import { router } from 'expo-router';
 import { track } from '../../lib/analytics';
 import { Avatar } from '../../components/Avatar';
-import { colors, radius, type } from '../../components/theme';
+import { colors, radius } from '../../components/theme';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -78,10 +78,6 @@ export default function Leaderboard() {
         })}
       </View>
 
-      <Text style={[type.small, { marginTop: 2 }]}>
-        The line on each bar is a fair share. Bigger jobs are worth more points (Quick 1, Medium 2, Big 3).
-      </Text>
-
       <Section>This period</Section>
       <RowButton
         icon="gift-outline"
@@ -90,11 +86,6 @@ export default function Leaderboard() {
         onPress={() => { track('wrapped_open'); router.push({ pathname: '/wrapped', params: { p: freshPeriod ? 'last' : 'now' } }); }}
       />
       <StakesCard />
-      <Text style={type.small}>
-        {typeof rule === 'object'
-          ? `Custom dates set by the house admin. A new leaderboard starts after ${new Date(end.getFullYear(), end.getMonth(), end.getDate() - 1).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.`
-          : `Resets ${resetLabel(rule)}. Next reset ${resets}.`}
-      </Text>
     </Screen>
   );
 }
