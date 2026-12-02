@@ -26,6 +26,9 @@ import { colors, fonts, isLight, PURPLE, soft, streakColor, type } from '../../c
 import { agoShort, isStale, roomOf, ROOM_ORDER, shortName } from '../../lib/rooms';
 import { bathroomGroups, bathroomUsers } from '../../lib/chores';
 import { useInbox } from '../../components/useInbox';
+import { useParties } from '../../components/useParties';
+import { HelpedCard } from '../../components/HelpedCard';
+import { canJoin, partyProgress } from '../../lib/party';
 import { Tap } from '../../components/Tap';
 
 
@@ -49,6 +52,7 @@ export default function Home() {
   const { user, profile, house, members, openRequests, logs, wallpaper, isAdmin, stakes, membersIn } = useApp();
   const [peek, setPeek] = useState(false);
   const { unseen } = useInbox();
+  const parties = useParties();
   const logoRef = useRef<React.ComponentRef<typeof View>>(null);
   const today = new Date();
   const prevKey = house ? previousPeriodKey(today, house.reset) : '';
@@ -231,6 +235,21 @@ export default function Home() {
       {me && me.bathrooms === null && bathroomGroups(house.chores).length > 0 && (
         <RowButton icon="water-outline" highlight title="Which bathrooms do you use?" subtitle="So you're only asked to clean yours" onPress={() => router.push('/settings/my-bathrooms')} />
       )}
+      {parties.filter((p) => canJoin(p, user.uid) || p.jobs.some((j) => j.by === user.uid && !j.logId)).map((p) => {
+        const pr = partyProgress(p);
+        const mineLeft = p.jobs.filter((j) => j.by === user.uid && !j.logId).length;
+        return (
+          <RowButton
+            key={p.id}
+            icon="sparkles-outline"
+            highlight
+            title={`${p.name}: ${pr.done} of ${pr.total} done`}
+            subtitle={mineLeft ? `You've got ${mineLeft} job${mineLeft > 1 ? 's' : ''} to finish` : `${pr.total - pr.done - pr.claimed} jobs left to claim`}
+            onPress={() => router.push({ pathname: '/party/[id]', params: { id: p.id } })}
+          />
+        );
+      })}
+      <HelpedCard />
       <VerifyEmailBanner />
       <GettingStarted />
       <NotificationCard />

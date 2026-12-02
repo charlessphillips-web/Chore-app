@@ -8,6 +8,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useApp } from '../context/AppContext';
 import { reactToLog, REACTIONS, watchBonuses, type Bonus } from '../lib/db';
+import { namesList, pointsLabel } from '../lib/together';
 import { awayDaysBetween, tillLabel } from '../lib/away';
 import { currentStreak, seedStreak } from '../lib/streak';
 import { jpegUri } from '../lib/photos';
@@ -118,9 +119,10 @@ function FeedItem({ log, me }: { log: ChoreLog; me: { uid: string; username: str
           <View style={{ flex: 1, gap: 1 }}>
             <Text style={styles.text} numberOfLines={1}>
               <Text style={[styles.name, mine && { color: colors.you }]}>{mine ? 'You' : log.username}</Text>
+              {log.with.length ? ` and ${namesList(log.with.map((u, i) => (u === me.uid ? 'you' : log.withNames[i] ?? 'someone')))}` : ''}
               {' · '}{log.choreName}{log.creditToName ? ` for ${log.creditTo === me.uid ? 'you' : log.creditToName}` : ''}
             </Text>
-            <Text style={styles.sub}>{timeAgo(log.at)} · {log.points} point{log.points === 1 ? '' : 's'}{log.beforePhoto ? ' · before and after' : ''}</Text>
+            <Text style={styles.sub}>{timeAgo(log.at)} · {pointsLabel(log.points)}{log.with.length ? ' each' : ''}{log.beforePhoto ? ' · before and after' : ''}</Text>
           </View>
           <StatusBadge log={log} compact />
         </View>

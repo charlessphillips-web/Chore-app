@@ -25,6 +25,7 @@ interface Log {
   status: 'pending' | 'verified' | 'rejected'; checks?: string[] | null; checkNames?: string[] | null;
   reviewedByName?: string | null; rejectReason?: string | null; reactions?: Record<string, string> | null;
   creditTo?: string | null;
+  points?: number; with?: string[] | null; withClaimed?: string[] | null;
 }
 interface Req {
   id: string; choreKey: string; choreName: string; needs: string; kind: 'needs' | 'redo'; reason: string | null;
@@ -78,6 +79,9 @@ export function inboxItems(o: {
         });
       }
     } else {
+      if ((l.with ?? []).includes(uid) && !(l.withClaimed ?? []).includes(uid) && l.status !== 'rejected') {
+        out.push({ id: `h${l.id}`, kind: 'checked', at: l.at, title: `${l.username} says you did ${lower(l.choreName)} together`, body: 'Claim your points on Home', url: '/home', action: true });
+      }
       if (l.creditTo === uid) out.push({ id: `d${l.id}`, kind: 'checked', at: l.at, title: `${l.username} did your ${lower(l.choreName)}`, url: `/photo/${l.id}` });
       if (needsCheckBy(l, uid, now)) out.push({ id: `k${l.id}`, kind: 'check', at: l.at, title: `${l.username}: ${lower(l.choreName)}`, body: 'Check the photo', url: `/photo/${l.id}`, action: true });
     }

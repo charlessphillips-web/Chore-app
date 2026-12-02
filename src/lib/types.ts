@@ -110,6 +110,12 @@ export interface ChoreLog {
   note: string | null;
   /** Optional "before" photo (small JPEG, base64). */
   beforePhoto: string | null;
+  /** Did it with these housemates (uids, names); they each claim their share. See lib/together. */
+  with: string[];
+  withNames: string[];
+  withClaimed: string[];
+  /** Party clean-up job this was (see lib/party). */
+  partyId: string | null;
 }
 
 /** houses/{houseId}/requests/{id} — "this needs doing". */

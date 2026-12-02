@@ -905,3 +905,59 @@ test('bathrooms: you pick your own; toilet roll rota only adds to your own count
   await assertFails(deleteDoc(ref('sam')));
   await assertFails(deleteDoc(ref('alice')));
 });
+
+test('did it together: points shared in halves, each helper claims their own share once', async () => {
+  await createHouse('alice');
+  await joinHouse('sam');
+  await joinHouse('maya');
+  const logWith = async (uid, extra) => {
+    const f = db(uid);
+    const ref = doc(collection(f, 'houses', 'h1', 'logs'));
+    const b = writeBatch(f);
+    b.set(ref, { ...logData(uid, 'hoovering'), ...extra });
+    b.set(doc(f, 'houses', 'h1', 'photos', ref.id), { userId: uid, data: 'fullphotodata' });
+    b.update(doc(f, 'houses', 'h1', 'members', uid), { currentPeriod: P, [`stats.${P}.total`]: increment(1), [`stats.${P}.points`]: extra.points ?? 1 });
+    await b.commit();
+    return ref.id;
+  };
+  await assertFails(logWith('alice', { points: 1.5 })); // halves only when shared
+  await assertFails(logWith('alice', { points: 1.5, with: ['alice'], withNames: ['alice'], withClaimed: [] }));
+  await assertFails(logWith('alice', { points: 1.5, with: ['sam'], withNames: ['sam'], withClaimed: ['sam'] }));
+  const id = await logWith('alice', { points: 1.5, fullPoints: 3, with: ['sam'], withNames: ['sam'], withClaimed: [] });
+
+  const claim = (uid) => {
+    const f = db(uid);
+    const b = writeBatch(f);
+    b.update(doc(f, 'houses', 'h1', 'logs', id), { withClaimed: arrayUnion(uid) });
+    b.update(doc(f, 'houses', 'h1', 'members', uid), { currentPeriod: P, [`stats.${P}.total`]: increment(1), [`stats.${P}.points`]: 1.5 });
+    return b.commit();
+  };
+  await assertFails(claim('maya')); // not named
+  await assertSucceeds(claim('sam'));
+  await assertFails(claim('sam')); // only once
+  assert.equal((await stats('sam')).points, 1.5);
+});
+
+test('party clean-up: claim one job at a time, hosts only, creator closes', async () => {
+  await createHouse('alice');
+  await joinHouse('sam');
+  await joinHouse('maya');
+  const job = (name, size) => ({ name, size, by: null, byName: null, logId: null });
+  const party = (uid, over = {}) => ({ name: 'Party', createdBy: uid, createdByName: uid, createdAt: serverTimestamp(), hosts: ['alice', 'sam'], hostsOnly: false, open: true, jobs: { cans: job('Cans', 1), hoover: job('Hoover', 2) }, ...over });
+  const ref = (uid, id = 'p1') => doc(db(uid), 'houses', 'h1', 'parties', id);
+  await assertFails(setDoc(ref('stranger'), party('stranger')));
+  await assertFails(setDoc(ref('sam'), party('alice')));
+  await assertSucceeds(setDoc(ref('sam'), party('sam')));
+
+  await assertSucceeds(updateDoc(ref('maya'), { 'jobs.cans.by': 'maya', 'jobs.cans.byName': 'maya' }));
+  await assertFails(updateDoc(ref('maya'), { 'jobs.cans.by': null, 'jobs.hoover.by': 'maya' })); // two jobs at once
+  await assertFails(updateDoc(ref('maya'), { name: 'Mine now' }));
+
+  await assertSucceeds(setDoc(ref('alice', 'p2'), party('alice', { hostsOnly: true })));
+  await assertFails(updateDoc(ref('maya', 'p2'), { 'jobs.cans.by': 'maya' }));
+  await assertSucceeds(updateDoc(ref('sam', 'p2'), { 'jobs.cans.by': 'sam' }));
+
+  await assertFails(updateDoc(ref('maya'), { open: false }));
+  await assertSucceeds(updateDoc(ref('alice'), { open: false })); // the admin
+  await assertFails(updateDoc(ref('sam'), { 'jobs.hoover.by': 'sam' })); // closed
+});

@@ -85,6 +85,16 @@ export function yourTurn(o: { name: string; needs: string; choreKey: string; tur
   return { kind: 'turn', size: 'big', title: `${o.name}, your turn: ${lower(o.needs)}`, url: choreUrl(o.choreKey), ...follow };
 }
 
+/** A party clean-up has started. */
+export const partyStarted = (o: { who: string; jobs: number; partyId: string; hostsOnly: boolean }): PushMessage => ({
+  kind: 'turn', size: 'normal', title: `🎉 Party clean-up: ${o.jobs} jobs to grab`,
+  body: `${o.who} started it${o.hostsOnly ? ' (hosts only)' : ''}. Claim one before the easy ones go.`, url: `/party/${o.partyId}`,
+});
+
+/** Someone logged a chore "with" you: claim your share. */
+export const helped = (o: { who: string; chore: string; share: number }): PushMessage =>
+  ({ kind: 'turn', size: 'normal', title: `${o.who} says you did ${lower(o.chore)} together`, body: `Tap to claim your ${o.share} point${o.share === 1 ? '' : 's'}.`, url: '/home' });
+
 export const nudge = (o: { from: string; needs: string; choreKey: string }): PushMessage =>
   ({ kind: 'nudge', size: 'normal', title: `👋 ${o.from} nudged you: ${lower(o.needs)}`, url: choreUrl(o.choreKey) });
 

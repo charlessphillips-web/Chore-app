@@ -55,3 +55,12 @@ test('your turn to buy', () => {
   ] });
   assert.deepEqual(items.map((i) => [i.title, i.body]), [['Your turn to buy toilet roll', "Top floor bathroom · Sam says we're out"]]);
 });
+
+test('did it together: claim once', () => {
+  const items = inboxItems({ ...base, logs: [
+    log({ id: 'w', userId: 's', username: 'Sam', choreName: 'Hoovering', with: ['me'], withClaimed: [] }),
+    log({ id: 'x', userId: 's', username: 'Sam', choreName: 'Sink', with: ['me'], withClaimed: ['me'], status: 'verified' }),
+  ] });
+  assert.ok(items.some((i) => i.title === 'Sam says you did hoovering together'));
+  assert.ok(!items.some((i) => i.title.includes('sink together')));
+});

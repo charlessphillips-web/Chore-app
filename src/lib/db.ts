@@ -12,6 +12,8 @@ import { auth, db } from './firebase';
 import { generateHouseCode, normaliseHouseCode } from './houseCode';
 import { bathroomUsers, choreKey, choreSize, cleanChoreName, DEFAULT_CHORES, type HouseChore } from './chores';
 import { MAX_SUPPLY_PRICE, pickBuyer, supplyUsers, type Supply } from './supplies';
+import { MAX_HELPERS, shareOf } from './together';
+import { canJoin, MAX_CLAIMED, type Party, type PartyJob } from './party';
 import { openTaskCounts, pickAssignee } from './assign';
 import { awayDaysBetween, type Away } from './away';
 import { afterChore, milestoneHit, seedStreak, type Streak } from './streak';
@@ -339,6 +341,10 @@ export function watchRecentLogs(houseId: string, cb: (l: ChoreLog[]) => void, on
             note: typeof d.note === 'string' && d.note.trim() ? d.note : null,
             beforePhoto: typeof d.beforePhoto === 'string' ? d.beforePhoto : null,
             doerCredited: d.doerCredited === true,
+            with: Array.isArray(d.with) ? d.with : [],
+            withNames: Array.isArray(d.withNames) ? d.withNames : [],
+            withClaimed: Array.isArray(d.withClaimed) ? d.withClaimed : [],
+            partyId: typeof d.partyId === 'string' ? d.partyId : null,
           };
         }),
       ),
@@ -429,7 +435,11 @@ export async function logChore(opts: {
   before?: string | null;
   /** An open money offer for this chore (closed if you do it yourself). */
   openOffer?: ChoreOffer | null;
-}): Promise<{ streak: Streak; milestone: number | null }> {
+  /** Did it with these housemates: the points are shared (see lib/together). */
+  with?: { uid: string; username: string }[];
+  /** A party clean-up job (fixed size), see lib/party. */
+  party?: { id: string; jobId: string; points: number } | null;
+}): Promise<{ streak: Streak; milestone: number | null; share: number }> {
   const { house, uid, username, photo } = opts;
   const { streak, milestone } = streakAfterLog(opts.members.find((m) => m.uid === uid));
   const offer = opts.offer && opts.offer.doerUid === uid ? opts.offer : null;
@@ -439,7 +449,10 @@ export async function logChore(opts: {
   if (!key) throw new Error('Pick a chore.');
   if (!photo?.thumb || !photo?.full) throw new Error('Take a photo of the finished chore first.');
   const period = periodKey(new Date(), house.reset);
-  const points = choreSize(house.chores.find((c) => c.key === key) ?? { key });
+  const fullPoints = opts.party?.points ?? choreSize(house.chores.find((c) => c.key === key) ?? { key });
+  // Paid-for chores can't be shared (the payer gets the points).
+  const helpers = offer ? [] : (opts.with ?? []).filter((h) => h.uid !== uid).slice(0, MAX_HELPERS);
+  const points = shareOf(fullPoints, helpers.length + 1);
 
   const batch = writeBatch(db);
   const logRef = doc(collection(db, 'houses', house.id, 'logs'));
@@ -452,7 +465,10 @@ export async function logChore(opts: {
     beforePhoto: opts.before ?? null,
     // Done for someone who's paying: you keep the points until they pay (then they move to them).
     doerCredited: !!offer,
+    ...(helpers.length ? { with: helpers.map((h) => h.uid), withNames: helpers.map((h) => h.username), withClaimed: [], fullPoints } : {}),
+    ...(opts.party ? { partyId: opts.party.id } : {}),
   });
+  if (opts.party) batch.update(doc(db, 'houses', house.id, 'parties', opts.party.id), { [`jobs.${opts.party.jobId}.logId`]: logRef.id, [`jobs.${opts.party.jobId}.by`]: uid, [`jobs.${opts.party.jobId}.byName`]: username });
   batch.set(doc(db, 'houses', house.id, 'photos', logRef.id), { userId: uid, data: photo.full });
   if (offer) batch.update(doc(db, 'houses', house.id, 'offers', offer.id), { status: 'done', logId: logRef.id });
   // Someone had offered money for this chore but you just did it: their offer closes.
@@ -491,7 +507,29 @@ export async function logChore(opts: {
     { userId: uid, username, choreKey: key, choreName: name, creditToName: offer?.fromName ?? null },
     logRef.id, house, opts.members.map((m) => m.uid), new Date(),
   ));
-  return { streak, milestone };
+  if (helpers.length) {
+    notifyQuietly(opts.members, [{ to: helpers.map((h) => h.uid), msg: Push.helped({ who: username, chore: name, share: points }) }]);
+  }
+  return { streak, milestone, share: points };
+}
+
+/** A helper claims their share of a chore someone logged "with" them. */
+export async function claimHelp(house: House, log: ChoreLog, me: Member) {
+  const period = periodKey(new Date(), house.reset);
+  if (log.period !== period) throw new Error('That was last period, so it can’t be claimed now.');
+  // Everyone gets the same share as whoever logged it.
+  const share = log.points;
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'houses', house.id, 'logs', log.id), { withClaimed: arrayUnion(me.uid) });
+  batch.update(memberRef(house.id, me.uid), {
+    currentPeriod: period,
+    [`stats.${period}.total`]: increment(1),
+    [`stats.${period}.points`]: (me.points ?? 0) + share,
+    [`stats.${period}.chores.${log.choreKey}`]: increment(1),
+  });
+  await batch.commit();
+  track('help_claimed');
+  return share;
 }
 
 /** Loads the full-size photo for one chore. */
@@ -1214,4 +1252,76 @@ export async function markSupplyBought(opts: { houseId: string; me: { uid: strin
   if (!(await getDoc(ref)).exists()) await setDoc(ref, newSupplyDoc(supply.name, supply.group));
   await updateDoc(ref, done);
   track('supply_bought');
+}
+
+// ---------- Party clean-up (see lib/party) ----------
+
+const partyRef = (houseId: string, id: string) => doc(db, 'houses', houseId, 'parties', id);
+
+const toParty = (id: string, d: DocumentData): Party => ({
+  id, name: d.name ?? 'Party clean-up', createdBy: d.createdBy, createdByName: d.createdByName ?? '', createdAt: ms(d.createdAt) ?? Date.now(),
+  hosts: Array.isArray(d.hosts) ? d.hosts : [], hostsOnly: d.hostsOnly === true, open: d.open !== false,
+  jobs: Object.entries((d.jobs ?? {}) as Record<string, Partial<PartyJob>>).map(([jid, j]) => ({
+    id: jid, name: j.name ?? jid, size: j.size === 1 || j.size === 3 ? j.size : 2, by: j.by ?? null, byName: j.byName ?? null, logId: j.logId ?? null,
+  })),
+});
+
+/** Party clean-ups still going (newest first). */
+export function watchParties(houseId: string, cb: (p: Party[]) => void, onError?: OnError) {
+  return onSnapshot(
+    query(collection(db, 'houses', houseId, 'parties'), where('open', '==', true), limit(5)),
+    (snap) => cb(snap.docs.map((s) => toParty(s.id, s.data())).sort((a, b) => b.createdAt - a.createdAt)),
+    onError,
+  );
+}
+
+export function watchParty(houseId: string, id: string, cb: (p: Party | null) => void, onError?: OnError) {
+  return onSnapshot(partyRef(houseId, id), (s) => cb(s.exists() ? toParty(s.id, s.data()) : null), onError);
+}
+
+export async function createParty(opts: {
+  house: House; me: { uid: string; username: string }; members: Member[];
+  name: string; jobs: { id: string; name: string; size: number }[]; hosts: string[]; hostsOnly: boolean;
+}) {
+  const { house, me } = opts;
+  if (opts.jobs.length === 0) throw new Error('Pick at least one job.');
+  if (opts.hostsOnly && opts.hosts.length === 0) throw new Error('Pick who hosted, or switch off "Hosts only".');
+  const ref = doc(collection(db, 'houses', house.id, 'parties'));
+  const jobs: Record<string, object> = {};
+  for (const j of opts.jobs.slice(0, 20)) jobs[j.id] = { name: j.name, size: j.size, by: null, byName: null, logId: null };
+  await setDoc(ref, {
+    name: cleanChoreName(opts.name).slice(0, 40) || 'Party clean-up', createdBy: me.uid, createdByName: me.username, createdAt: serverTimestamp(),
+    hosts: opts.hosts, hostsOnly: opts.hostsOnly, open: true, jobs,
+  });
+  track('party_started');
+  const to = (opts.hostsOnly ? opts.hosts : opts.members.map((m) => m.uid)).filter((u) => u !== me.uid);
+  notifyQuietly(opts.members, [{ to, msg: Push.partyStarted({ who: me.username, jobs: opts.jobs.length, partyId: ref.id, hostsOnly: opts.hostsOnly }) }]);
+  return ref.id;
+}
+
+/** Claim a free job (or let go of yours). At most MAX_CLAIMED unfinished jobs each. */
+export async function setPartyJob(houseId: string, partyId: string, jobId: string, me: { uid: string; username: string }, claim: boolean) {
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(partyRef(houseId, partyId));
+    if (!snap.exists()) throw new Error('That clean-up has gone.');
+    const p = toParty(snap.id, snap.data());
+    const j = p.jobs.find((x) => x.id === jobId);
+    if (!j) throw new Error('That job has gone.');
+    if (j.logId) throw new Error('That one’s already done.');
+    if (claim) {
+      if (!canJoin(p, me.uid)) throw new Error('Only the hosts can do jobs at this one.');
+      if (j.by && j.by !== me.uid) throw new Error(`${j.byName} has already got that one.`);
+      if (p.jobs.filter((x) => x.by === me.uid && !x.logId).length >= MAX_CLAIMED) throw new Error(`Finish one of your ${MAX_CLAIMED} jobs first.`);
+      tx.update(partyRef(houseId, partyId), { [`jobs.${jobId}.by`]: me.uid, [`jobs.${jobId}.byName`]: me.username });
+    } else {
+      if (j.by !== me.uid) return;
+      tx.update(partyRef(houseId, partyId), { [`jobs.${jobId}.by`]: null, [`jobs.${jobId}.byName`]: null });
+    }
+  });
+  if (claim) track('party_job_claimed');
+}
+
+/** Whoever started it (or the admin) finishes the clean-up. Jobs not done just drop off. */
+export async function closeParty(houseId: string, partyId: string) {
+  await updateDoc(partyRef(houseId, partyId), { open: false });
 }

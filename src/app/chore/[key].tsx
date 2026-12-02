@@ -9,26 +9,34 @@ import { haptics } from '../../lib/haptics';
 import { celebration } from '../../lib/celebrate';
 import { fairShareOf } from '../../lib/away';
 import { seedStreak } from '../../lib/streak';
-import { choreSize } from '../../lib/chores';
+import { bathroomUsers, choreSize, type HouseChore } from '../../lib/chores';
+import { partyChoreKey } from '../../lib/party';
+import { useParty } from '../../components/useParties';
 import { celebrate, toast } from '../../components/Celebration';
 import { openTaskCounts, pickAssignee } from '../../lib/assign';
 import { jpegUri, takeBeforePhoto, takeChorePhoto, type ChorePhoto } from '../../lib/photos';
 import { formatPrice } from '../../lib/money';
-import { Button, Card, confirm, ErrorText, Icon, Input, Loading, notify, Screen, timeAgo, Title } from '../../components/ui';
+import { Button, Card, Chip, ChipRow, confirm, ErrorText, Icon, Input, Loading, notify, Screen, Subtitle, timeAgo, Title } from '../../components/ui';
+import { MAX_HELPERS, pointsLabel, shareOf } from '../../lib/together';
 import { colors, radius, space, type } from '../../components/theme';
 
 type Step = 'choose' | 'done' | 'needs';
 
 /** Tap a chore on Home → "I've done it" (photo) or "Bins are full" (ask whoever's done least). */
 export default function ChoreScreen() {
-  const { key, requestId } = useLocalSearchParams<{ key: string; requestId?: string }>();
+  const { key, requestId, party: partyId, job: jobId } = useLocalSearchParams<{ key: string; requestId?: string; party?: string; job?: string }>();
   const { user, profile, house, members, openRequests, offers, isAdmin } = useApp();
-  const [step, setStep] = useState<Step>(requestId ? 'done' : 'choose');
+  // A party clean-up job (see lib/party): logged like a chore, at its fixed size.
+  const party = useParty(partyId);
+  const partyJob = party?.jobs.find((j) => j.id === jobId) ?? null;
+  const [step, setStep] = useState<Step>(requestId || partyId ? 'done' : 'choose');
   const [photo, setPhoto] = useState<ChorePhoto | null>(null);
   const [busy, setBusy] = useState<'photo' | 'save' | 'nudge' | null>(null);
   const [now] = useState(() => Date.now());
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState('');
+  // "Did it with…": housemates who helped (points are shared).
+  const [helpers, setHelpers] = useState<string[]>([]);
   // Optional "before" photo, kept on this phone until the chore is logged (max 24h).
   const [before, setBefore] = useState<{ data: string; at: number } | null>(null);
   const beforeKey = `rotawise.before.${house?.id ?? ''}.${key}`;
@@ -58,13 +66,18 @@ export default function ChoreScreen() {
   };
   const dropBefore = () => { setBefore(null); AsyncStorage.removeItem(beforeKey).catch(() => {}); };
 
-  const chore = house?.chores.find((c) => c.key === key);
+  const chore = useMemo<HouseChore | undefined>(() => (partyJob
+    ? { key: partyChoreKey(partyJob.id), name: partyJob.name, needs: '', active: true, size: partyJob.size }
+    : partyId ? undefined : house?.chores.find((c) => c.key === key)), [partyJob, partyId, house, key]);
   const assignee = useMemo(
-    () => (user && chore ? pickAssignee(members, user.uid, 'overall', chore.key, chore.users, openTaskCounts(openRequests)) : null),
-    [members, user, chore, openRequests],
+    () => (user && chore && house
+      ? pickAssignee(members, user.uid, 'overall', chore.key, chore.group ? bathroomUsers(chore.group, house.chores, members) : chore.users, openTaskCounts(openRequests))
+      : null),
+    [members, user, chore, openRequests, house],
   );
 
-  if (!user || !profile || !house) return <Loading />;
+  if (!user || !profile || !house || (partyId && party === undefined)) return <Loading />;
+  if (partyJob?.logId) return <Screen edges={['left', 'right']}><Title>{partyJob.name}</Title><Subtitle>Already done by {partyJob.byName}.</Subtitle></Screen>;
   if (!chore) return <Screen edges={['left', 'right']}><Title>Chore not found</Title></Screen>;
 
   // A request for this chore that doing it would close.
@@ -103,6 +116,8 @@ export default function ChoreScreen() {
       chore: chore!, photo, requestId: request?.id ?? null, offer: doingForSomeone,
       note, before: before?.data ?? null,
       openOffer: offers.find((o) => o.id === request?.id && o.status === 'open') ?? null,
+      with: members.filter((m) => helpers.includes(m.uid)).map((m) => ({ uid: m.uid, username: m.username })),
+      party: partyJob && party ? { id: party.id, jobId: partyJob.id, points: partyJob.size } : null,
     })
       .then(() => AsyncStorage.removeItem(beforeKey).catch(() => {}))
       .catch((e) => notify('That chore didn’t save', `${(e as Error).message} Please log it again.`));
@@ -118,7 +133,7 @@ export default function ChoreScreen() {
         people: members.length,
         fair: fairShareOf(user!.uid, members),
         streak: { weeks: result.streak.weeks, grew: (seedStreak(me?.streak, me?.lastCompletedAt)?.weeks ?? 0) !== result.streak.weeks, milestone: result.milestone },
-        points: choreSize(chore!),
+        points: shareOf(choreSize(chore!), helpers.length + 1),
         choreKey: chore!.key,
       }));
     }
@@ -291,6 +306,25 @@ export default function ChoreScreen() {
               </>
             )}
           </View>
+          {!doingForSomeone && members.length > 1 && (
+            <View style={{ gap: 8 }}>
+              <Text style={type.small}>
+                Did it with someone? {helpers.length
+                  ? `The ${pointsLabel(choreSize(chore))} are shared: ${pointsLabel(shareOf(choreSize(chore), helpers.length + 1))} each. They'll be asked to confirm.`
+                  : 'Pick them and you share the points.'}
+              </Text>
+              <ChipRow>
+                {members.filter((m) => m.uid !== user.uid).map((m) => (
+                  <Chip
+                    key={m.uid}
+                    label={m.username}
+                    selected={helpers.includes(m.uid)}
+                    onPress={() => setHelpers((h) => (h.includes(m.uid) ? h.filter((x) => x !== m.uid) : h.length >= MAX_HELPERS ? h : [...h, m.uid]))}
+                  />
+                ))}
+              </ChipRow>
+            </View>
+          )}
           <Input
             value={note}
             onChangeText={setNote}
@@ -308,7 +342,7 @@ export default function ChoreScreen() {
               onPress={() => router.replace({ pathname: '/offer/[id]', params: { id: request!.id } })}
             />
           )}
-          {!requestId && <Button title="Back" variant="ghost" onPress={() => setStep('choose')} />}
+          {!requestId && !partyId && <Button title="Back" variant="ghost" onPress={() => setStep('choose')} />}
         </>
       )}
 
