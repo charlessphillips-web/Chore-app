@@ -120,7 +120,7 @@ export default function Home() {
       sub = `${last.userId === user.uid ? 'You' : last.username} · ${agoShort(last.at, nowMs)}`;
       if (isStale(last.at, nowMs)) { sub = agoShort(last.at, nowMs); warn = true; }
     }
-    return { ...t, label: t.group ? t.name : shortName(t), sub, warn, mine: !!mine, room: roomOf(t) };
+    return { ...t, label: t.group ? t.name.replace(/ bathroom$/i, '') : shortName(t), sub, warn, mine: !!mine, room: roomOf(t) };
   });
   const rooms = ROOM_ORDER.map((room) => ({ room, list: tiles.filter((t) => t.room === room) })).filter((r) => r.list.length > 0);
   // First week of a new period: show how last period's house stakes ended.
