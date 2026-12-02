@@ -5,9 +5,10 @@ const KEY = 'rotawise.appearance';
 export function readAppearance(): AppearancePref {
   try {
     const v = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
-    return v === 'light' || v === 'system' ? v : 'dark';
+    // Nothing picked yet: follow the phone's own light/dark setting.
+    return v === 'light' || v === 'dark' ? v : 'system';
   } catch {
-    return 'dark';
+    return 'system';
   }
 }
 

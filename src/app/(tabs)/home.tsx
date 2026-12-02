@@ -222,19 +222,19 @@ export default function Home() {
         <RowButton icon="trophy-outline" title="Last period's stakes" subtitle={stakesNews} onPress={() => router.push('/leaderboard')} />
       )}
       {needsVote && (
-        <RowButton icon="trophy-outline" highlight title="Vote on this period's stakes" subtitle="Pick the prize for the top and the forfeit for the bottom" onPress={() => router.push('/stakes')} />
+        <RowButton icon="trophy-outline" highlight title="Vote on this period's stakes" onPress={() => router.push('/stakes')} />
       )}
       {myTrip && (
         <RowButton
           icon="airplane-outline"
           highlight={myTrip.from <= new Date().getTime()}
           title={myTrip.from <= new Date().getTime() ? `You're away till ${awayLabel(myTrip)}` : `Going away ${awayLabel({ from: myTrip.from, until: myTrip.from + 1 })}`}
-          subtitle={myTrip.from <= new Date().getTime() ? 'You won’t be asked to do chores. Back early? Tap here' : `Back after ${awayLabel(myTrip)} · you won’t be asked while you’re gone`}
+          subtitle={undefined}
           onPress={() => router.push('/settings/away')}
         />
       )}
       {me && me.bathrooms === null && bathroomGroups(house.chores).length > 0 && (
-        <RowButton icon="water-outline" highlight title="Which bathrooms do you use?" subtitle="So you're only asked to clean yours" onPress={() => router.push('/settings/my-bathrooms')} />
+        <RowButton icon="water-outline" highlight title="Which bathrooms do you use?" onPress={() => router.push('/settings/my-bathrooms')} />
       )}
       {parties.filter((p) => canJoin(p, user.uid) || p.jobs.some((j) => j.by === user.uid && !j.logId)).map((p) => {
         const pr = partyProgress(p);

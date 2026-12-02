@@ -122,15 +122,15 @@ export default function SettingsIndex() {
         <>
           <Label>App owner</Label>
           <ListGroup>
-            <ListRow icon="stats-chart-outline" title="Dashboard" subtitle="Users, houses, activity, demographics" onPress={() => router.push('/settings/dashboard')} />
-            <ListRow icon="mail-outline" title="Feedback inbox" subtitle="Bug reports and suggestions" onPress={() => router.push('/settings/inbox')} />
+            <ListRow icon="stats-chart-outline" title="Dashboard" onPress={() => router.push('/settings/dashboard')} />
+            <ListRow icon="mail-outline" title="Feedback inbox" onPress={() => router.push('/settings/inbox')} />
           </ListGroup>
         </>
       )}
 
       <Label>You</Label>
       <ListGroup>
-        <ListRow icon="person-outline" title="Personal details" subtitle="Username, date of birth, university" onPress={() => router.push('/settings/personal')} />
+        <ListRow icon="person-outline" title="Personal details" onPress={() => router.push('/settings/personal')} />
         <ListRow
           icon={user.isAnonymous ? 'key-outline' : 'checkmark-circle-outline'}
           title="Your login"
@@ -147,30 +147,30 @@ export default function SettingsIndex() {
         <ListRow
           icon="apps-outline"
           title="App icon"
-          subtitle="Pick the icon on your home screen"
+          
           onPress={() => router.push('/settings/app-icon')}
         />
         <ListRow
           icon="color-palette-outline"
           title="Your colour"
-          subtitle="Your bar, name and confetti"
+          
           right={<View style={{ width: 18, height: 18, borderRadius: 9, borderCurve: 'continuous' as const, backgroundColor: colors.you }} />}
           onPress={() => router.push('/settings/colour')}
         />
         <ListRow
           icon="airplane-outline"
           title="I'm away"
-          subtitle={myTrip ? `${myTrip.from <= new Date().getTime() ? 'Away' : 'Going away'} till ${awayLabel(myTrip)}` : 'Going home or visiting friends? Pause your chores'}
+          subtitle={myTrip ? `${myTrip.from <= new Date().getTime() ? 'Away' : 'Going away'} till ${awayLabel(myTrip)}` : undefined}
           onPress={() => router.push('/settings/away')}
         />
         {bathroomGroups(house.chores).length > 0 && (
-          <ListRow icon="water-outline" title="Your bathrooms" subtitle="Which ones you use and clean" onPress={() => router.push('/settings/my-bathrooms')} />
+          <ListRow icon="water-outline" title="Your bathrooms" onPress={() => router.push('/settings/my-bathrooms')} />
         )}
-        <ListRow icon="notifications-outline" title="Notifications" subtitle="Choose what you're told about" onPress={() => router.push('/settings/notifications')} />
+        <ListRow icon="notifications-outline" title="Notifications" onPress={() => router.push('/settings/notifications')} />
         <ListRow
           icon="phone-portrait-outline"
           title="Haptics"
-          subtitle="Gentle vibration when you tap (app only)"
+          
           right={
             <Toggle value={hapticsOn} onValueChange={(v) => {
                 haptics.setEnabled(v);
@@ -182,7 +182,7 @@ export default function SettingsIndex() {
         <ListRow
           icon="sparkles-outline"
           title="Celebrations"
-          subtitle="Pop-up and confetti when you log a chore"
+          
           right={
             <Toggle value={partyOn} onValueChange={(v) => {
                 celebrations.setEnabled(v);
@@ -197,11 +197,11 @@ export default function SettingsIndex() {
         <>
           <Label>House admin</Label>
           <ListGroup>
-            <ListRow icon="list-outline" title="Chores" subtitle="Choose and add chores" onPress={() => router.push('/settings/chores')} />
-            <ListRow icon="water-outline" title="Bathrooms" subtitle={bathroomGroups(house.chores).length ? `${bathroomGroups(house.chores).length} set up · who uses which` : 'Per floor: only the people who use it get asked'} onPress={() => router.push('/settings/bathrooms')} />
-            <ListRow icon="people-outline" title="Housemates" subtitle="Remove people, hand over admin" onPress={() => router.push('/settings/housemates')} />
-            <ListRow icon="trash-outline" title="Bin days" subtitle={house.bins.length ? `${house.bins.length} bin${house.bins.length > 1 ? 's' : ''} set · bin night reminders` : 'Set them up for bin night reminders'} onPress={() => router.push('/settings/bins')} />
-            <ListRow icon="options-outline" title="House details" subtitle="Name, leaderboard reset, wallpaper" onPress={() => router.push('/settings/house-details')} />
+            <ListRow icon="list-outline" title="Chores" onPress={() => router.push('/settings/chores')} />
+            <ListRow icon="water-outline" title="Bathrooms" subtitle={bathroomGroups(house.chores).length ? `${bathroomGroups(house.chores).length} set up` : undefined} onPress={() => router.push('/settings/bathrooms')} />
+            <ListRow icon="people-outline" title="Housemates" onPress={() => router.push('/settings/housemates')} />
+            <ListRow icon="trash-outline" title="Bin days" subtitle={house.bins.length ? `${house.bins.length} bin${house.bins.length > 1 ? 's' : ''} set` : undefined} onPress={() => router.push('/settings/bins')} />
+            <ListRow icon="options-outline" title="House details" onPress={() => router.push('/settings/house-details')} />
           </ListGroup>
         </>
       ) : (
@@ -213,10 +213,10 @@ export default function SettingsIndex() {
       <Label>Help</Label>
       <ListGroup>
         <ListRow icon="information-circle-outline" title="How Rotawise works" onPress={() => router.push('/how-it-works')} />
-        <ListRow icon="shield-checkmark-outline" title="Privacy policy" subtitle="What we collect and why" onPress={() => router.push('/privacy')} />
-        <ListRow icon="document-text-outline" title="Terms of use" subtitle="The rules for using Rotawise" onPress={() => router.push('/terms')} />
-        <ListRow icon="bug-outline" title="Report a bug" subtitle="Something not working? Tell us" onPress={() => router.push({ pathname: '/settings/feedback', params: { type: 'bug' } })} />
-        <ListRow icon="bulb-outline" title="Make a suggestion" subtitle="Ideas to make Rotawise better" onPress={() => router.push({ pathname: '/settings/feedback', params: { type: 'suggestion' } })} />
+        <ListRow icon="shield-checkmark-outline" title="Privacy policy" onPress={() => router.push('/privacy')} />
+        <ListRow icon="document-text-outline" title="Terms of use" onPress={() => router.push('/terms')} />
+        <ListRow icon="bug-outline" title="Report a bug" onPress={() => router.push({ pathname: '/settings/feedback', params: { type: 'bug' } })} />
+        <ListRow icon="bulb-outline" title="Make a suggestion" onPress={() => router.push({ pathname: '/settings/feedback', params: { type: 'suggestion' } })} />
       </ListGroup>
 
       <Label>Account</Label>

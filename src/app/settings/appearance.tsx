@@ -8,9 +8,9 @@ import { appearance, colors } from '../../components/theme';
 type IconName = React.ComponentProps<typeof Icon>['name'];
 
 const OPTIONS: { pref: AppearancePref; title: string; sub: string; icon: IconName; bg: string; card: string; ink: string }[] = [
-  { pref: 'dark', title: 'Dark', sub: 'Black background, white text', icon: 'moon-outline', bg: '#000000', card: '#1C1C1C', ink: '#F2F2F2' },
-  { pref: 'light', title: 'Light', sub: 'Off-white background, black text', icon: 'sunny-outline', bg: '#F4F2EE', card: '#FFFFFF', ink: '#141414' },
-  { pref: 'system', title: 'Match my phone', sub: 'Light or dark, whatever your phone is set to', icon: 'phone-portrait-outline', bg: '#7A7A7A', card: '#BDBDBD', ink: '#141414' },
+  { pref: 'dark', title: 'Dark', sub: '', icon: 'moon-outline', bg: '#000000', card: '#16121C', ink: '#F1EDF7' },
+  { pref: 'light', title: 'Light', sub: '', icon: 'sunny-outline', bg: '#F2F0F6', card: '#FFFFFF', ink: '#1B1726' },
+  { pref: 'system', title: 'Match my phone', sub: '', icon: 'phone-portrait-outline', bg: '#7A7A7A', card: '#BDBDBD', ink: '#141414' },
 ];
 
 /** Settings → Appearance: Dark, Light, or match the phone. Restarts the app for a moment to repaint. */
@@ -38,7 +38,7 @@ export default function AppearanceScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.title}>{o.title}</Text>
-                <Text style={styles.sub}>{busy === o.pref ? 'Switching…' : o.sub}</Text>
+                {busy === o.pref && <Text style={styles.sub}>Switching…</Text>}
               </View>
               {on ? <Icon name="checkmark" size={22} color={colors.you} /> : <Icon name={o.icon} size={20} color={colors.muted} />}
             </Pressable>

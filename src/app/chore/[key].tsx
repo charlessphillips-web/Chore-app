@@ -169,7 +169,6 @@ export default function ChoreScreen() {
           <Choice
             icon="checkmark-circle-outline"
             title="I've done it"
-            subtitle="Take a photo for a housemate to check"
             onPress={() => setStep('done')}
           />
           {before ? (
@@ -183,8 +182,7 @@ export default function ChoreScreen() {
           ) : (
             <Choice
               icon="images-outline"
-              title="Starting now?"
-              subtitle="Take a before photo (optional), then log it when you're done"
+              title="Take a before photo"
               onPress={() => { saveBefore(false).then((ok) => ok && notify('Before photo saved', 'Do the chore, then tap it again and choose "I\'ve done it".')); }}
             />
           )}
@@ -387,7 +385,7 @@ function NudgeCard({ name, flaggedAt, lastNudgedAt, now, busy, onNudge }: {
   );
 }
 
-function Choice(p: { icon: React.ComponentProps<typeof Icon>['name']; title: string; subtitle: string; onPress: () => void }) {
+function Choice(p: { icon: React.ComponentProps<typeof Icon>['name']; title: string; subtitle?: string; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -398,7 +396,7 @@ function Choice(p: { icon: React.ComponentProps<typeof Icon>['name']; title: str
       <Icon name={p.icon} size={28} color={colors.primaryBright} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={type.heading}>{p.title}</Text>
-        <Text style={type.small}>{p.subtitle}</Text>
+        {!!p.subtitle && <Text style={type.small}>{p.subtitle}</Text>}
       </View>
       <Icon name="chevron-forward" size={20} />
     </Pressable>

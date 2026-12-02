@@ -19,9 +19,6 @@ export function StakesCard() {
           <Icon name="trophy" size={22} color={colors.brand} />
           <Text style={styles.title}>Play for stakes?</Text>
         </View>
-        <Text style={styles.body}>
-          Your house votes on a prize for whoever does the most this period, and a forfeit for whoever does the least.
-        </Text>
         <Button title="Switch on house stakes" onPress={() => router.push('/settings/house-details')} />
       </View>
     );

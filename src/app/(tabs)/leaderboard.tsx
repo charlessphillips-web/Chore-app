@@ -82,7 +82,7 @@ export default function Leaderboard() {
       <RowButton
         icon="gift-outline"
         title={freshPeriod ? 'Last period, wrapped' : 'Your Wrapped so far'}
-        subtitle={freshPeriod ? `${periodLabel(new Date(start.getTime() - DAY / 2), rule)}: who carried the house` : `Sneak peek. The full one arrives ${resets}`}
+        subtitle={freshPeriod ? periodLabel(new Date(start.getTime() - DAY / 2), rule) : `Full one on ${resets}`}
         onPress={() => { track('wrapped_open'); router.push({ pathname: '/wrapped', params: { p: freshPeriod ? 'last' : 'now' } }); }}
       />
       <StakesCard />

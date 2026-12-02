@@ -6,7 +6,7 @@ import { useApp } from '../context/AppContext';
 import { WEB_URL } from '../lib/legal';
 import { haptics } from '../lib/haptics';
 import { Icon, Section } from './ui';
-import { colors, type } from './theme';
+import { colors } from './theme';
 
 type Step = { key: string; title: string; desc: string; done: boolean; action?: () => void; actionLabel?: string };
 
@@ -77,10 +77,7 @@ export function GettingStarted() {
             style={({ pressed }) => [styles.row, styles.divider, pressed && { backgroundColor: colors.cardRaised }]}
           >
             <View style={styles.circle} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.title}>{s.title}</Text>
-              <Text style={type.small}>{s.desc}</Text>
-            </View>
+            <Text style={[styles.title, { flex: 1 }]}>{s.title}</Text>
             {s.action && <Icon name="chevron-forward" size={16} color={colors.faint} />}
           </Pressable>
         ))}

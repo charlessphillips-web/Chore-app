@@ -102,7 +102,6 @@ export default function HouseTab() {
       <RowButton
         icon="sparkles-outline"
         title="Had a party? Start a clean-up"
-        subtitle="A checklist of jobs with fixed points. Claim one, do it, photo it."
         onPress={() => router.push('/party/new')}
       />
 

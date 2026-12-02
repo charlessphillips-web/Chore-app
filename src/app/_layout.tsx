@@ -1,7 +1,9 @@
 import { Stack } from 'expo-router';
 import '../lib/homeAway';
 import '../lib/binsDoneTask';
-import { Pressable, Text } from 'react-native';
+import { useEffect } from 'react';
+import { Appearance, Platform, Pressable, Text } from 'react-native';
+import { reloadAppAsync } from 'expo';
 import { Ionicons } from '@expo/vector-icons';
 import { goBackOrHome } from '../lib/nav';
 import { useFonts } from 'expo-font';
@@ -10,7 +12,7 @@ import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider } from '../context/AppContext';
-import { colors, darkHeader, isLight } from '../components/theme';
+import { appearance, colors, darkHeader, isLight } from '../components/theme';
 import { NotificationCentre } from '../components/NotificationCentre';
 import { IntroSplash } from '../components/IntroSplash';
 import { CelebrationHost } from '../components/Celebration';
@@ -27,7 +29,19 @@ function BackButton() {
 }
 const modal = { presentation: 'modal' as const, headerShown: true, headerLeft: () => <BackButton /> };
 
+/** "Match my phone": if the phone switches light/dark while the app is open, repaint to match. */
+function useFollowPhoneTheme() {
+  useEffect(() => {
+    if (appearance !== 'system' || Platform.OS === 'web') return;
+    const sub = Appearance.addChangeListener(({ colorScheme }) => {
+      if ((colorScheme === 'light') !== isLight) reloadAppAsync('Phone switched light/dark').catch(() => {});
+    });
+    return () => sub.remove();
+  }, []);
+}
+
 export default function RootLayout() {
+  useFollowPhoneTheme();
   // Fonts load in a moment; until then the system font is used.
   useFonts({ SpaceMono_400Regular, SpaceMono_700Bold, BarlowCondensed_700Bold });
   return (
