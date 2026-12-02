@@ -117,7 +117,7 @@ export default function Stakes() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radius, borderCurve: 'continuous' as const, backgroundColor: colors.card },
-  top: { borderWidth: 1.5, borderColor: colors.brand },
+  top: { backgroundColor: colors.cardRaised },
   text: { fontSize: 15, fontWeight: '600', color: colors.text },
   vote: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderCurve: 'continuous' as const, borderWidth: 1, borderColor: colors.line },
   voted: { backgroundColor: colors.text, borderColor: colors.text },

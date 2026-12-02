@@ -68,7 +68,7 @@ export async function scheduleReminders(opts: {
     if (eve > now) {
       await Notifications.scheduleNotificationAsync({
         identifier: `${PREFIX}reset`,
-        content: { title: '🏁 Last day! Table resets tomorrow', data: { url: '/leaderboard', size: 'quiet' }, interruptionLevel: 'passive' },
+        content: { title: 'Last day: the table resets tomorrow', data: { url: '/leaderboard', size: 'quiet' }, interruptionLevel: 'passive' },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: eve },
       });
     }
@@ -77,7 +77,7 @@ export async function scheduleReminders(opts: {
   if (wants(opts.prefs, 'weekly')) {
     await Notifications.scheduleNotificationAsync({
       identifier: `${PREFIX}weekly`,
-      content: { title: '🏆 Who topped the house this week?', data: { url: '/leaderboard', size: 'quiet' }, interruptionLevel: 'passive' },
+      content: { title: 'Who topped the house this week?', data: { url: '/leaderboard', size: 'quiet' }, interruptionLevel: 'passive' },
       // Sunday (1) at 6pm, every week.
       trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 1, hour: 18, minute: 0 },
     });

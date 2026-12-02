@@ -59,14 +59,14 @@ export default function WrappedScreen() {
     slides.push({
       kicker: 'You',
       you: true,
-      title: w.me.place === 1 ? 'You topped\nthe house. 🏆' : `You did\n${w.me.pct}%.`,
+      title: w.me.place === 1 ? 'You topped\nthe house.' : `You did\n${w.me.pct}%.`,
       big: `${w.me.points} pt${w.me.points === 1 ? '' : 's'}`,
       body: `${w.me.chores} chore${w.me.chores === 1 ? '' : 's'}${w.me.topChore ? ` · mostly ${w.me.topChore.toLowerCase()}` : ''} · ${ordinal(w.me.place)} in the house.`,
     });
   }
   if (stakesLine) slides.push({ kicker: 'The stakes', title: 'Pay up.', body: stakesLine });
   else if (!last && (prize || forfeit)) {
-    slides.push({ kicker: 'Playing for', title: 'Still to play for.', body: [prize && `🏆 Top wins: ${prize.text}`, forfeit && `😅 Bottom does: ${forfeit.text}`].filter(Boolean).join('\n') });
+    slides.push({ kicker: 'Playing for', title: 'Still to play for.', body: [prize && `Top wins: ${prize.text}`, forfeit && `Bottom does: ${forfeit.text}`].filter(Boolean).join('\n') });
   }
   slides.push({ kicker: 'That’s a wrap', title: last ? 'New period,\nclean slate.' : 'Keep going.', body: last ? 'Everyone starts from zero again. Good luck.' : `Your full Wrapped arrives when the period ends.` });
 

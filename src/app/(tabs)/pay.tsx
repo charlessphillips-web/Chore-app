@@ -195,7 +195,7 @@ function ActionCard(p: {
   return (
     <Item>
     <Tap onPress={p.onPress} accessibilityRole="button" accessibilityLabel={`${p.title}. ${p.button}`}
-      style={[styles.card, styles.row, p.highlight && [styles.highlight, { borderColor: colors.you }]]}>
+      style={[styles.card, styles.row, p.highlight && styles.highlight]}>
       {p.avatar ? <Avatar avatar={p.avatar.data} name={p.avatar.name} size={32} />
         : p.icon ? <Icon name={p.icon} size={22} color={colors.text} /> : null}
       <View style={{ flex: 1 }}>
@@ -220,7 +220,7 @@ function Btn({ title, onPress, ghost }: { title: string; onPress: () => void; gh
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 18, borderCurve: 'continuous' as const, padding: 16 },
   wallet: { flexDirection: 'row', justifyContent: 'space-between' },
-  highlight: { borderWidth: 1.5 },
+  highlight: { backgroundColor: colors.cardRaised },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   label: { fontSize: 10, letterSpacing: 0, color: colors.muted },
   money: { fontSize: 30, fontWeight: '700', letterSpacing: -1, color: colors.text },

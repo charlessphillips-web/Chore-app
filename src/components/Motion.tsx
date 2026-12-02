@@ -1,8 +1,9 @@
 /**
- * List items that move like Apple's: new ones spring in, removed ones fade
+ * List items that move like Apple's: new ones fade in, removed ones fade
  * out, and everything else glides into its new place instead of jumping.
+ * (No staggered slide-in on load: that's a web-template tell.)
  */
-import Animated, { FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 /** A gentle spring that settles without wobbling. */
@@ -12,7 +13,7 @@ export function Item({ children, index = 0, style }: { children: React.ReactNode
   return (
     <Animated.View
       style={style}
-      entering={FadeInDown.delay(Math.min(index, 6) * 45).springify().damping(20).stiffness(200)}
+      entering={index >= 0 ? FadeIn.duration(160) : undefined}
       exiting={FadeOut.duration(180)}
       layout={glide}
     >

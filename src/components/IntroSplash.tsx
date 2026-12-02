@@ -102,6 +102,6 @@ export function IntroSplash() {
 
 const styles = StyleSheet.create({
   wrap: { zIndex: 1000, elevation: 1000 },
-  word: { color: '#F2F2F2', fontFamily: fonts.mono, fontWeight: '700', fontSize: 22, letterSpacing: 6 },
+  word: { color: '#F2F2F2', fontFamily: fonts.display, fontSize: 30, letterSpacing: 0.5 },
   tag: { color: '#9A9AA0', fontSize: 15 },
 });

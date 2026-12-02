@@ -28,7 +28,7 @@ test('streaks: milestone = full confetti; growing streak adds a note', () => {
   const m = celebration({ ...base, streak: { weeks: 4, grew: true, milestone: 4 } });
   assert.equal(m.tier, 'fair');
   assert.equal(m.line, '4-week streak!');
-  assert.equal(celebration({ ...base, streak: { weeks: 3, grew: true, milestone: null } }).streakNote, '🔥 3-week streak');
+  assert.equal(celebration({ ...base, streak: { weeks: 3, grew: true, milestone: null } }).streakNote, '3-week streak');
   assert.equal(celebration({ ...base, streak: { weeks: 3, grew: false, milestone: null } }).streakNote, undefined);
 });
 

@@ -63,7 +63,7 @@ export default function HouseSetup() {
     <Screen>
       <Title>Your house</Title>
       {notice && (
-        <Card style={{ borderColor: colors.warning }}>
+        <Card>
           <Text style={{ color: colors.text }}>{notice}</Text>
         </Card>
       )}

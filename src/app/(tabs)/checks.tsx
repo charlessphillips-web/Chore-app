@@ -35,8 +35,8 @@ export default function Checks() {
 
   return (
     <Screen>
-      <Text style={styles.count}>{toCheck.length ? `${toCheck.length} to check` : 'All caught up'}</Text>
       <Title>Checks</Title>
+      <Text style={styles.count}>{toCheck.length ? `${toCheck.length} to check` : 'All caught up'}</Text>
 
       {toCheck.length === 0 ? (
         <>

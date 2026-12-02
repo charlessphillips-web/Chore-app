@@ -22,7 +22,7 @@ const DARK = {
   line: '#2A2236',
   text: '#F1EDF7',
   muted: '#9C93AB',
-  faint: '#5A5266',
+  faint: '#837A92',
   /** Text on filled (primary / "you") buttons and tiles. */
   inverse: '#1E1424',
   /** Main buttons. */
@@ -48,8 +48,8 @@ const LIGHT: typeof DARK = {
   border: '#E6E2EE',
   line: '#E2DEEA',
   text: '#1B1726',
-  muted: '#7D768B',
-  faint: '#ADA7B8',
+  muted: '#6B6479',
+  faint: '#857E93',
   inverse: '#FFFFFF',
   primary: PURPLE,
   primaryBright: PURPLE,

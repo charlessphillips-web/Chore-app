@@ -25,7 +25,7 @@ test('alone, nobody started, behind, and ahead', () => {
   assert.deepEqual([behind.sharePct, behind.fairPct, behind.place], [10, 25, '4th']);
   assert.equal(behind.hint, '4 points to reach your fair share');
   const ahead = standing([m('me', 9), m('sam', 2), m('jo', 5), m('al', 4)], 'me');
-  assert.equal(ahead.hint, 'You’re doing more than your fair share 👏');
+  assert.equal(ahead.hint, 'You’re doing more than your fair share');
   assert.equal(standing([m('me', 4), m('sam', 4)], 'me').place, 'joint 1st');
 });
 

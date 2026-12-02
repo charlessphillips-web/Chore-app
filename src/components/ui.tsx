@@ -347,7 +347,7 @@ export function Loading({ message = 'Getting your house…' }: { message?: strin
             <Logo size={84} />
           </Animated.View>
         </View>
-        <Text style={{ fontFamily: fonts.mono, fontSize: 15, letterSpacing: 2.5, color: colors.text, fontWeight: '700' }}>ROTAWISE</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: 22, color: colors.text }}>ROTAWISE</Text>
         <Text style={{ fontSize: 14, color: colors.muted }}>{message}</Text>
       </Animated.View>
     </View>

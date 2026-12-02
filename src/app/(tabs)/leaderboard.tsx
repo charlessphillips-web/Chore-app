@@ -43,8 +43,8 @@ export default function Leaderboard() {
 
   return (
     <Screen>
-      <Text style={styles.periodLine}>{periodLabel(now, rule)} · {daysLeft} day{daysLeft === 1 ? '' : 's'} left</Text>
       <Title>Ranks</Title>
+      <Text style={styles.periodLine}>{periodLabel(now, rule)} · {daysLeft} day{daysLeft === 1 ? '' : 's'} left</Text>
       <View style={styles.track}>
         <View style={[styles.trackFill, { width: `${Math.min(100, Math.round(elapsed * 100))}%` }]} />
       </View>

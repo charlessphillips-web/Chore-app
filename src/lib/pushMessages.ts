@@ -52,21 +52,21 @@ export function binNight(o: { round: BinRound; bins: string[]; turn: string | nu
   const base = { kind: 'bins' as const, url: choreUrl(BIG_BINS_KEY), category: 'bins' as const };
   const when = o.round === 'last' ? 'this morning' : 'tonight';
   if (o.turn && o.forTurn) {
-    const title = o.round === 'first' ? `${o.turn}, your turn for the bins! 🗑`
-      : o.round === 'again' ? `${o.turn}, bins still not out! 🗑` : `${o.turn}, last call for the bins! 🗑`;
+    const title = o.round === 'first' ? `${o.turn}, your turn for the bins!`
+      : o.round === 'again' ? `${o.turn}, bins still not out!` : `${o.turn}, last call for the bins!`;
     return { ...base, size: 'big', title, body: `${what} ${go} out ${when}.` };
   }
   if (o.turn) {
-    const title = o.round === 'first' ? `Bin night 🗑 ${o.turn}'s turn` : `Bins still not out 🗑 ${o.turn}'s turn`;
+    const title = o.round === 'first' ? `Bin night: ${o.turn}'s turn` : `Bins still not out: ${o.turn}'s turn`;
     return { ...base, size: 'quiet', title, body: `${what} ${go} out ${when}.` };
   }
-  const title = o.round === 'first' ? 'Bin night! 🗑' : o.round === 'again' ? 'Bins still not out! 🗑' : 'Last call! Bins out now 🗑';
+  const title = o.round === 'first' ? 'Bin night!' : o.round === 'again' ? 'Bins still not out!' : 'Last call! Bins out now';
   return { ...base, size: 'big', title, body: `${what} ${go} out ${when}. Anyone can do it.` };
 }
 
 /** Bin night: someone's logged the bins. Also asks for the photo check (one notification, not two). */
 export const binsDone = (who: string, logId: string): PushMessage =>
-  ({ kind: 'bins', size: 'quiet', title: `${who} took the bins out ✅`, body: 'Check the photo?', url: `/photo/${logId}`, category: 'check', extra: { logId } });
+  ({ kind: 'bins', size: 'quiet', title: `${who} took the bins out`, body: 'Check the photo?', url: `/photo/${logId}`, category: 'check', extra: { logId } });
 
 /** Short chore names for notifications ("Taking big bins out on bin days" → "the big bins"). */
 const choreLabel = (name: string, key?: string) => (key === BIG_BINS_KEY ? 'the big bins' : lower(name));
@@ -80,14 +80,14 @@ export function yourTurn(o: { name: string; needs: string; choreKey: string; tur
     ? { wake: true, extra: { turnId: o.turn.id, needs: o.needs, choreKey: o.choreKey, choreName: o.turn.choreName, createdAt: String(o.turn.createdAt) } }
     : {};
   if (o.choreKey === BIG_BINS_KEY) {
-    return { kind: 'turn', size: 'big', title: `${o.name}, your turn for the bins! 🗑`, url: choreUrl(o.choreKey), category: 'bins', ...follow };
+    return { kind: 'turn', size: 'big', title: `${o.name}, your turn for the bins!`, url: choreUrl(o.choreKey), category: 'bins', ...follow };
   }
   return { kind: 'turn', size: 'big', title: `${o.name}, your turn: ${lower(o.needs)}`, url: choreUrl(o.choreKey), ...follow };
 }
 
 /** A party clean-up has started. */
 export const partyStarted = (o: { who: string; jobs: number; partyId: string; hostsOnly: boolean }): PushMessage => ({
-  kind: 'turn', size: 'normal', title: `🎉 Party clean-up: ${o.jobs} jobs to grab`,
+  kind: 'turn', size: 'normal', title: `Party clean-up: ${o.jobs} jobs to grab`,
   body: `${o.who} started it${o.hostsOnly ? ' (hosts only)' : ''}. Claim one before the easy ones go.`, url: `/party/${o.partyId}`,
 });
 
@@ -96,12 +96,12 @@ export const helped = (o: { who: string; chore: string; share: number }): PushMe
   ({ kind: 'turn', size: 'normal', title: `${o.who} says you did ${lower(o.chore)} together`, body: `Tap to claim your ${o.share} point${o.share === 1 ? '' : 's'}.`, url: '/home' });
 
 export const nudge = (o: { from: string; needs: string; choreKey: string }): PushMessage =>
-  ({ kind: 'nudge', size: 'normal', title: `👋 ${o.from} nudged you: ${lower(o.needs)}`, url: choreUrl(o.choreKey) });
+  ({ kind: 'nudge', size: 'normal', title: `${o.from} nudged you: ${lower(o.needs)}`, url: choreUrl(o.choreKey) });
 
 export const toCheck = (o: { who: string; chore: string; logId: string; forName?: string | null; choreKey?: string }): PushMessage => ({
   kind: 'check',
   size: 'quiet',
-  title: `📸 ${o.who}: ${choreLabel(o.chore, o.choreKey)}${o.forName ? ` (for ${o.forName})` : ''}`,
+  title: `${o.who}: ${choreLabel(o.chore, o.choreKey)}${o.forName ? ` (for ${o.forName})` : ''}`,
   body: 'Check it?',
   url: `/photo/${o.logId}`,
   category: 'check',
@@ -111,7 +111,7 @@ export const toCheck = (o: { who: string; chore: string; logId: string; forName?
 export const stillToCheck = (o: { who: string; chore: string; logId: string }): PushMessage => ({
   kind: 'check',
   size: 'quiet',
-  title: `📸 ${o.who}'s ${lower(o.chore)} still needs a check`,
+  title: `${o.who}'s ${lower(o.chore)} still needs a check`,
   url: `/photo/${o.logId}`,
   category: 'check',
   extra: { logId: o.logId },
@@ -130,7 +130,7 @@ export const reacted = (o: { who: string; emoji: string; chore: string }): PushM
 export const buyTurn = (o: { name: string; item: string; where: string | null; by: string }): PushMessage => ({
   kind: 'turn',
   size: 'normal',
-  title: `${o.name}, your turn to buy ${lower(o.item)} 🛒`,
+  title: `${o.name}, your turn to buy ${lower(o.item)}`,
   body: `${o.where ? `${o.where}. ` : ''}${o.by} says we're out.`,
   url: '/house',
 });
@@ -138,25 +138,25 @@ export const buyTurn = (o: { name: string; item: string; where: string | null; b
 // ---------- Money ----------
 
 export const offerMade = (o: { from: string; chore: string; price: number; offerId: string }): PushMessage =>
-  ({ kind: 'offers', size: 'normal', title: `💰 ${formatPrice(o.price)} to do ${lower(o.chore)}`, body: `From ${o.from}`, url: `/offer/${o.offerId}` });
+  ({ kind: 'offers', size: 'normal', title: `${formatPrice(o.price)} to do ${lower(o.chore)}`, body: `From ${o.from}`, url: `/offer/${o.offerId}` });
 
 export const offerTaken = (o: { who: string; chore: string; price: number; offerId: string }): PushMessage =>
-  ({ kind: 'offers', size: 'normal', title: `🤝 ${o.who}'s doing your ${lower(o.chore)} for ${formatPrice(o.price)}`, url: `/offer/${o.offerId}` });
+  ({ kind: 'offers', size: 'normal', title: `${o.who}'s doing your ${lower(o.chore)} for ${formatPrice(o.price)}`, url: `/offer/${o.offerId}` });
 
 export const counterMade = (o: { who: string; chore: string; price: number; offerId: string }): PushMessage =>
   ({ kind: 'offers', size: 'normal', title: `${o.who} wants ${formatPrice(o.price)} for ${lower(o.chore)}`, body: 'Accept or decline?', url: `/offer/${o.offerId}` });
 
 export const counterAccepted = (o: { chore: string; price: number; offerId: string }): PushMessage =>
-  ({ kind: 'offers', size: 'normal', title: `✅ Deal: ${lower(o.chore)} for ${formatPrice(o.price)}`, url: `/offer/${o.offerId}` });
+  ({ kind: 'offers', size: 'normal', title: `Deal: ${lower(o.chore)} for ${formatPrice(o.price)}`, url: `/offer/${o.offerId}` });
 
 export const counterDeclined = (o: { who: string; price: number; offerId: string }): PushMessage =>
   ({ kind: 'offers', size: 'quiet', title: `${o.who} said no to ${formatPrice(o.price)}`, url: `/offer/${o.offerId}` });
 
 export const payReminder = (o: { who: string; chore: string; price: number; offerId: string }): PushMessage =>
-  ({ kind: 'payments', size: 'big', title: `💷 Pay ${o.who} ${formatPrice(o.price)} for ${lower(o.chore)}`, url: `/offer/${o.offerId}` });
+  ({ kind: 'payments', size: 'big', title: `Pay ${o.who} ${formatPrice(o.price)} for ${lower(o.chore)}`, url: `/offer/${o.offerId}` });
 
 export const paid = (o: { who: string; price: number; offerId: string }): PushMessage =>
-  ({ kind: 'payments', size: 'normal', title: `💷 ${o.who} paid you ${formatPrice(o.price)}`, url: `/offer/${o.offerId}` });
+  ({ kind: 'payments', size: 'normal', title: `${o.who} paid you ${formatPrice(o.price)}`, url: `/offer/${o.offerId}` });
 
 /** Daily nudge to whoever owes money for chore deals (scheduled on their own phone). */
 export function oweReminder(o: { names: string[]; total: number; days: number }): PushMessage {
@@ -164,7 +164,7 @@ export function oweReminder(o: { names: string[]; total: number; days: number })
   return {
     kind: 'payments',
     size: o.days >= 3 ? 'big' : 'normal',
-    title: `💷 You owe ${who} ${formatPrice(o.total)}`,
+    title: `You owe ${who} ${formatPrice(o.total)}`,
     body: o.days >= 1 ? `It's been ${o.days} day${o.days === 1 ? '' : 's'}. Pay, then mark it paid.` : 'Pay, then mark it paid.',
     url: '/pay',
   };
@@ -173,9 +173,9 @@ export function oweReminder(o: { names: string[]; total: number; days: number })
 // ---------- Weekly ----------
 
 export function weekly(o: { top: string[]; me: boolean }): PushMessage {
-  const title = o.top.length === 0 ? '🏆 Quiet week. New week, fresh start'
-    : o.me && o.top.length === 1 ? '🏆 You topped the house this week'
-      : `🏆 ${listNames(o.top)} topped the house this week`;
+  const title = o.top.length === 0 ? 'Quiet week. New week, fresh start'
+    : o.me && o.top.length === 1 ? 'You topped the house this week'
+      : `${listNames(o.top)} topped the house this week`;
   return { kind: 'weekly', size: 'quiet', title, url: '/leaderboard' };
 }
 

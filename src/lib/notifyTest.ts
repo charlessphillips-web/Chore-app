@@ -44,7 +44,7 @@ export async function runNotificationTest(opts: { houseId: string; uid: string }
   });
 
   try {
-    await Notifications.scheduleNotificationAsync({ content: { title: 'Test 1 of 2 ✅', body: 'Your phone can show Rotawise notifications.' }, trigger: null });
+    await Notifications.scheduleNotificationAsync({ content: { title: 'Test 1 of 2', body: 'Your phone can show Rotawise notifications.' }, trigger: null });
     steps.push({ label: 'Your phone can show notifications', ok: true });
   } catch (e) {
     steps.push({ label: 'Your phone can show notifications', ok: false, detail: (e as Error).message });
@@ -54,7 +54,7 @@ export async function runNotificationTest(opts: { houseId: string; uid: string }
     const res = await fetch('https://exp.host/--/api/v2/push/send', {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify([{ to: token, sound: 'default', title: 'Test 2 of 2 ✅', body: 'Push notifications work. You’re all set.' }]),
+      body: JSON.stringify([{ to: token, sound: 'default', title: 'Test 2 of 2', body: 'Push notifications work. You’re all set.' }]),
     });
     const json = await res.json();
     const ticket = json?.data?.[0];

@@ -8,7 +8,7 @@ import { haptics } from '../../lib/haptics';
 import { Button, Card, ErrorText, Label, Loading, notify, Screen, Subtitle, Toggle } from '../../components/ui';
 import { homeAwaySupported, isHomeAwayOn, turnOffHomeAway, turnOnHomeAway } from '../../lib/homeAway';
 import { DateField } from '../../components/DobPicker';
-import { colors, type } from '../../components/theme';
+import { type } from '../../components/theme';
 
 const fmt = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
@@ -74,7 +74,7 @@ export default function AwayScreen() {
       <Subtitle>Going home, visiting a friend, on holiday? You won&apos;t be asked to do chores, and your fair share shrinks to match the days you&apos;re away. Your housemates can see it.</Subtitle>
 
       {awayNow && current && (
-        <Card style={{ borderColor: colors.you, borderWidth: 1.5, gap: 10 }}>
+        <Card style={{ gap: 10 }}>
           <Text style={type.heading}>You&apos;re away till {awayLabel(current)}</Text>
           <Text style={type.small}>Back early? Tap below and you&apos;ll be in the rota again straight away.</Text>
           <Button title="I'm back" onPress={() => save(endAway(aways, current, new Date().getTime()), 'Welcome back! You’re in the rota again.')} loading={busy} />

@@ -29,11 +29,11 @@ const urlOf = (n: Notifications.Notification) => {
 /** The buttons iPhone/Android show on our notifications (ids match pushMessages' categories). */
 async function registerButtons() {
   await Notifications.setNotificationCategoryAsync('check', [
-    { identifier: 'verify', buttonTitle: '👍 Looks good', options: { opensAppToForeground: true } },
+    { identifier: 'verify', buttonTitle: 'Looks good', options: { opensAppToForeground: true } },
     { identifier: 'open', buttonTitle: 'Open photo', options: { opensAppToForeground: true } },
   ]);
   await Notifications.setNotificationCategoryAsync('bins', [
-    { identifier: 'open', buttonTitle: '📸 I’ve done it', options: { opensAppToForeground: true } },
+    { identifier: 'open', buttonTitle: 'I’ve done it', options: { opensAppToForeground: true } },
   ]);
 }
 

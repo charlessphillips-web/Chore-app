@@ -32,7 +32,7 @@ TaskManager.defineTask(TASK, async ({ data, error }) => {
   if (until > Date.now()) return; // already marked away
   const id = await Notifications.scheduleNotificationAsync({
     content: {
-      title: 'Away tonight? ✈️',
+      title: 'Away tonight?',
       body: 'Tap to pause chores',
       data: { url: '/away-quick', size: 'normal' },
     },

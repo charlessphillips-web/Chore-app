@@ -77,6 +77,6 @@ export function standing(members: Scored[], uid: string): Standing {
     headline: `of the house's chores · fair share ${fairPct}%`,
     hint: need > 0
       ? `${need} point${need === 1 ? '' : 's'} to reach your fair share`
-      : sharePct > fairPct + 5 ? 'You’re doing more than your fair share 👏' : 'You’re doing your fair share 👍',
+      : sharePct > fairPct + 5 ? 'You’re doing more than your fair share' : 'You’re doing your fair share',
   };
 }

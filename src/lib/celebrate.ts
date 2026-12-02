@@ -66,6 +66,6 @@ export function celebration(
   const milestone = st?.milestone ?? null;
   const tier: CelebrationTier = (people > 1 && wasBelow && nowAt) || milestone ? 'fair' : points >= 2 ? 'popup' : 'toast';
   const line = milestone ? `${milestone}-week streak!` : tier === 'fair' ? 'You hit your fair share.' : celebrationLine(choreKey, seed);
-  const streakNote = st && st.grew && st.weeks >= 2 && !milestone ? `🔥 ${st.weeks}-week streak` : undefined;
+  const streakNote = st && st.grew && st.weeks >= 2 && !milestone ? `${st.weeks}-week streak` : undefined;
   return { tier, points, line, beforePct, afterPct, fairPct, streakNote };
 }

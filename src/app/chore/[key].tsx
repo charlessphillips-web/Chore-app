@@ -259,7 +259,7 @@ export default function ChoreScreen() {
             </Card>
           )}
           {request?.kind === 'redo' && request.assignedTo === user.uid && (
-            <Card style={{ borderColor: colors.danger }}>
+            <Card>
               <Text style={type.body}>{request.requestedByName} sent this back: {request.reason}</Text>
               <Button
                 title="Dismiss this redo"

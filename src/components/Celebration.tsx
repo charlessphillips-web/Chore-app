@@ -140,7 +140,7 @@ function Popup({ c, onDone }: { c: Shown; onDone: () => void }) {
       >
         <View style={{ alignItems: 'center', alignSelf: 'stretch' }}>
           {c.points > 0 && <Text style={[styles.pts, { color: colors.you }]}>+{c.points}</Text>}
-          <Text style={styles.line}>{c.line.endsWith('streak!') ? `🔥 ${c.line}` : c.line}</Text>
+          <Text style={styles.line}>{c.line}</Text>
           {c.streakNote && <Text style={[styles.label, { marginTop: 8 }]}>{c.streakNote}</Text>}
           {c.fairPct > 0 && c.fairPct < 100 && (
             <View style={styles.barBlock}>
@@ -153,7 +153,7 @@ function Popup({ c, onDone }: { c: Shown; onDone: () => void }) {
                   style={[styles.fill, { backgroundColor: colors.you, width: '100%', transformOrigin: 'left', transform: [{ scaleX: bar.interpolate({ inputRange: [0, 1], outputRange: [fill(c.beforePct) / 100, fill(c.afterPct) / 100] }) }] }]}
                 />
               </View>
-              {big && c.afterPct >= c.fairPct && !c.line.endsWith('streak!') && <Text style={[styles.label, { color: colors.you }]}>🎯 Fair share reached</Text>}
+              {big && c.afterPct >= c.fairPct && !c.line.endsWith('streak!') && <Text style={[styles.label, { color: colors.you }]}>Fair share reached</Text>}
             </View>
           )}
           <Pressable style={styles.btn} onPress={onDone} accessibilityRole="button">

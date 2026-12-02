@@ -35,6 +35,7 @@ export default function HouseTab() {
 
   return (
     <Screen>
+      <Title>House</Title>
       <View style={styles.codeRow}>
         <Text style={styles.codeLabel}>
           House code <Text style={styles.code} selectable>{house.code}</Text>
@@ -43,7 +44,6 @@ export default function HouseTab() {
           <Text style={styles.link}>Share</Text>
         </Tap>
       </View>
-      <Title>House</Title>
 
       <YourHouseToday />
 
