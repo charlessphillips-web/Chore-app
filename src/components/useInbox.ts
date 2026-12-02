@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useApp } from '../context/AppContext';
 import { watchBonuses, type Bonus } from '../lib/db';
 import { inboxItems, unseenCount, type InboxItem } from '../lib/inbox';
+import { useSupplies } from './useSupplies';
 
 const key = (uid: string) => `rotawise.inboxSeen.${uid}`;
 // Shared so the bell on Home updates as soon as the list is opened.
@@ -19,6 +20,7 @@ export function markInboxSeen(uid: string, at: number) {
 export function useInbox(): { items: InboxItem[]; unseen: number } {
   const { user, house, logs, openRequests, offers, members } = useApp();
   const [bonuses, setBonuses] = useState<Bonus[]>([]);
+  const supplies = useSupplies();
   const [, bump] = useState(0);
   const uid = user?.uid;
   const houseId = house?.id;
@@ -37,7 +39,7 @@ export function useInbox(): { items: InboxItem[]; unseen: number } {
 
   if (!uid) return { items: [], unseen: 0 };
   const items = inboxItems({
-    uid, now: new Date().getTime(), logs, requests: openRequests, offers, bonuses,
+    uid, now: new Date().getTime(), logs, requests: openRequests, offers, bonuses, supplies,
     nameOf: (u) => members.find((m) => m.uid === u)?.username ?? 'Someone',
   });
   return { items, unseen: seen[uid] === undefined ? 0 : unseenCount(items, seen[uid]) };

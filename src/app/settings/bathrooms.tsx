@@ -49,8 +49,8 @@ export default function BathroomsSettings() {
   return (
     <Screen edges={['left', 'right']}>
       <Subtitle>
-        Add each shared bathroom and pick who uses it. Only they get asked to clean it. Private en-suites don&apos;t need
-        adding.
+        Add each shared bathroom. Everyone picks the ones they use (Settings → Your bathrooms), and only they get asked to
+        clean it. Private en-suites don&apos;t need adding.
       </Subtitle>
       <Card style={{ gap: 6 }}>
         <Text style={type.small}>Each bathroom gets these, so people can do a quick bit or the lot:</Text>
@@ -65,7 +65,7 @@ export default function BathroomsSettings() {
         <View key={g} style={{ gap: 8 }}>
           <Label>{g}</Label>
           <Card style={{ gap: 10 }}>
-            <Text style={type.small}>Who uses it? (nobody picked = everyone)</Text>
+            <Text style={type.small}>Who uses it, for anyone who hasn&apos;t picked yet (nobody = everyone):</Text>
             <ChipRow>
               {members.map((m) => (
                 <Chip key={m.uid} label={m.username} selected={usersOf(g).includes(m.uid)}
@@ -90,7 +90,7 @@ export default function BathroomsSettings() {
           ))}
         </View>
         <Input value={name} onChangeText={setName} placeholder='e.g. "Top floor" or "Downstairs loo"' maxLength={30} accessibilityLabel="Bathroom name" />
-        <Text style={type.small}>Who uses it? (skip = everyone)</Text>
+        <Text style={type.small}>Who uses it, until they pick for themselves (skip = everyone):</Text>
         <ChipRow>
           {members.map((m) => (
             <Chip key={m.uid} label={m.username} selected={users.includes(m.uid)} onPress={() => setUsers(toggle(users, m.uid))} />

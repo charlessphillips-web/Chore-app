@@ -7,6 +7,7 @@ export default function SettingsLayout() {
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="personal" options={{ title: 'Personal details' }} />
       <Stack.Screen name="chores" options={{ title: 'Chores' }} />
+      <Stack.Screen name="my-bathrooms" options={{ title: 'Your bathrooms' }} />
       <Stack.Screen name="housemates" options={{ title: 'Housemates' }} />
       <Stack.Screen name="house-details" options={{ title: 'House details' }} />
       <Stack.Screen name="feedback" />

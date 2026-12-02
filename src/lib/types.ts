@@ -66,6 +66,8 @@ export interface Member extends MemberStats {
   aways: Away[];
   /** Weeks in a row with at least one chore. See lib/streak. */
   streak: Streak | null;
+  /** Bathrooms they use (they pick). null = not picked yet (the admin's list applies). */
+  bathrooms: string[] | null;
 }
 
 /** houses/{houseId}/logs/{id} — a completed chore. */

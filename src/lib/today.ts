@@ -40,6 +40,8 @@ export interface TodayInput {
   suggestion?: string | null;
   /** When the leaderboard resets. */
   periodEnd: Date;
+  /** Supplies it's your turn to buy (toilet roll etc). */
+  buys?: { id: string; name: string; where: string | null; outByName: string | null }[];
 }
 
 const HOUR = 3_600_000;
@@ -114,6 +116,10 @@ export function todayItems(o: TodayInput): TodayItem[] {
     out.push({ id: `deal-${of.id}`, kind: 'turn', title: `${of.choreName} for ${of.fromName}`, sub: `You get ${formatPrice(of.agreedPrice ?? of.price)} once it's checked`, url: `/offer/${of.id}`, action: 'Do it', score: 88 });
   }
 
+  // Supplies it's your turn to buy (toilet roll etc).
+  for (const b of o.buys ?? []) {
+    out.push({ id: `buy-${b.id}`, kind: 'turn', title: `Buy ${lower(b.name)}`, sub: [b.where, b.outByName && `${b.outByName} says we're out`].filter(Boolean).join(' · '), url: '/house', action: 'See', score: 80 });
+  }
   // 5. Photos to check: one line. More urgent the older they are (they auto-pass after 24h).
   const checks = o.logs.filter((l) => o.toCheck.includes(l.id));
   if (checks.length) {

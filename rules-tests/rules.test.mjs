@@ -868,3 +868,39 @@ test('an open offer closes when someone just does the chore', async () => {
   b.update(doc(f, 'houses', 'h1', 'offers', 'r8'), { status: 'cancelled', closed: true });
   await assertSucceeds(b.commit());
 });
+
+test('bathrooms: you pick your own; supplies rota only adds to your own count', async () => {
+  await createHouse('alice');
+  await joinHouse('sam');
+  const me = (u) => doc(db(u), 'houses', 'h1', 'members', u);
+  await assertSucceeds(updateDoc(me('sam'), { bathrooms: ['Top floor bathroom'] }));
+  await assertFails(updateDoc(me('sam'), { bathrooms: 'Top floor bathroom' }));
+  await assertFails(updateDoc(doc(db('sam'), 'houses', 'h1', 'members', 'alice'), { bathrooms: [] }));
+
+  const ref = (u) => doc(db(u), 'houses', 'h1', 'supplies', 'bin bags');
+  const fresh = { name: 'Bin bags', group: null, status: 'ok', outAt: null, outBy: null, outByName: null, turnUid: null, turnName: null, buys: {}, spent: {}, last: null, createdAt: serverTimestamp() };
+  await assertFails(setDoc(ref('sam'), { ...fresh, buys: { sam: 5 } }));
+  await assertFails(setDoc(doc(db('stranger'), 'houses', 'h1', 'supplies', 'x'), fresh));
+  await assertSucceeds(setDoc(ref('sam'), fresh));
+
+  const out = (by, turn) => ({ status: 'out', outAt: serverTimestamp(), outBy: by, outByName: by, turnUid: turn, turnName: turn });
+  await assertFails(updateDoc(ref('sam'), out('alice', 'alice'))); // pretending to be someone else
+  await assertFails(updateDoc(ref('sam'), out('sam', 'nobody'))); // not in the house
+  await assertSucceeds(updateDoc(ref('sam'), out('sam', 'alice')));
+
+  const bought = (u, extra = {}) => ({
+    status: 'ok', outAt: null, outBy: null, outByName: null, turnUid: null, turnName: null,
+    [`buys.${u}`]: increment(1), last: { uid: u, name: u, at: serverTimestamp(), price: 300 }, [`spent.${u}`]: increment(300), ...extra,
+  });
+  await assertFails(updateDoc(ref('alice'), bought('alice', { 'buys.alice': 3 })));
+  await assertFails(updateDoc(ref('alice'), bought('alice', { 'buys.sam': 1 })));
+  await assertFails(updateDoc(ref('alice'), bought('alice', { 'spent.alice': 9000 })));
+  await assertSucceeds(updateDoc(ref('alice'), bought('alice')));
+  const d = (await getDoc(ref('sam'))).data();
+  assert.equal(d.buys.alice, 1);
+  assert.equal(d.spent.alice, 300);
+  assert.equal(d.status, 'ok');
+
+  await assertFails(deleteDoc(ref('sam')));
+  await assertSucceeds(deleteDoc(ref('alice')));
+});

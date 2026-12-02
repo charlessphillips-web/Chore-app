@@ -116,6 +116,15 @@ export const notCounted = (o: { chore: string }): PushMessage =>
 export const reacted = (o: { who: string; emoji: string; chore: string }): PushMessage =>
   ({ kind: 'reactions', size: 'quiet', title: `${o.who} ${o.emoji} your ${lower(o.chore)}`, url: '/house' });
 
+/** It's your turn to buy toilet roll (or bin bags etc). */
+export const buyTurn = (o: { name: string; item: string; where: string | null; by: string }): PushMessage => ({
+  kind: 'turn',
+  size: 'normal',
+  title: `${o.name}, your turn to buy ${lower(o.item)} 🛒`,
+  body: `${o.where ? `${o.where}. ` : ''}${o.by} says we're out.`,
+  url: '/house',
+});
+
 // ---------- Money ----------
 
 export const offerMade = (o: { from: string; chore: string; price: number; offerId: string }): PushMessage =>

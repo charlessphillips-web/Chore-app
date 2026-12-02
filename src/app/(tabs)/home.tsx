@@ -24,6 +24,7 @@ import { haptics } from '../../lib/haptics';
 import { track } from '../../lib/analytics';
 import { colors, fonts, isLight, PURPLE, soft, streakColor, type } from '../../components/theme';
 import { agoShort, isStale, roomOf, ROOM_ORDER, shortName } from '../../lib/rooms';
+import { bathroomGroups, bathroomUsers } from '../../lib/chores';
 import { useInbox } from '../../components/useInbox';
 import { Tap } from '../../components/Tap';
 
@@ -63,10 +64,10 @@ export default function Home() {
   for (const c of chores) {
     if (!c.group) base.push({ key: c.key, name: c.name });
     else if (!base.some((t) => t.group === c.group)) {
-      const users = c.users ?? [];
+      const users = bathroomUsers(c.group, house.chores, members);
       base.push({
         key: `group:${c.group}`, name: c.group, group: c.group,
-        groupSub: users.length === 0 ? 'Everyone' : users.includes(user.uid) ? 'Yours' : 'Not one you use',
+        groupSub: users.length === 0 || users.includes(user.uid) ? 'Yours' : 'Not one you use',
       });
     }
   }
@@ -226,6 +227,9 @@ export default function Home() {
           subtitle={myTrip.from <= new Date().getTime() ? 'You won’t be asked to do chores. Back early? Tap here' : `Back after ${awayLabel(myTrip)} · you won’t be asked while you’re gone`}
           onPress={() => router.push('/settings/away')}
         />
+      )}
+      {me && me.bathrooms === null && bathroomGroups(house.chores).length > 0 && (
+        <RowButton icon="water-outline" highlight title="Which bathrooms do you use?" subtitle="So you're only asked to clean yours" onPress={() => router.push('/settings/my-bathrooms')} />
       )}
       <VerifyEmailBanner />
       <GettingStarted />

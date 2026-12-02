@@ -47,3 +47,11 @@ test('old things drop off unless they still need you', () => {
   assert.equal(items.length, 0);
   assert.equal(unseenCount([{ id: 'x', kind: 'bonus', at: 5, title: '', url: '' }], 4), 1);
 });
+
+test('your turn to buy', () => {
+  const items = inboxItems({ ...base, supplies: [
+    { id: 't', name: 'Toilet roll', group: 'Top floor bathroom', status: 'out', outAt: now - h, outByName: 'Sam', turnUid: 'me' },
+    { id: 'b', name: 'Bin bags', group: null, status: 'out', outAt: now - h, outByName: 'Sam', turnUid: 'f' },
+  ] });
+  assert.deepEqual(items.map((i) => [i.title, i.body]), [['Your turn to buy toilet roll', "Top floor bathroom · Sam says we're out"]]);
+});

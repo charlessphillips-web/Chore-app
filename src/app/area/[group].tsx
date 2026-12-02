@@ -2,9 +2,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { ChoreIcon } from '../../components/ChoreIcon';
 import { useApp } from '../../context/AppContext';
-import { choreSize, taskName } from '../../lib/chores';
+import { bathroomUsers, choreSize, taskName } from '../../lib/chores';
+import { setMyBathrooms } from '../../lib/db';
 import { haptics } from '../../lib/haptics';
-import { Icon, Loading, Screen, Subtitle, Title } from '../../components/ui';
+import { Button, Icon, Loading, notify, Screen, Subtitle, Title } from '../../components/ui';
 import { colors } from '../../components/theme';
 
 
@@ -16,9 +17,20 @@ export default function AreaScreen() {
   const tasks = house.chores.filter((c) => c.active && c.group === group);
   if (tasks.length === 0) return <Screen edges={['left', 'right']}><Title>Not found</Title></Screen>;
 
-  const users = tasks[0].users ?? [];
-  const names = users.map((u) => members.find((m) => m.uid === u)?.username).filter(Boolean) as string[];
-  const who = users.length === 0 ? 'Everyone uses it' : `Used by ${names.join(', ')}`;
+  const users = bathroomUsers(group, house.chores, members);
+  const names = users.map((u) => (u === user.uid ? 'you' : members.find((m) => m.uid === u)?.username)).filter(Boolean) as string[];
+  const who = users.length === 0 || users.length === members.length ? 'Everyone uses it' : `Used by ${names.join(', ')}`;
+  const iUse = users.length === 0 || users.includes(user.uid);
+  const mine = house.chores.filter((c) => c.group).map((c) => c.group!).filter((g, i, a) => a.indexOf(g) === i)
+    .filter((g) => bathroomUsers(g, house.chores, members).includes(user.uid));
+  const switchUse = async () => {
+    haptics.select();
+    try {
+      await setMyBathrooms(house.id, user.uid, iUse ? mine.filter((g) => g !== group) : [...mine, group]);
+    } catch (e) {
+      notify('Could not save', (e as Error).message);
+    }
+  };
 
   return (
     <Screen edges={['left', 'right']}>
@@ -50,6 +62,7 @@ export default function AreaScreen() {
           );
         })}
       </View>
+      <Button title={iUse ? 'I don’t use this bathroom' : 'I use this bathroom'} variant={iUse ? 'ghost' : 'secondary'} onPress={switchUse} />
     </Screen>
   );
 }

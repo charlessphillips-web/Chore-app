@@ -12,9 +12,11 @@ import { awayDaysBetween, tillLabel } from '../lib/away';
 import { currentStreak, doneThisWeek, seedStreak } from '../lib/streak';
 import { TodayCard } from './TodayCard';
 import { SkeletonCard } from './Skeleton';
+import { useSupplies } from './useSupplies';
 
 export function YourHouseToday() {
   const { user, house, members, openRequests, offers, logs, houseLoaded } = useApp();
+  const supplies = useSupplies();
   if (!user || !house) return null;
   if (!houseLoaded) return <SkeletonCard />;
 
@@ -34,6 +36,7 @@ export function YourHouseToday() {
   const items = todayItems({
     now,
     me: user.uid,
+    buys: supplies.filter((x) => x.status === 'out' && x.turnUid === user.uid).map((x) => ({ id: x.id, name: x.name, where: x.group, outByName: x.outByName })),
     bins: house.bins,
     members: members.map((m) => ({ uid: m.uid, username: m.username, points: m.points ?? m.totalCompleted, away: !!m.away, awayTill: m.away ? tillLabel(m.aways, nowMs) : undefined })),
     // Chores you've offered money for live in Pay, not here.

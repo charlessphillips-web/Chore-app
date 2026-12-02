@@ -6,7 +6,7 @@
 import { needsCheckBy } from './review.ts';
 import { formatPrice } from './money.ts';
 
-export type InboxKind = 'turn' | 'nudge' | 'redo' | 'check' | 'checked' | 'reaction' | 'money' | 'bonus';
+export type InboxKind = 'turn' | 'nudge' | 'redo' | 'check' | 'checked' | 'reaction' | 'money' | 'bonus' | 'buy';
 
 export interface InboxItem {
   id: string;
@@ -35,6 +35,7 @@ interface Offer {
   status: 'open' | 'agreed' | 'done' | 'cancelled'; doerUid: string | null; doerName: string | null; paid: boolean; createdAt: number;
 }
 interface Bonus { id: string; to: string; byName: string; points: number; reason: string; at: number }
+interface SupplyLite { id: string; name: string; group: string | null; status: 'ok' | 'out'; outAt: number | null; outByName: string | null; turnUid: string | null }
 
 const lower = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 const chore = (key: string) => `/chore/${encodeURIComponent(key)}`;
@@ -42,7 +43,7 @@ const chore = (key: string) => `/chore/${encodeURIComponent(key)}`;
 export const INBOX_DAYS = 14;
 
 export function inboxItems(o: {
-  uid: string; now: number; logs: Log[]; requests: Req[]; offers: Offer[]; bonuses: Bonus[];
+  uid: string; now: number; logs: Log[]; requests: Req[]; offers: Offer[]; bonuses: Bonus[]; supplies?: SupplyLite[];
   nameOf: (uid: string) => string;
 }): InboxItem[] {
   const { uid, now } = o;
@@ -91,6 +92,11 @@ export function inboxItems(o: {
   }
   for (const b of o.bonuses) {
     if (b.to === uid) out.push({ id: `b${b.id}`, kind: 'bonus', at: b.at, title: `+${b.points} bonus points`, body: [b.reason, `from ${b.byName}`].filter(Boolean).join(', '), url: '/house' });
+  }
+  for (const s of o.supplies ?? []) {
+    if (s.status === 'out' && s.turnUid === uid) {
+      out.push({ id: `s${s.id}`, kind: 'buy', at: s.outAt ?? now, title: `Your turn to buy ${lower(s.name)}`, body: [s.group, s.outByName && `${s.outByName} says we're out`].filter(Boolean).join(' · '), url: '/house', action: true });
+    }
   }
   const since = now - INBOX_DAYS * 86_400_000;
   return out.filter((i) => i.at >= since || i.action).sort((a, b) => b.at - a.at);

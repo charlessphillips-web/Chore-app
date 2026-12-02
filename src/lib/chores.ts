@@ -170,3 +170,19 @@ export function withBigBins(list: HouseChore[]): HouseChore[] {
   if (has) return list.map((c) => (c.key === key ? { ...c, active: true } : c));
   return [...list, makeChore('Taking big bins out on bin days', 'Big bins need taking out')];
 }
+
+/**
+ * Who uses a bathroom. Everyone picks their own (Settings → Your bathrooms,
+ * or the prompt on Home); anyone who hasn't picked yet falls back to the
+ * admin's list (empty = everyone). Empty result = everyone.
+ */
+export function bathroomUsers(
+  group: string,
+  chores: HouseChore[],
+  members: { uid: string; bathrooms?: string[] | null }[],
+): string[] {
+  const base = chores.find((c) => c.group === group)?.users ?? [];
+  return members
+    .filter((m) => (Array.isArray(m.bathrooms) ? m.bathrooms.includes(group) : base.length === 0 || base.includes(m.uid)))
+    .map((m) => m.uid);
+}

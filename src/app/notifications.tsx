@@ -20,6 +20,7 @@ const ICON: Record<InboxKind, React.ComponentProps<typeof Icon>['name']> = {
   reaction: 'heart-outline',
   money: 'cash-outline',
   bonus: 'star-outline',
+  buy: 'cart-outline',
 };
 
 /** The bell on Home: what's happened to you in the last 2 weeks. */

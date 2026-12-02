@@ -10,7 +10,8 @@ import * as Device from 'expo-device';
 import Constants from 'expo-constants';
 import { auth, db } from './firebase';
 import { generateHouseCode, normaliseHouseCode } from './houseCode';
-import { choreKey, choreSize, cleanChoreName, DEFAULT_CHORES, type HouseChore } from './chores';
+import { bathroomUsers, choreKey, choreSize, cleanChoreName, DEFAULT_CHORES, type HouseChore } from './chores';
+import { MAX_SUPPLY_PRICE, pickBuyer, supplyUsers, type Supply } from './supplies';
 import { openTaskCounts, pickAssignee } from './assign';
 import { awayDaysBetween, type Away } from './away';
 import { afterChore, milestoneHit, seedStreak, type Streak } from './streak';
@@ -256,6 +257,7 @@ export const toMember = (id: string, d: DocumentData, period: string): Member =>
     streak: d.streak && typeof d.streak.weeks === 'number' && typeof d.streak.lastWeek === 'string'
       ? { weeks: d.streak.weeks, lastWeek: d.streak.lastWeek }
       : null,
+    bathrooms: Array.isArray(d.bathrooms) ? (d.bathrooms as unknown[]).filter((b): b is string => typeof b === 'string') : null,
   };
 };
 
@@ -384,6 +386,12 @@ export async function reactToLog(houseId: string, log: ChoreLog, me: { uid: stri
 export async function setAways(houseId: string, uid: string, aways: Away[]) {
   await updateDoc(memberRef(houseId, uid), { aways: aways.map((a) => ({ from: a.from, until: a.until })) });
   track('away_set');
+}
+
+/** The bathrooms you use (Settings → Your bathrooms, or the prompt on Home). */
+export async function setMyBathrooms(houseId: string, uid: string, groups: string[]) {
+  await updateDoc(memberRef(houseId, uid), { bathrooms: groups.slice(0, 20) });
+  track('bathrooms_set');
 }
 
 export async function setAvatar(houseId: string, uid: string, avatar: Avatar | null) {
@@ -669,7 +677,9 @@ export async function requestChore(opts: {
   openRequests?: ChoreRequest[];
 }): Promise<{ assignee: Member; notified: boolean }> {
   const { house, chore } = opts;
-  const assignee = pickAssignee(opts.members, opts.requester.uid, 'overall', chore.key, chore.users, openTaskCounts(opts.openRequests ?? [])) as Member | null;
+  // Bathrooms: only the people who use it (they pick their own; see bathroomUsers).
+  const only = chore.group ? bathroomUsers(chore.group, house.chores, opts.members) : chore.users;
+  const assignee = pickAssignee(opts.members, opts.requester.uid, 'overall', chore.key, only, openTaskCounts(opts.openRequests ?? [])) as Member | null;
   if (!assignee) {
     throw new Error(opts.members.length > 1
       ? 'Nobody else can be asked right now: everyone else is away or doesn’t use this one.'
@@ -1150,4 +1160,72 @@ export function watchBonuses(houseId: string, cb: (b: Bonus[]) => void, onError?
     })),
     onError,
   );
+}
+
+// ---------- Supplies (toilet roll rota etc, see lib/supplies) ----------
+
+const supplyRef = (houseId: string, id: string) => doc(db, 'houses', houseId, 'supplies', id);
+
+export function watchSupplies(houseId: string, cb: (s: Supply[]) => void, onError?: OnError) {
+  return onSnapshot(collection(db, 'houses', houseId, 'supplies'), (snap) => cb(snap.docs.map((s) => {
+    const d = s.data();
+    const last = d.last && typeof d.last.uid === 'string'
+      ? { uid: d.last.uid, name: d.last.name ?? '', at: ms(d.last.at) ?? Date.now(), price: typeof d.last.price === 'number' ? d.last.price : null }
+      : null;
+    return {
+      id: s.id, name: d.name ?? '', group: typeof d.group === 'string' ? d.group : null, status: d.status === 'out' ? 'out' : 'ok',
+      outAt: ms(d.outAt), outByName: d.outByName ?? null, turnUid: d.turnUid ?? null, turnName: d.turnName ?? null,
+      buys: d.buys ?? {}, spent: d.spent ?? {}, last,
+    } as Supply;
+  })), onError);
+}
+
+const newSupplyDoc = (name: string, group: string | null) => ({
+  name, group, status: 'ok', outAt: null, outBy: null, outByName: null, turnUid: null, turnName: null, buys: {}, spent: {}, last: null, createdAt: serverTimestamp(),
+});
+
+/** Add a house supply (bin bags, washing-up liquid...). */
+export async function addSupply(houseId: string, name: string) {
+  const clean = cleanChoreName(name).slice(0, 40);
+  const id = choreKey(clean);
+  if (id.length < 2) throw new Error('Give it a name, e.g. "Bin bags".');
+  if ((await getDoc(supplyRef(houseId, id))).exists()) throw new Error('That’s already on the list.');
+  await setDoc(supplyRef(houseId, id), newSupplyDoc(clean, null));
+  track('supply_added');
+}
+
+export async function removeSupply(houseId: string, id: string) {
+  await deleteDoc(supplyRef(houseId, id));
+}
+
+/** "We're out": it becomes the turn of whoever's bought it least, and they get a notification. */
+export async function markSupplyOut(opts: { house: House; me: { uid: string; username: string }; members: Member[]; supply: Supply }) {
+  const { house, me, members, supply } = opts;
+  const buyer = pickBuyer(supply, supplyUsers(supply, house.chores, members), members);
+  if (!buyer) throw new Error('Nobody uses this one yet.');
+  const ref = supplyRef(house.id, supply.id);
+  const out = { status: 'out', outAt: serverTimestamp(), outBy: me.uid, outByName: me.username, turnUid: buyer.uid, turnName: buyer.username };
+  if ((await getDoc(ref)).exists()) await updateDoc(ref, out);
+  else await setDoc(ref, { ...newSupplyDoc(supply.name, supply.group), ...out });
+  track('supply_out');
+  if (buyer.uid !== me.uid) {
+    notifyQuietly(members, [{ to: [buyer.uid], msg: Push.buyTurn({ name: buyer.username, item: supply.name, where: supply.group, by: me.username }) }]);
+  }
+  return buyer;
+}
+
+/** "I bought it": counts towards your buys (and what you spent, if you said). */
+export async function markSupplyBought(opts: { houseId: string; me: { uid: string; username: string }; supply: Supply; price: number | null }) {
+  const { houseId, me, supply, price } = opts;
+  if (price !== null && !(Number.isInteger(price) && price >= 0 && price <= MAX_SUPPLY_PRICE)) throw new Error('That price doesn’t look right.');
+  const ref = supplyRef(houseId, supply.id);
+  const done = {
+    status: 'ok', outAt: null, outBy: null, outByName: null, turnUid: null, turnName: null,
+    [`buys.${me.uid}`]: increment(1),
+    ...(price ? { [`spent.${me.uid}`]: increment(price) } : {}),
+    last: { uid: me.uid, name: me.username, at: serverTimestamp(), price },
+  };
+  if (!(await getDoc(ref)).exists()) await setDoc(ref, newSupplyDoc(supply.name, supply.group));
+  await updateDoc(ref, done);
+  track('supply_bought');
 }

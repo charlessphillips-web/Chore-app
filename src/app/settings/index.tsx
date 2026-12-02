@@ -163,6 +163,9 @@ export default function SettingsIndex() {
           subtitle={myTrip ? `${myTrip.from <= new Date().getTime() ? 'Away' : 'Going away'} till ${awayLabel(myTrip)}` : 'Going home or visiting friends? Pause your chores'}
           onPress={() => router.push('/settings/away')}
         />
+        {bathroomGroups(house.chores).length > 0 && (
+          <ListRow icon="water-outline" title="Your bathrooms" subtitle="Which ones you use and clean" onPress={() => router.push('/settings/my-bathrooms')} />
+        )}
         <ListRow icon="notifications-outline" title="Notifications" subtitle="Choose what you're told about" onPress={() => router.push('/settings/notifications')} />
         <ListRow
           icon="phone-portrait-outline"

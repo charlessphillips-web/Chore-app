@@ -49,6 +49,7 @@ export default function RootLayout() {
           <Stack.Screen name="sign-in" options={{ ...modal, title: 'Sign in' }} />
           <Stack.Screen name="settle-up" options={{ ...modal, title: '' }} />
           <Stack.Screen name="notifications" options={{ ...modal, title: '' }} />
+          <Stack.Screen name="supplies" options={{ ...modal, title: '' }} />
           {/* Settings slides in from the right (swipe back to Home). */}
           <Stack.Screen name="settings" options={{ headerShown: false }} />
         </Stack>
