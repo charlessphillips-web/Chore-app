@@ -1162,7 +1162,7 @@ export function watchBonuses(houseId: string, cb: (b: Bonus[]) => void, onError?
   );
 }
 
-// ---------- Supplies (toilet roll rota etc, see lib/supplies) ----------
+// ---------- Toilet roll rota (see lib/supplies) ----------
 
 const supplyRef = (houseId: string, id: string) => doc(db, 'houses', houseId, 'supplies', id);
 
@@ -1183,20 +1183,6 @@ export function watchSupplies(houseId: string, cb: (s: Supply[]) => void, onErro
 const newSupplyDoc = (name: string, group: string | null) => ({
   name, group, status: 'ok', outAt: null, outBy: null, outByName: null, turnUid: null, turnName: null, buys: {}, spent: {}, last: null, createdAt: serverTimestamp(),
 });
-
-/** Add a house supply (bin bags, washing-up liquid...). */
-export async function addSupply(houseId: string, name: string) {
-  const clean = cleanChoreName(name).slice(0, 40);
-  const id = choreKey(clean);
-  if (id.length < 2) throw new Error('Give it a name, e.g. "Bin bags".');
-  if ((await getDoc(supplyRef(houseId, id))).exists()) throw new Error('That’s already on the list.');
-  await setDoc(supplyRef(houseId, id), newSupplyDoc(clean, null));
-  track('supply_added');
-}
-
-export async function removeSupply(houseId: string, id: string) {
-  await deleteDoc(supplyRef(houseId, id));
-}
 
 /** "We're out": it becomes the turn of whoever's bought it least, and they get a notification. */
 export async function markSupplyOut(opts: { house: House; me: { uid: string; username: string }; members: Member[]; supply: Supply }) {

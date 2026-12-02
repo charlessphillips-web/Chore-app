@@ -14,13 +14,15 @@ test('people pick their own bathrooms; the admin list covers anyone who has not'
   assert.deepEqual(bathroomUsers('Ground floor bathroom', chores, members), ['a', 'b', 'c']);
 });
 
-test('every bathroom gets a toilet roll, then house things', () => {
+test('every bathroom gets a toilet roll; no bathrooms = one for the house', () => {
   const saved: Supply[] = [{ id: 'bin bags', name: 'Bin bags', group: null, status: 'ok', outAt: null, outByName: null, turnUid: null, turnName: null, buys: {}, spent: {}, last: null }];
   const list = allSupplies(saved, chores);
-  assert.deepEqual(list.map((s) => `${s.name}|${s.group}`), ['Toilet roll|Top floor bathroom', 'Toilet roll|Ground floor bathroom', 'Bin bags|null']);
+  assert.deepEqual(list.map((s) => `${s.name}|${s.group}`), ['Toilet roll|Top floor bathroom', 'Toilet roll|Ground floor bathroom']);
   assert.equal(list[0].id, toiletRollId('Top floor bathroom'));
   assert.deepEqual(supplyUsers(list[0], chores, members), ['a', 'c']);
-  assert.deepEqual(supplyUsers(list[2], chores, members), ['a', 'b', 'c', 'd']);
+  const none = allSupplies([], []);
+  assert.deepEqual(none.map((s) => [s.id, s.group]), [['toilet roll', null]]);
+  assert.deepEqual(supplyUsers(none[0], [], members), ['a', 'b', 'c', 'd']);
 });
 
 test('whoever has bought it least goes next, skipping people away', () => {

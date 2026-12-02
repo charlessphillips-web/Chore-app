@@ -1,8 +1,8 @@
 /**
- * Supplies rota: toilet roll for each bathroom, plus house things like bin
- * bags. Someone taps "We're out"; it becomes the turn of whoever (among the
- * people who use it) has bought it the fewest times, then spent the least.
- * They tap "I bought it" (with the price if they like) and it's tracked.
+ * Toilet roll rota: one for each bathroom (or one for the house if there are
+ * no bathrooms set up). Someone taps "We're out"; it becomes the turn of
+ * whoever (among the people who use it) has bought it the fewest times, then
+ * spent the least. They tap "I bought it" (with the price if they like).
  */
 import { bathroomUsers, choreKey, type HouseChore } from './chores.ts';
 
@@ -23,30 +23,23 @@ export interface Supply {
   last: { uid: string; name: string; at: number; price: number | null } | null;
 }
 
-/** Quick picks when adding a house supply. */
-export const SUPPLY_IDEAS = ['Bin bags', 'Washing-up liquid', 'Hand soap', 'Kitchen roll', 'Dishwasher tablets', 'Cleaning spray', 'Sponges'];
-
 export const MAX_SUPPLY_PRICE = 5000;
 
-/** Each bathroom's toilet roll has a fixed id. */
-export const toiletRollId = (group: string) => `toilet roll ${choreKey(group)}`;
+/** Each bathroom's toilet roll has a fixed id ("toilet roll" for the whole house). */
+export const toiletRollId = (group: string | null) => (group ? `toilet roll ${choreKey(group)}` : 'toilet roll');
 
 const blank = (id: string, name: string, group: string | null): Supply => ({
   id, name, group, status: 'ok', outAt: null, outByName: null, turnUid: null, turnName: null, buys: {}, spent: {}, last: null,
 });
 
-/**
- * Every supply to show: a toilet roll for each bathroom (even before anyone's
- * used it), then the house's own list. Toilet roll for removed bathrooms is hidden.
- */
+/** Toilet roll for each bathroom (even before anyone's bought any), or one for the whole house if there are no bathrooms. */
 export function allSupplies(saved: Supply[], chores: HouseChore[]): Supply[] {
   const groups = [...new Set(chores.filter((c) => c.group).map((c) => c.group!))];
-  const rolls = groups.map((g) => saved.find((s) => s.id === toiletRollId(g)) ?? blank(toiletRollId(g), 'Toilet roll', g));
-  const house = saved.filter((s) => !s.group).sort((a, b) => a.name.localeCompare(b.name));
-  return [...rolls, ...house];
+  const list = groups.length ? groups : [null];
+  return list.map((g) => saved.find((s) => s.id === toiletRollId(g)) ?? blank(toiletRollId(g), 'Toilet roll', g));
 }
 
-/** Who shares a supply: that bathroom's users, or everyone for house things. */
+/** Who shares it: that bathroom's users, or everyone. */
 export function supplyUsers(s: Supply, chores: HouseChore[], members: { uid: string; bathrooms?: string[] | null }[]): string[] {
   const all = members.map((m) => m.uid);
   if (!s.group) return all;

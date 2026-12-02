@@ -30,7 +30,6 @@ export const EVENTS = {
   reaction: 'Reacted to a chore',
   bonus_given: 'Admin gave bonus points',
   bathrooms_set: 'Picked their bathrooms',
-  supply_added: 'Added a supply',
   supply_out: 'Said a supply ran out',
   supply_bought: 'Bought a supply',
   signin_apple: 'Used Sign in with Apple',

@@ -1,11 +1,11 @@
 /**
- * Supplies on the House tab: toilet roll for each bathroom, then house
- * things. "We're out" makes it the turn of whoever's bought it least;
- * "I bought it" asks for the price (optional) and counts it.
+ * Toilet roll on the House tab, one row per bathroom you use. "We're out"
+ * makes it the turn of whoever's bought it least; "I bought it" asks for the
+ * price (optional) and counts it.
  */
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useApp } from '../context/AppContext';
 import { useSupplies } from './useSupplies';
 import { markSupplyBought, markSupplyOut } from '../lib/db';
@@ -25,15 +25,11 @@ export function SuppliesSection() {
 
   return (
     <>
-      <Section right={
-        <Tap scaleTo={0.94} onPress={() => { haptics.tap(); router.push('/supplies'); }} accessibilityRole="button" hitSlop={8}>
-          <Text style={styles.link}>{mine.length ? 'Edit' : 'Add'}</Text>
-        </Tap>
-      }>Supplies</Section>
+      <Section>Toilet roll</Section>
       <View style={styles.group}>
         {mine.length === 0 ? (
           <View style={styles.row}>
-            <Text style={styles.sub}>Toilet roll, bin bags, washing-up liquid: say when you&apos;re out and it&apos;s the next person&apos;s turn to buy.</Text>
+            <Text style={styles.sub}>You haven&apos;t picked any bathrooms. Settings → Your bathrooms.</Text>
           </View>
         ) : mine.map((s, i) => <SupplyRow key={s.id} supply={s} first={i === 0} />)}
       </View>
@@ -58,7 +54,7 @@ function SupplyRow({ supply: s, first }: { supply: Supply; first: boolean }) {
     try {
       const buyer = await markSupplyOut({ house, me, members, supply: s });
       haptics.success();
-      if (buyer.uid !== user.uid) notify(`${buyer.username}'s turn`, `They've been told to buy ${s.name.toLowerCase()}.`);
+      if (buyer.uid !== user.uid) notify(`${buyer.username}'s turn`, 'They’ve been told to buy toilet roll.');
     } catch (e) {
       notify('Could not save', (e as Error).message);
     }
@@ -88,10 +84,10 @@ function SupplyRow({ supply: s, first }: { supply: Supply; first: boolean }) {
     <View style={[styles.rowWrap, !first && styles.divider]}>
       <View style={styles.row}>
         <View style={[styles.icon, myTurn && { backgroundColor: colors.you }]}>
-          <Icon name={s.group ? 'water-outline' : 'cart-outline'} size={17} color={myTurn ? colors.inverse : colors.brand} />
+          <MaterialCommunityIcons name="paper-roll-outline" size={18} color={myTurn ? colors.inverse : colors.brand} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.name} numberOfLines={1}>{s.name}{s.group ? <Text style={styles.where}> · {s.group.replace(/ bathroom$/i, '')}</Text> : null}</Text>
+          <Text style={styles.name} numberOfLines={1}>{s.group ?? 'Whole house'}</Text>
           <Text style={[styles.sub, out && styles.warn]} numberOfLines={1}>{status}</Text>
           {!!tally && <Text style={styles.tally} numberOfLines={1}>Bought: {tally}</Text>}
         </View>
@@ -134,7 +130,6 @@ function SupplyRow({ supply: s, first }: { supply: Supply; first: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  link: { fontSize: 15, color: colors.brand },
   group: { backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden', marginTop: 8 },
   rowWrap: { paddingVertical: 11, paddingHorizontal: 14, gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },

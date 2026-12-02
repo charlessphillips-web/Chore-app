@@ -869,7 +869,7 @@ test('an open offer closes when someone just does the chore', async () => {
   await assertSucceeds(b.commit());
 });
 
-test('bathrooms: you pick your own; supplies rota only adds to your own count', async () => {
+test('bathrooms: you pick your own; toilet roll rota only adds to your own count', async () => {
   await createHouse('alice');
   await joinHouse('sam');
   const me = (u) => doc(db(u), 'houses', 'h1', 'members', u);
@@ -877,9 +877,10 @@ test('bathrooms: you pick your own; supplies rota only adds to your own count', 
   await assertFails(updateDoc(me('sam'), { bathrooms: 'Top floor bathroom' }));
   await assertFails(updateDoc(doc(db('sam'), 'houses', 'h1', 'members', 'alice'), { bathrooms: [] }));
 
-  const ref = (u) => doc(db(u), 'houses', 'h1', 'supplies', 'bin bags');
-  const fresh = { name: 'Bin bags', group: null, status: 'ok', outAt: null, outBy: null, outByName: null, turnUid: null, turnName: null, buys: {}, spent: {}, last: null, createdAt: serverTimestamp() };
+  const ref = (u) => doc(db(u), 'houses', 'h1', 'supplies', 'toilet roll');
+  const fresh = { name: 'Toilet roll', group: null, status: 'ok', outAt: null, outBy: null, outByName: null, turnUid: null, turnName: null, buys: {}, spent: {}, last: null, createdAt: serverTimestamp() };
   await assertFails(setDoc(ref('sam'), { ...fresh, buys: { sam: 5 } }));
+  await assertFails(setDoc(doc(db('sam'), 'houses', 'h1', 'supplies', 'bin bags'), { ...fresh, name: 'Bin bags' }));
   await assertFails(setDoc(doc(db('stranger'), 'houses', 'h1', 'supplies', 'x'), fresh));
   await assertSucceeds(setDoc(ref('sam'), fresh));
 
@@ -902,5 +903,5 @@ test('bathrooms: you pick your own; supplies rota only adds to your own count', 
   assert.equal(d.status, 'ok');
 
   await assertFails(deleteDoc(ref('sam')));
-  await assertSucceeds(deleteDoc(ref('alice')));
+  await assertFails(deleteDoc(ref('alice')));
 });

@@ -227,7 +227,7 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['day', 'event', 'n'])
         && request.resource.data.day is string && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && request.resource.data.event in ['app_open', 'intro_start', 'intro_skip', 'intro_finish', 'account_created', 'signup', 'house_create', 'house_join', 'first_chore', 'chore_log', 'chore_flag', 'chore_nudge', 'chore_verify', 'chore_sendback', 'offer_create', 'offer_counter', 'offer_accept', 'offer_paid', 'avatar_set', 'away_set', 'reaction', 'bonus_given', 'bathrooms_set', 'supply_added', 'supply_out', 'supply_bought', 'signin_apple', 'signin_google', 'wrapped_open', 'wrapped_share', 'bathroom_added', 'feedback_sent', 'tab_home', 'tab_checks', 'tab_leaderboard', 'tab_pay', 'tab_house', 'tab_settings']
+        && request.resource.data.event in ['app_open', 'intro_start', 'intro_skip', 'intro_finish', 'account_created', 'signup', 'house_create', 'house_join', 'first_chore', 'chore_log', 'chore_flag', 'chore_nudge', 'chore_verify', 'chore_sendback', 'offer_create', 'offer_counter', 'offer_accept', 'offer_paid', 'avatar_set', 'away_set', 'reaction', 'bonus_given', 'bathrooms_set', 'supply_out', 'supply_bought', 'signin_apple', 'signin_google', 'wrapped_open', 'wrapped_share', 'bathroom_added', 'feedback_sent', 'tab_home', 'tab_checks', 'tab_leaderboard', 'tab_pay', 'tab_house', 'tab_settings']
         && id == request.resource.data.day + '_' + request.resource.data.event
         && request.resource.data.n == 1;
       allow update: if signedIn()
@@ -428,14 +428,14 @@ service cloud.firestore {
           && getAfter(memberPath(houseId, request.resource.data.to)).data.lastBonus == bonusId;
       }
 
-      // Supplies rota (toilet roll for each bathroom, bin bags...). Anyone in
-      // the house adds things, says "we're out" (picking whose turn it is to
-      // buy), or says they bought it, which only adds to their own count.
+      // Toilet roll rota (one per bathroom). Anyone in the house says "we're
+      // out" (picking whose turn it is to buy), or says they bought it, which
+      // only adds to their own count.
       match /supplies/{supplyId} {
         allow read: if isMember(houseId);
         allow create: if isMember(houseId)
           && request.resource.data.keys().hasOnly(['name', 'group', 'status', 'outAt', 'outBy', 'outByName', 'turnUid', 'turnName', 'buys', 'spent', 'last', 'createdAt'])
-          && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+          && request.resource.data.name == 'Toilet roll'
           && (request.resource.data.group == null || (request.resource.data.group is string && request.resource.data.group.size() <= 40))
           && request.resource.data.buys == {} && request.resource.data.spent == {} && request.resource.data.last == null
           && (request.resource.data.status == 'ok' || isSupplyOut(houseId))
@@ -455,7 +455,7 @@ service cloud.firestore {
           && request.resource.data.spent.get(me(), 0) >= resource.data.spent.get(me(), 0)
           && request.resource.data.spent.get(me(), 0) <= resource.data.spent.get(me(), 0) + 5000
           && request.resource.data.last.uid == me() && request.resource.data.last.at == request.time;
-        allow delete: if isAdmin(houseId) && resource.data.group == null;
+        allow delete: if false;
       }
       function isSupplyOut(houseId) {
         return request.resource.data.status == 'out'
