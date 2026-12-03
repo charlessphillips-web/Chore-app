@@ -14,7 +14,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 /** A league table: position, name, chores this period. */
 export default function Leaderboard() {
-  const { user, house, members, membersIn, openRequests } = useApp();
+  const { user, house, members, membersIn, openRequests, isAdmin } = useApp();
   if (!user || !house) return <Loading />;
 
   const rule = house.reset;
@@ -23,8 +23,8 @@ export default function Leaderboard() {
   const start = periodStart(now, rule);
   const daysLeft = Math.max(1, Math.ceil((end.getTime() - now.getTime()) / DAY));
   const elapsed = (now.getTime() - start.getTime()) / (end.getTime() - start.getTime());
-  const resets = end.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
-  const freshPeriod = now.getTime() - start.getTime() < 30 * DAY
+  // Wrapped only shows for two weeks after a period ends (it also opens once by itself on Home).
+  const freshPeriod = now.getTime() - start.getTime() < 14 * DAY
     && membersIn(previousPeriodKey(now, rule)).some((m) => (m.points ?? m.totalCompleted) > 0);
 
   const pts = (m: (typeof members)[number]) => m.points ?? m.totalCompleted;
@@ -78,13 +78,15 @@ export default function Leaderboard() {
         })}
       </View>
 
-      <Section>This period</Section>
-      <RowButton
-        icon="gift-outline"
-        title={freshPeriod ? 'Last period, wrapped' : 'Your Wrapped so far'}
-        subtitle={freshPeriod ? periodLabel(new Date(start.getTime() - DAY / 2), rule) : `Full one on ${resets}`}
-        onPress={() => { track('wrapped_open'); router.push({ pathname: '/wrapped', params: { p: freshPeriod ? 'last' : 'now' } }); }}
-      />
+      {(freshPeriod || house.stakes || isAdmin) && <Section>This period</Section>}
+      {freshPeriod && (
+        <RowButton
+          icon="gift-outline"
+          title="Last period, wrapped"
+          subtitle={periodLabel(new Date(start.getTime() - DAY / 2), rule)}
+          onPress={() => { track('wrapped_open'); router.push({ pathname: '/wrapped', params: { p: 'last' } }); }}
+        />
+      )}
       <StakesCard />
     </Screen>
   );
