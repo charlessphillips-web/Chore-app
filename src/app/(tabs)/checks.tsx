@@ -8,7 +8,7 @@ import { sendBackChore, verifyChore } from '../../lib/db';
 import { jpegUri } from '../../lib/photos';
 import { checkProgress, effectiveStatus, needsCheckBy, needsRedo, redoReason, REDO_REASONS, timeLeft } from '../../lib/review';
 import type { ChoreLog } from '../../lib/types';
-import { Button, Card, Chip, ChipRow, Icon, Input, Loading, notify, Screen, Section, Title, timeAgo } from '../../components/ui';
+import { Button, Card, Chip, ChipRow, Icon, Input, Loading, notify, Screen, Section, PageTitle, timeAgo } from '../../components/ui';
 import { Avatar } from '../../components/Avatar';
 import { toast } from '../../components/Celebration';
 
@@ -19,13 +19,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SkeletonList } from '../../components/Skeleton';
 import { Item } from '../../components/Motion';
 
-type IconName = React.ComponentProps<typeof Icon>['name'];
 
 /** Photos waiting for a check. One housemate's decision is enough; then it disappears. */
 export default function Checks() {
   const { user, profile, house, logs, houseLoaded } = useApp();
   if (!user || !profile || !house) return <Loading />;
-  if (!houseLoaded) return <Screen><Title>Checks</Title><SkeletonList rows={3} /></Screen>;
+  if (!houseLoaded) return <Screen><PageTitle>Checks</PageTitle><SkeletonList rows={3} /></Screen>;
 
   const toCheck = logs.filter((l) => needsCheckBy(l, user.uid));
   const minePending = logs.filter((l) => l.userId === user.uid && effectiveStatus(l) === 'pending');
@@ -35,7 +34,7 @@ export default function Checks() {
 
   return (
     <Screen>
-      <Title>Checks</Title>
+      <PageTitle>Checks</PageTitle>
       <Text style={styles.count}>{toCheck.length ? `${toCheck.length} to check` : 'All caught up'}</Text>
 
       {toCheck.length === 0 ? (
@@ -49,13 +48,6 @@ export default function Checks() {
                 : 'When someone logs a chore, its photo shows up here.'}
             </Text>
           </View>
-          <Section>How checks work</Section>
-          <Card style={{ gap: 10, marginTop: 8 }}>
-            <HowRow icon="camera-outline" text="Someone logs a chore with a photo" />
-            <HowRow icon="eye-outline" text="Two housemates check it (one in a 2-person house)" />
-            <HowRow icon="checkmark" text="Then it counts" />
-            <HowRow icon="time-outline" text="No check in 24 hours? It counts anyway" />
-          </Card>
         </>
       ) : (
         toCheck.map((l, i) => <Item key={l.id} index={i}><CheckCard log={l} reviewer={{ uid: user.uid, username: profile.username }} /></Item>)
@@ -79,15 +71,6 @@ export default function Checks() {
         </>
       )}
     </Screen>
-  );
-}
-
-function HowRow({ icon, text }: { icon: IconName; text: string }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      <Icon name={icon} size={18} color={colors.muted} />
-      <Text style={[type.body, { fontSize: 14, flex: 1 }]}>{text}</Text>
-    </View>
   );
 }
 

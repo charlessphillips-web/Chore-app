@@ -47,7 +47,7 @@ export function StoryIntro({ onFinish, finishLabel = 'Hold to\nget started', sho
   const go = (d: number) => {
     const n = Math.max(first, Math.min(SLIDES - 1, i + d));
     if (n === i) return;
-    haptics.select();
+    haptics.tap();
     setDir(d);
     setI(n);
   };
@@ -172,7 +172,18 @@ function useRun(duration: number, delay = 350, easing = Easing.out(Easing.cubic)
   return v;
 }
 
+/** Little buzzes timed to each demo (ms after the slide appears), so the intro feels physical. */
+type Buzz = 'select' | 'tap' | 'heavy' | 'success';
+function useBuzz(pattern: [number, Buzz][]) {
+  const [p] = useState(pattern);
+  useEffect(() => {
+    const t = p.map(([ms, kind]) => setTimeout(() => haptics[kind](), ms));
+    return () => t.forEach(clearTimeout);
+  }, [p]);
+}
+
 function Welcome() {
+  useBuzz([[250, 'tap']]);
   return (
     <View style={{ alignItems: 'center', gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -186,6 +197,8 @@ function Welcome() {
 
 /** Slide 2: the table, then a notification drops in for whoever's lowest. */
 function WhoseTurn() {
+  // Sam's row lights up, then the notification lands with a buzz.
+  useBuzz([[480, 'select'], [760, 'heavy'], [880, 'tap']]);
   const drop = useRun(520, 700, Easing.out(Easing.back(1.4)));
   const glow = useRun(400, 450);
   const people = [
@@ -221,6 +234,7 @@ function WhoseTurn() {
 
 /** Slide 3: a chore photo, then "Looks good" taps itself and goes green. */
 function SnapCheck() {
+  useBuzz([[1100, 'tap'], [1320, 'success']]);
   const tap = useRun(260, 1100);
   return (
     <View style={{ width: '100%', gap: 10 }}>
@@ -250,6 +264,8 @@ function SnapCheck() {
 
 /** Slide 4: your share fills up to just past the fair-share line. */
 function FairShare() {
+  // Ticks as the bar fills, a tap as it passes the fair-share line.
+  useBuzz([[380, 'select'], [560, 'select'], [740, 'select'], [900, 'tap'], [1150, 'select']]);
   const fill = useRun(900, 300);
   return (
     <View style={{ width: '100%', gap: 10 }}>
@@ -271,6 +287,7 @@ function FairShare() {
 
 /** Slide 5: the other things Rotawise sorts, popping in one by one. */
 function HouseLife() {
+  useBuzz([[260, 'select'], [390, 'select'], [520, 'select'], [650, 'select']]);
   const items: { icon: Mdi; name: string; sub: string }[] = [
     { icon: 'trash-can-outline', name: 'Bin night', sub: 'Reminders till done' },
     { icon: 'paper-roll-outline', name: 'Toilet roll', sub: 'Your turn to buy' },
@@ -393,6 +410,7 @@ function HoldButton({ label, grow, onDone, onHolding, onCentre }: {
 
 /** After the hold: the logo pops in with a ring, "Fair chores start now." */
 function Finale() {
+  useBuzz([[60, 'heavy'], [300, 'tap'], [520, 'select']]);
   const pop = useRun(520, 0, Easing.out(Easing.back(1.8)));
   const ring = useRun(900, 120);
   const words = useRun(400, 450);

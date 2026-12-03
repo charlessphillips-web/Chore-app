@@ -75,6 +75,11 @@ export function Title({ children, accent }: { children: React.ReactNode; accent?
   return <Text style={[type.title, accent ? { color: accent } : null]}>{children}</Text>;
 }
 
+/** Title at the top of a main page ("CHECKS", "RANKS"): the same bold condensed lettering as ROTAWISE on Home. */
+export function PageTitle({ children }: { children: string }) {
+  return <Text style={{ fontFamily: fonts.display, fontSize: 34, lineHeight: 40, color: colors.text, letterSpacing: 0.5 }} accessibilityRole="header">{children.toUpperCase()}</Text>;
+}
+
 /** Text size for a house name: smaller the longer it is, so it always fits. */
 export function houseNameSize(name: string): number {
   const n = name.length;

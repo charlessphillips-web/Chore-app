@@ -4,7 +4,7 @@ import { Stack, usePathname } from 'expo-router';
 import '../lib/homeAway';
 import '../lib/binsDoneTask';
 import { useEffect, useState } from 'react';
-import { Appearance, AppState, Pressable, Text, View } from 'react-native';
+import { Animated, Appearance, AppState, Easing, Pressable, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { goBackOrHome } from '../lib/nav';
 import { useFonts } from 'expo-font';
@@ -39,8 +39,9 @@ function useThemeVersion() {
   const [v, setV] = useState(themeVersion);
   useEffect(() => {
     const off = onThemeChange(setV);
-    // iOS briefly reports the other mode while taking the app-switcher snapshot: only repaint when open.
-    const sub = Appearance.addChangeListener(() => { if (AppState.currentState === 'active') syncTheme(); });
+    // Switch straight away, even with Control Centre open (like YouTube). Only ignore it in the
+    // background, where iOS briefly reports the other mode while taking the app-switcher snapshot.
+    const sub = Appearance.addChangeListener(() => { if (AppState.currentState !== 'background') syncTheme(); });
     // The phone can switch while Rotawise is in the background (e.g. at sunset).
     const app = AppState.addEventListener('change', (st) => { if (st === 'active') syncTheme(); });
     syncTheme();
@@ -54,11 +55,11 @@ export default function RootLayout() {
   // Fonts load in a moment; until then the system font is used.
   useFonts({ SpaceMono_400Regular, SpaceMono_700Bold, BarlowCondensed_700Bold });
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider style={{ backgroundColor: colors.bg }}>
       <AppProvider>
         {/* Remounted (key) when the colours change, so every screen repaints. Navigation is kept. */}
         <SignUpDark />
-        <Screens key={v} />
+        <Screens key={v} fade={v > 0} />
         <IntroSplash />
       </AppProvider>
     </SafeAreaProvider>
@@ -77,9 +78,14 @@ function SignUpDark() {
   return null;
 }
 
-function Screens() {
+function Screens({ fade }: { fade: boolean }) {
+  // After a light/dark switch the screens fade in, instead of snapping.
+  const [o] = useState(() => new Animated.Value(fade ? 0 : 1));
+  useEffect(() => {
+    if (fade) Animated.timing(o, { toValue: 1, duration: 280, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+  }, [fade, o]);
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <Animated.View style={{ flex: 1, backgroundColor: colors.bg, opacity: o }}>
       <StatusBar style={isLight ? 'dark' : 'light'} />
       <Stack screenOptions={{ headerShown: false, ...darkHeader }}>
         <Stack.Screen name="chore/[key]" options={{ ...modal(), title: '' }} />
@@ -105,6 +111,6 @@ function Screens() {
       </Stack>
       <CelebrationHost />
       <NotificationCentre />
-    </View>
+    </Animated.View>
   );
 }

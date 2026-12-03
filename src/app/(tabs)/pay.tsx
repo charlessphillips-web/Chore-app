@@ -11,7 +11,7 @@ import { choreIcon } from '../../lib/chores';
 import { haptics } from '../../lib/haptics';
 import type { ChoreOffer } from '../../lib/types';
 import { Avatar } from '../../components/Avatar';
-import { Icon, Loading, RowButton, Screen, Section, timeAgo, Title } from '../../components/ui';
+import { Icon, Loading, RowButton, Screen, Section, timeAgo, PageTitle } from '../../components/ui';
 import { useDebts } from '../../components/useDebts';
 import { colors, soft, themed } from '../../components/theme';
 import { Tap } from '../../components/Tap';
@@ -32,7 +32,7 @@ export default function Pay() {
   const houseId = house?.id;
   useEffect(() => (houseId ? watchPaidOffers(houseId, setPaid, () => {}) : undefined), [houseId]);
   if (!user || !house) return <Loading />;
-  if (!houseLoaded) return <Screen><Title>Pay</Title><SkeletonCard lines={2} title={false} /><SkeletonList rows={2} thumb={false} /></Screen>;
+  if (!houseLoaded) return <Screen><PageTitle>Pay</PageTitle><SkeletonCard lines={2} title={false} /><SkeletonList rows={2} thumb={false} /></Screen>;
 
   const uid = user.uid;
   const open = (id: string) => { haptics.tap(); router.push({ pathname: '/offer/[id]', params: { id } }); };
@@ -62,7 +62,7 @@ export default function Pay() {
 
   return (
     <Screen>
-      <Title>Pay</Title>
+      <PageTitle>Pay</PageTitle>
 
       <View style={[styles.card, styles.wallet]} accessibilityLabel={`Earned ${formatPrice(earned)} this period, spent ${formatPrice(spent)}`}>
         <View>

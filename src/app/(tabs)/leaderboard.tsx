@@ -4,7 +4,7 @@ import { openTaskCounts, pickAssignee } from '../../lib/assign';
 import { fairShareOf, tillLabel } from '../../lib/away';
 import { periodEnd, periodLabel, periodStart, previousPeriodKey } from '../../lib/period';
 import { StakesCard } from '../../components/StakesCard';
-import { Loading, RowButton, Screen, Section, Title } from '../../components/ui';
+import { Loading, RowButton, Screen, Section, PageTitle } from '../../components/ui';
 import { router } from 'expo-router';
 import { track } from '../../lib/analytics';
 import { Avatar } from '../../components/Avatar';
@@ -43,7 +43,7 @@ export default function Leaderboard() {
 
   return (
     <Screen>
-      <Title>Ranks</Title>
+      <PageTitle>Ranks</PageTitle>
       <Text style={styles.periodLine}>{periodLabel(now, rule)} · {daysLeft} day{daysLeft === 1 ? '' : 's'} left</Text>
       <View style={styles.track}>
         <View style={[styles.trackFill, { width: `${Math.min(100, Math.round(elapsed * 100))}%` }]} />
