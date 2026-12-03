@@ -1,3 +1,5 @@
+// First: remembers any error that crashes the app (Settings → tap the version).
+import '../lib/crashLog';
 import { Stack } from 'expo-router';
 import '../lib/homeAway';
 import '../lib/binsDoneTask';

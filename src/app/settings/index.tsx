@@ -12,14 +12,13 @@ import { haptics } from '../../lib/haptics';
 import { celebrations } from '../../components/Celebration';
 import { awayLabel, currentOrNextAway } from '../../lib/away';
 import { bathroomGroups } from '../../lib/chores';
-import { appearance, colors, fonts, isLight, space, type, themed } from '../../components/theme';
+import { appearance, colors, isLight, space, type, themed } from '../../components/theme';
 
 export default function SettingsIndex() {
   const { user, profile, house, members, isAdmin } = useApp();
   const [hapticsOn, setHapticsOn] = useState(haptics.isEnabled());
   const [partyOn, setPartyOn] = useState(celebrations.isEnabled());
   const [busy, setBusy] = useState<'leave' | 'delete' | null>(null);
-  const [showId, setShowId] = useState(false);
   // Owner = you (the app's creator). Shows the Feedback inbox. Set up in the Firebase console.
   const [ownerOf, setOwnerOf] = useState<string | null>(null);
   const uid = user?.uid;
@@ -227,15 +226,8 @@ export default function SettingsIndex() {
         <ListRow icon="trash-outline" title={busy === 'delete' ? 'Deleting…' : 'Delete my account'} danger onPress={busy ? undefined : del} chevron={false} />
       </ListGroup>
 
-      {/* Tap the version line to show your account ID (for bug reports). */}
-      <Pressable onPress={() => setShowId((v) => !v)} accessibilityRole="button" accessibilityLabel="Version. Tap to show account ID">
-        <AppVersion />
-      </Pressable>
-      {showId && (
-        <Text selectable style={[type.small, { textAlign: 'center', fontFamily: fonts.mono, fontSize: 11 }]}>
-          Account ID: {user.uid}
-        </Text>
-      )}
+      {/* Tap the version line for the update report (and your account ID, for bug reports). */}
+      <AppVersion accountId={user.uid} />
     </Screen>
   );
 }
