@@ -58,7 +58,9 @@ export default function HouseTab() {
             m.uid === house.adminUid ? 'admin' : null,
           ].filter(Boolean).join(' · ');
           return (
-            <View key={m.uid} style={[styles.row, i > 0 && styles.divider]}>
+            <Tap key={m.uid} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={`${me ? 'You' : m.username}: see their chores`}
+              onPress={() => { haptics.tap(); router.push({ pathname: '/member/[uid]', params: { uid: m.uid } }); }}
+              style={[styles.row, i > 0 && styles.divider]}>
               <Avatar avatar={m.avatar} name={m.username} size={34} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.name, me && { color: colors.you }]}>{me ? 'You' : m.username}</Text>
@@ -66,7 +68,8 @@ export default function HouseTab() {
               </View>
               {!m.notifOn && <Icon name="notifications-off-outline" size={15} color={colors.faint} />}
               {members.length > 1 && <Text style={styles.place}>{ordinal(place(i))}</Text>}
-            </View>
+              <Icon name="chevron-forward" size={16} color={colors.faint} />
+            </Tap>
           );
         })}
       </View>

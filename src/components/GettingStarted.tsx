@@ -27,6 +27,8 @@ export function GettingStarted() {
   if (!user || !house || hidden !== false) return null;
 
   const me = members.find((m) => m.uid === user.uid);
+  // After two weeks in the house it's not "getting started" any more.
+  if (me && new Date().getTime() - me.joinedAt > 14 * 24 * 3_600_000) return null;
   const firstChore = house.chores.find((c) => c.active)?.key;
   const share = () => Share.share({ message: `Join our house "${house.name}" on Rotawise with code: ${house.code}\n${WEB_URL}` });
   const steps: Step[] = [

@@ -222,9 +222,13 @@ export function ListGroup({ children }: { children: React.ReactNode }) {
 
 /** One row inside a ListGroup. */
 export function ListRow({
-  title, subtitle, onPress, icon, right, accessibilityLabel,
+  title, subtitle, onPress, icon, right, accessibilityLabel, danger, chevron = true,
 }: {
   title: string;
+  /** Red, for things like "Delete my account". */
+  danger?: boolean;
+  /** Show the › on tappable rows (off for actions that don't open a page). */
+  chevron?: boolean;
   subtitle?: string;
   onPress?: () => void;
   icon?: IconName;
@@ -242,13 +246,13 @@ export function ListRow({
       }}
       style={({ pressed }) => [styles.listRow, pressed && onPress && { backgroundColor: colors.cardRaised }]}
     >
-      {icon && <Icon name={icon} size={19} color={colors.muted} />}
+      {icon && <Icon name={icon} size={19} color={danger ? colors.danger : colors.muted} />}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={styles.listTitle} numberOfLines={2}>{title}</Text>
+        <Text style={[styles.listTitle, danger && { color: colors.danger }]} numberOfLines={2}>{title}</Text>
         {subtitle ? <Text style={type.small} numberOfLines={2}>{subtitle}</Text> : null}
       </View>
       {right}
-      {onPress && <Icon name="chevron-forward" size={18} color={colors.faint} />}
+      {onPress && chevron && <Icon name="chevron-forward" size={18} color={colors.faint} />}
     </Pressable>
   );
 }

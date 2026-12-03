@@ -34,3 +34,9 @@ test('ago and stale', () => {
   assert.equal(isStale(now - 13 * 86_400_000, now), false);
   assert.equal(isStale(now - 15 * 86_400_000, now), true);
 });
+
+test('kitchen words dropped under Kitchen, first letter capital', () => {
+  assert.equal(shortName({ key: 'putting kitchen stuff away', name: 'Putting kitchen stuff away' }), 'Putting stuff away');
+  assert.equal(shortName({ key: 'kitchen floor', name: 'kitchen floor' }), 'Kitchen floor');
+  assert.equal(shortName({ key: 'hoovering', name: 'hoovering' }), 'Hoovering');
+});

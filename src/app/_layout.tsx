@@ -83,6 +83,7 @@ function Screens() {
         <Stack.Screen name="notifications" options={{ ...modal(), title: '' }} />
         <Stack.Screen name="party/new" options={{ ...modal(), title: '' }} />
         <Stack.Screen name="party/[id]" options={{ ...modal(), title: '' }} />
+        <Stack.Screen name="member/[uid]" options={{ ...modal(), title: '' }} />
         {/* Settings slides in from the right (swipe back to Home). */}
         <Stack.Screen name="settings" options={{ headerShown: false }} />
       </Stack>

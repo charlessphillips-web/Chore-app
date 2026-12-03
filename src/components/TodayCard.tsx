@@ -9,7 +9,7 @@ import { router } from 'expo-router';
 import { allClear, partOfDay, type TodayItem, type TodayKind } from '../lib/today';
 import { haptics } from '../lib/haptics';
 import { Icon, Section } from './ui';
-import { colors, isLight, soft, themed } from './theme';
+import { colors, soft, themed } from './theme';
 import { Tap } from './Tap';
 import { Item } from './Motion';
 
@@ -30,7 +30,7 @@ const LOOK: Record<TodayKind, { icon: IconName; tone: 'green' | 'orange' | 'purp
   away: { icon: 'airplane-outline', tone: 'grey' },
 };
 const toneColor = (t: 'green' | 'orange' | 'purple' | 'grey') =>
-  t === 'green' ? colors.success : t === 'orange' ? colors.warning : t === 'purple' ? colors.brand : colors.muted;
+  t === 'green' ? colors.success : t === 'orange' ? colors.warning : t === 'purple' ? colors.iconFg : colors.muted;
 
 export function TodayCard({ items, now }: { items: TodayItem[]; now: Date }) {
   const [open, setOpen] = useState(false);
@@ -72,8 +72,8 @@ export function TodayCard({ items, now }: { items: TodayItem[]; now: Date }) {
                   {!!it.sub && <Text style={styles.sub} numberOfLines={2}>{it.sub}</Text>}
                 </View>
                 {it.action ? (
-                  <View style={[styles.pill, { backgroundColor: main ? colors.brand : soft(colors.brand) }]}>
-                    <Text style={[styles.pillText, { color: main ? (isLight ? '#FFFFFF' : '#0B0B0F') : colors.brand }]}>{it.action}</Text>
+                  <View style={[styles.pill, { backgroundColor: main ? colors.primary : colors.cardRaised }]}>
+                    <Text style={[styles.pillText, { color: main ? colors.primaryText : colors.text }]}>{it.action}</Text>
                   </View>
                 ) : (
                   <Icon name="chevron-forward" size={16} color={colors.faint} />

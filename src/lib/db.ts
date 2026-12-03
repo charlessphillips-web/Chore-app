@@ -306,50 +306,62 @@ export function watchOpenRequests(houseId: string, cb: (r: ChoreRequest[]) => vo
   );
 }
 
+/** A log doc → ChoreLog. */
+const toLog = (id: string, d: DocumentData): ChoreLog => ({
+    id,
+    choreKey: d.choreKey,
+    choreName: d.choreName,
+    userId: d.userId,
+    username: d.username,
+    at: ms(d.at) ?? Date.now(),
+    period: d.period ?? null,
+    requestId: d.requestId ?? null,
+    photoThumb: d.photoThumb ?? null,
+    status: d.status ?? 'pending',
+    reviewedBy: d.reviewedBy ?? null,
+    reviewedByName: d.reviewedByName ?? null,
+    rejectReason: d.rejectReason ?? null,
+    checks: Array.isArray(d.checks) ? d.checks : [],
+    checkNames: Array.isArray(d.checkNames) ? d.checkNames : [],
+    checksNeeded: typeof d.checksNeeded === 'number' ? d.checksNeeded : 1,
+    checkReminderSent: d.checkReminderSent === true,
+    photoDeleted: d.photoDeleted === true,
+    offerId: d.offerId ?? null,
+    creditTo: d.creditTo ?? null,
+    creditToName: d.creditToName ?? null,
+    points: typeof d.points === 'number' ? d.points : 1,
+    reactions: d.reactions && typeof d.reactions === 'object' ? (d.reactions as Record<string, string>) : {},
+    note: typeof d.note === 'string' && d.note.trim() ? d.note : null,
+    beforePhoto: typeof d.beforePhoto === 'string' ? d.beforePhoto : null,
+    doerCredited: d.doerCredited === true,
+    with: Array.isArray(d.with) ? d.with : [],
+    withNames: Array.isArray(d.withNames) ? d.withNames : [],
+    withClaimed: Array.isArray(d.withClaimed) ? d.withClaimed : [],
+    partyId: typeof d.partyId === 'string' ? d.partyId : null,
+  });
+
 export function watchRecentLogs(houseId: string, cb: (l: ChoreLog[]) => void, onError?: OnError) {
   const q = query(collection(db, 'houses', houseId, 'logs'), orderBy('at', 'desc'), limit(50));
-  return onSnapshot(
-    q,
-    (snap) =>
-      cb(
-        snap.docs.map((s) => {
-          const d = s.data();
-          return {
-            id: s.id,
-            choreKey: d.choreKey,
-            choreName: d.choreName,
-            userId: d.userId,
-            username: d.username,
-            at: ms(d.at) ?? Date.now(),
-            period: d.period ?? null,
-            requestId: d.requestId ?? null,
-            photoThumb: d.photoThumb ?? null,
-            status: d.status ?? 'pending',
-            reviewedBy: d.reviewedBy ?? null,
-            reviewedByName: d.reviewedByName ?? null,
-            rejectReason: d.rejectReason ?? null,
-            checks: Array.isArray(d.checks) ? d.checks : [],
-            checkNames: Array.isArray(d.checkNames) ? d.checkNames : [],
-            checksNeeded: typeof d.checksNeeded === 'number' ? d.checksNeeded : 1,
-            checkReminderSent: d.checkReminderSent === true,
-            photoDeleted: d.photoDeleted === true,
-            offerId: d.offerId ?? null,
-            creditTo: d.creditTo ?? null,
-            creditToName: d.creditToName ?? null,
-            points: typeof d.points === 'number' ? d.points : 1,
-            reactions: d.reactions && typeof d.reactions === 'object' ? (d.reactions as Record<string, string>) : {},
-            note: typeof d.note === 'string' && d.note.trim() ? d.note : null,
-            beforePhoto: typeof d.beforePhoto === 'string' ? d.beforePhoto : null,
-            doerCredited: d.doerCredited === true,
-            with: Array.isArray(d.with) ? d.with : [],
-            withNames: Array.isArray(d.withNames) ? d.withNames : [],
-            withClaimed: Array.isArray(d.withClaimed) ? d.withClaimed : [],
-            partyId: typeof d.partyId === 'string' ? d.partyId : null,
-          };
-        }),
-      ),
-    onError,
-  );
+  return onSnapshot(q, (snap) => cb(snap.docs.map((s) => toLog(s.id, s.data()))), onError);
+}
+
+/**
+ * Everything one housemate has done (newest first): chores they logged, and
+ * ones they did with someone else ("Did it with…"). For their page on House.
+ */
+export function watchMemberLogs(houseId: string, uid: string, cb: (l: ChoreLog[]) => void, onError?: OnError) {
+  const logs = collection(db, 'houses', houseId, 'logs');
+  let own: ChoreLog[] = [];
+  let helped: ChoreLog[] = [];
+  const emit = () => {
+    const all = [...own, ...helped.filter((h) => !own.some((o) => o.id === h.id))];
+    cb(all.sort((x, y) => y.at - x.at));
+  };
+  const a = onSnapshot(query(logs, where('userId', '==', uid), orderBy('at', 'desc'), limit(100)),
+    (snap) => { own = snap.docs.map((s) => toLog(s.id, s.data())); emit(); }, onError);
+  const b = onSnapshot(query(logs, where('with', 'array-contains', uid), orderBy('at', 'desc'), limit(50)),
+    (snap) => { helped = snap.docs.map((s) => toLog(s.id, s.data())); emit(); }, () => {});
+  return () => { a(); b(); };
 }
 
 /**

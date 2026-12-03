@@ -25,8 +25,10 @@ export function roomOf(c: { key: string; group?: string }): Room {
  */
 export function shortName(c: { key: string; name: string }): string {
   if (c.key === 'taking big bins out on bin days') return 'Big bins';
-  const m = /^(cleaning|emptying|tidying|wiping|descaling|defrosting)\s+(?:the\s+)?(.+)$/i.exec(c.name.trim());
-  if (!m) return c.name;
+  // Kitchen chores sit under "Kitchen": "Putting kitchen stuff away" → "Putting stuff away".
+  const name = roomOf(c) === 'Kitchen' ? c.name.replace(/\s+kitchen\b/i, '') : c.name;
+  const m = /^(cleaning|emptying|tidying|wiping|descaling|defrosting)\s+(?:the\s+)?(.+)$/i.exec(name.trim());
+  if (!m) return displayName(name);
   // It's already under Kitchen, so "Kitchen surfaces" → "Surfaces".
   const rest = m[2].replace(/^kitchen\s+(?=\S)/i, '');
   return rest[0].toUpperCase() + rest.slice(1);
@@ -45,3 +47,6 @@ export function agoShort(at: number, now: number): string {
 
 /** Not done for 2 weeks or more: shown as a warning on the tile. */
 export const isStale = (at: number, now: number) => now - at >= 14 * 24 * 3_600_000;
+
+/** "kitchen floor" → "Kitchen floor" (names typed in lower case look unfinished). */
+export const displayName = (name: string) => (name ? name[0].toUpperCase() + name.slice(1) : name);

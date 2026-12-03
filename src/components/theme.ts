@@ -32,8 +32,8 @@ const DARK = {
   primaryText: '#1E1424',
   /** "You" (your tiles, your bar, your name). Peach unless you pick another in Settings → Your colour. */
   you: '#FFB38A',
-  /** Rotawise purple, lightened to read on black (links, chore icons). */
-  brand: '#B6A3EE',
+  /** Links and highlights: the same peach as everything else in Dark. */
+  brand: '#FFB38A',
   /** Circle behind a chore's icon on a tile, and the icon itself. */
   iconBg: '#24212A',
   iconFg: '#F1EDF7',

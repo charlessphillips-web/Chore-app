@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useApp } from '../../context/AppContext';
 import { deleteAccount, isAppOwner, leaveHouse } from '../../lib/db';
 import { signOutUser } from '../../lib/account';
-import { Button, confirm, Icon, Label, ListGroup, ListRow, Loading, notify, Screen, Title, Toggle } from '../../components/ui';
+import { confirm, Icon, Label, ListGroup, ListRow, Loading, notify, Screen, Title, Toggle } from '../../components/ui';
 import { Tip } from '../../components/Tip';
 import { AppVersion } from '../../components/AppVersion';
 import { Avatar } from '../../components/Avatar';
@@ -19,6 +19,7 @@ export default function SettingsIndex() {
   const [hapticsOn, setHapticsOn] = useState(haptics.isEnabled());
   const [partyOn, setPartyOn] = useState(celebrations.isEnabled());
   const [busy, setBusy] = useState<'leave' | 'delete' | null>(null);
+  const [showId, setShowId] = useState(false);
   // Owner = you (the app's creator). Shows the Feedback inbox. Set up in the Firebase console.
   const [ownerOf, setOwnerOf] = useState<string | null>(null);
   const uid = user?.uid;
@@ -220,14 +221,21 @@ export default function SettingsIndex() {
       </ListGroup>
 
       <Label>Account</Label>
-      <Button title="Log out" icon="log-out-outline" variant="secondary" onPress={logOut} disabled={!!busy} />
-      <Button title="Leave house" icon="exit-outline" variant="secondary" onPress={leave} loading={busy === 'leave'} disabled={!!busy} />
-      <Button title="Delete my account" icon="trash-outline" variant="danger" onPress={del} loading={busy === 'delete'} disabled={!!busy} />
+      <ListGroup>
+        <ListRow icon="log-out-outline" title="Log out" onPress={busy ? undefined : logOut} chevron={false} />
+        <ListRow icon="exit-outline" title={busy === 'leave' ? 'Leaving…' : 'Leave house'} onPress={busy ? undefined : leave} chevron={false} />
+        <ListRow icon="trash-outline" title={busy === 'delete' ? 'Deleting…' : 'Delete my account'} danger onPress={busy ? undefined : del} chevron={false} />
+      </ListGroup>
 
-      <AppVersion />
-      <Text selectable style={[type.small, { textAlign: 'center', fontFamily: fonts.mono, fontSize: 11 }]}>
-        Account ID: {user.uid}
-      </Text>
+      {/* Tap the version line to show your account ID (for bug reports). */}
+      <Pressable onPress={() => setShowId((v) => !v)} accessibilityRole="button" accessibilityLabel="Version. Tap to show account ID">
+        <AppVersion />
+      </Pressable>
+      {showId && (
+        <Text selectable style={[type.small, { textAlign: 'center', fontFamily: fonts.mono, fontSize: 11 }]}>
+          Account ID: {user.uid}
+        </Text>
+      )}
     </Screen>
   );
 }
