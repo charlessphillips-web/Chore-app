@@ -181,7 +181,7 @@ function CheckCard({ log, reviewer }: { log: ChoreLog; reviewer: { uid: string; 
         {!sendingBack ? (
           <View style={{ flexDirection: 'row', gap: space.sm }}>
             <Button title="Send back" icon="arrow-undo" variant="secondary" style={{ flex: 1, paddingHorizontal: 10 }} onPress={() => setSendingBack(true)} disabled={!!busy} />
-            <Button title="Looks good" icon="checkmark" style={{ flex: 1, paddingHorizontal: 10 }} onPress={verify} loading={busy === 'verify'} disabled={!!busy} />
+            <Button title="Looks good" icon="checkmark" variant="success" style={{ flex: 1, paddingHorizontal: 10 }} onPress={verify} loading={busy === 'verify'} disabled={!!busy} />
           </View>
         ) : (
           <View style={{ gap: space.sm }}>

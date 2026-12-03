@@ -129,15 +129,19 @@ export function Button({
 }: {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'success';
   loading?: boolean;
   disabled?: boolean;
   style?: ViewStyle;
   icon?: IconName;
 }) {
   const filled = variant === 'primary';
-  // Solid purple = the main action; soft purple = everything else; red = destructive.
-  const fg = filled ? colors.primaryText : variant === 'danger' ? colors.danger : colors.brand;
+  // Solid accent = the main action; soft = everything else (plain grey in Dark); red = destructive;
+  // soft green = approve (Checks: "Looks good").
+  const fg = filled ? colors.primaryText
+    : variant === 'danger' ? colors.danger
+      : variant === 'success' ? (isLight ? '#1F7A45' : '#8FD9A8')
+        : variant === 'secondary' && !isLight ? colors.text : colors.brand;
   const off = disabled || loading;
   return (
     <Tap
@@ -153,7 +157,8 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         filled && { backgroundColor: colors.primary },
-        variant === 'secondary' && { backgroundColor: soft(colors.brand) },
+        variant === 'secondary' && { backgroundColor: isLight ? soft(colors.brand) : colors.cardRaised },
+        variant === 'success' && { backgroundColor: isLight ? '#E3F4E8' : '#173324' },
         variant === 'danger' && { backgroundColor: soft(colors.danger) },
         { opacity: off ? 0.4 : pressed ? 0.9 : 1 },
         style,

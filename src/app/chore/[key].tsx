@@ -393,7 +393,7 @@ function Choice(p: { icon: React.ComponentProps<typeof Icon>['name']; title: str
       onPress={p.onPress}
       style={({ pressed }) => [styles.choice, pressed && { backgroundColor: colors.cardRaised }]}
     >
-      <Icon name={p.icon} size={28} color={colors.primaryBright} />
+      <Icon name={p.icon} size={28} color={colors.iconFg} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={type.heading}>{p.title}</Text>
         {!!p.subtitle && <Text style={type.small}>{p.subtitle}</Text>}

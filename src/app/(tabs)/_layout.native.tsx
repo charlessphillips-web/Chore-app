@@ -15,7 +15,7 @@ export default function TabsLayout() {
   if (redirect) return <Redirect href={redirect} />;
   return (
     <NativeTabs
-      tintColor={colors.primary}
+      tintColor={colors.text}
       badgeBackgroundColor={colors.primary}
       screenListeners={({ route }) => ({
         tabPress: () => {

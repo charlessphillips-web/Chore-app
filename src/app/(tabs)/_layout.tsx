@@ -13,7 +13,7 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
  * (_layout.native.tsx).
  */
 /** Purple on the tab you're on (with a small dot under it), grey on the rest. */
-const tabTint = (_tab: TabName, focused: boolean) => (focused ? colors.primary : colors.muted);
+const tabTint = (_tab: TabName, focused: boolean) => (focused ? colors.text : colors.muted);
 
 function icon(outline: IconName, filled: IconName, tab: TabName) {
   function TabIcon({ focused }: { focused: boolean }) {
@@ -27,7 +27,7 @@ function label(text: string, tab: TabName) {
     return (
       <View style={{ alignItems: 'center', marginTop: 4 }}>
         <Text style={{ fontSize: 11, lineHeight: 14, fontWeight: focused ? '700' : '500', color: tabTint(tab, focused) }}>{text}</Text>
-        <View style={{ width: 5, height: 5, borderRadius: 3, borderCurve: 'continuous' as const, marginTop: 3, backgroundColor: focused ? colors.primary : 'transparent' }} />
+        <View style={{ width: 5, height: 5, borderRadius: 3, borderCurve: 'continuous' as const, marginTop: 3, backgroundColor: focused ? colors.text : 'transparent' }} />
       </View>
     );
   }
