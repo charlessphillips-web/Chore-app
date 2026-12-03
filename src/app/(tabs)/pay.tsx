@@ -13,7 +13,7 @@ import type { ChoreOffer } from '../../lib/types';
 import { Avatar } from '../../components/Avatar';
 import { Icon, Loading, RowButton, Screen, Section, timeAgo, Title } from '../../components/ui';
 import { useDebts } from '../../components/useDebts';
-import { colors, soft } from '../../components/theme';
+import { colors, soft, themed } from '../../components/theme';
 import { Tap } from '../../components/Tap';
 import { SkeletonCard, SkeletonList } from '../../components/Skeleton';
 import { Item } from '../../components/Motion';
@@ -217,7 +217,7 @@ function Btn({ title, onPress, ghost }: { title: string; onPress: () => void; gh
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 18, borderCurve: 'continuous' as const, padding: 16 },
   wallet: { flexDirection: 'row', justifyContent: 'space-between' },
   highlight: { backgroundColor: colors.cardRaised },
@@ -242,4 +242,4 @@ const styles = StyleSheet.create({
   steps: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12, flexWrap: 'wrap', justifyContent: 'center' },
   stepWrap: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   step: { backgroundColor: colors.cardRaised, borderRadius: 8, borderCurve: 'continuous' as const, paddingVertical: 4, paddingHorizontal: 9, fontSize: 12, color: colors.text, overflow: 'hidden' },
-});
+}));

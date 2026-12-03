@@ -8,7 +8,7 @@ import { SIZE_NAMES } from '../../lib/chores';
 import { haptics } from '../../lib/haptics';
 import { Button, Chip, ChipRow, ErrorText, Icon, Input, Label, Loading, Screen, Subtitle, Title, Toggle } from '../../components/ui';
 import { Tap } from '../../components/Tap';
-import { colors } from '../../components/theme';
+import { colors, themed } from '../../components/theme';
 
 /** Start a party clean-up: pick the jobs, who hosted, and whether only the hosts clean. */
 export default function NewParty() {
@@ -86,7 +86,7 @@ export default function NewParty() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   group: { backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
@@ -94,4 +94,4 @@ const styles = StyleSheet.create({
   name: { flex: 1, fontSize: 16, color: colors.text },
   sub: { fontSize: 13, color: colors.muted, marginTop: 2 },
   size: { fontSize: 13, color: colors.muted },
-});
+}));

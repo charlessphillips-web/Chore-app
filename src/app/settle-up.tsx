@@ -7,7 +7,7 @@ import { formatPrice } from '../lib/money';
 import { haptics } from '../lib/haptics';
 import { Icon, Loading, Screen, Section, Subtitle, Title } from '../components/ui';
 import { Tap } from '../components/Tap';
-import { colors, soft } from '../components/theme';
+import { colors, soft, themed } from '../components/theme';
 
 /**
  * Everything owed in the house, and the fewest payments that would clear it
@@ -66,7 +66,7 @@ export default function SettleUp() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   group: { backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden', marginTop: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
@@ -74,4 +74,4 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, fontWeight: '500', color: colors.text },
   sub: { fontSize: 13, color: colors.muted, marginTop: 2 },
   amount: { fontSize: 17, fontWeight: '700', color: colors.text },
-});
+}));

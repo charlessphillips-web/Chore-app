@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { haptics } from '../lib/haptics';
 import { Icon } from './ui';
-import { colors, space } from './theme';
+import { colors, space, themed } from './theme';
 import { Tap } from './Tap';
 
 const KEY = 'choreboard.tipsSeen';
@@ -80,7 +80,7 @@ function TipCard({ id, children }: { id: string; children: React.ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   tip: {
     borderRadius: 18, borderCurve: 'continuous' as const, padding: space.md, gap: 8,
     backgroundColor: colors.cardRaised, borderWidth: 1, borderColor: colors.line,
@@ -90,4 +90,4 @@ const styles = StyleSheet.create({
   text: { fontSize: 15, lineHeight: 21, color: colors.text },
   btn: { alignSelf: 'flex-start', backgroundColor: colors.text, borderRadius: 999, borderCurve: 'continuous' as const, paddingHorizontal: 16, paddingVertical: 8, marginTop: 2 },
   btnText: { color: colors.inverse, fontSize: 14, fontWeight: '600' },
-});
+}));

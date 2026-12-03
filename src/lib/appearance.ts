@@ -1,9 +1,7 @@
 /**
- * Dark / Light / Match my phone. Read once, synchronously, when the app
- * starts (all screens pick their colours then), so changing it restarts
- * the app for a moment. Phone version: a tiny on-device key-value store.
+ * Dark / Light / Match my phone, remembered on this phone (a tiny
+ * on-device key-value store). Read synchronously when the app starts.
  */
-import { reloadAppAsync } from 'expo';
 import Storage from 'expo-sqlite/kv-store';
 
 export type AppearancePref = 'dark' | 'light' | 'system';
@@ -19,7 +17,7 @@ export function readAppearance(): AppearancePref {
   }
 }
 
-export async function saveAppearanceAndReload(pref: AppearancePref): Promise<void> {
-  Storage.setItemSync(KEY, pref);
-  await reloadAppAsync('Appearance changed');
+/** Remember the choice (the theme switches live: see setAppearance in components/theme). */
+export function saveAppearance(pref: AppearancePref): void {
+  try { Storage.setItemSync(KEY, pref); } catch { /* keeps working for this session */ }
 }

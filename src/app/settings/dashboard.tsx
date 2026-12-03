@@ -5,7 +5,7 @@ import { ageBars, countSince, daily, eventTotals, funnel, signupsByWeek, tally, 
 import { EVENTS } from '../../lib/analytics';
 import { formatPrice } from '../../lib/money';
 import { Button, ErrorText, Label, Loading, Screen, Subtitle } from '../../components/ui';
-import { colors, type } from '../../components/theme';
+import { colors, type, themed } from '../../components/theme';
 
 const DAY = 86_400_000;
 
@@ -170,7 +170,7 @@ function Columns({ bars }: { bars: Bar[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
   stat: { width: '49%', backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous' as const, padding: 14, gap: 2 },
   statValue: { fontSize: 30, fontWeight: '700', color: colors.text, letterSpacing: -1 },
@@ -179,4 +179,4 @@ const styles = StyleSheet.create({
   track: { height: 6, backgroundColor: colors.line, borderRadius: 3, borderCurve: 'continuous' as const, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: colors.text, borderRadius: 3, borderCurve: 'continuous' },
   num: { fontSize: 11, color: colors.muted },
-});
+}));

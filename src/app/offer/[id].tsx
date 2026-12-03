@@ -15,7 +15,7 @@ import { payUpFirst } from '../../lib/debts';
 import {
   Button, Card, confirm, BigNumber, ErrorText, Input, Label, Loading, notify, Screen, Subtitle, Title,
 } from '../../components/ui';
-import { colors, space, type } from '../../components/theme';
+import { colors, space, type, themed } from '../../components/theme';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -274,8 +274,8 @@ function PriceInput({ value, onChange }: { value: string; onChange: (v: string) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   pair: { flexDirection: 'row', gap: space.sm },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   pound: { fontSize: 22, color: colors.muted },
-});
+}));

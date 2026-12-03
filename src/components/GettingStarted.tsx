@@ -6,7 +6,7 @@ import { useApp } from '../context/AppContext';
 import { WEB_URL } from '../lib/legal';
 import { haptics } from '../lib/haptics';
 import { Icon, Section } from './ui';
-import { colors } from './theme';
+import { colors, themed } from './theme';
 
 type Step = { key: string; title: string; desc: string; done: boolean; action?: () => void; actionLabel?: string };
 
@@ -86,7 +86,7 @@ export function GettingStarted() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   group: { backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous' as const, overflow: 'hidden', marginTop: 8 },
   progress: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
   bar: { flex: 1, height: 4, backgroundColor: colors.line, borderRadius: 2, borderCurve: 'continuous' as const, overflow: 'hidden' },
@@ -97,4 +97,4 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   circle: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.faint },
   title: { fontSize: 16, fontWeight: '500', color: colors.text },
-});
+}));

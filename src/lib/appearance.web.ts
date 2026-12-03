@@ -1,4 +1,4 @@
-/** Website version of lib/appearance: the browser's local storage, then a page refresh. */
+/** Website version of lib/appearance: the browser's local storage. */
 export type AppearancePref = 'dark' | 'light' | 'system';
 const KEY = 'rotawise.appearance';
 
@@ -12,7 +12,6 @@ export function readAppearance(): AppearancePref {
   }
 }
 
-export async function saveAppearanceAndReload(pref: AppearancePref): Promise<void> {
+export function saveAppearance(pref: AppearancePref): void {
   try { localStorage.setItem(KEY, pref); } catch { /* private mode: stays as is */ }
-  window.location.reload();
 }

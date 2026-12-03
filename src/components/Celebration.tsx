@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Celebration as C } from '../lib/celebrate';
 import { haptics } from '../lib/haptics';
-import { colors, tint } from './theme';
+import { colors, tint, themed } from './theme';
 
 const KEY = 'rotawise.celebrations';
 let enabled = true;
@@ -194,7 +194,7 @@ function confetti(n: number, big: boolean) {
   });
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   toast: {
     position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '90%',
     backgroundColor: colors.cardRaised, borderColor: colors.line, borderWidth: 1, borderRadius: 999, borderCurve: 'continuous' as const,
@@ -218,4 +218,4 @@ const styles = StyleSheet.create({
   btn: { alignSelf: 'stretch', backgroundColor: colors.primary, borderRadius: 12, borderCurve: 'continuous' as const, paddingVertical: 13, alignItems: 'center', marginTop: 18 },
   btnText: { color: colors.primaryText, fontWeight: '600', fontSize: 15 },
   off: { color: colors.muted, fontSize: 13, marginTop: 12 },
-});
+}));

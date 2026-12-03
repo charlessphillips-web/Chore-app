@@ -12,7 +12,7 @@ import { haptics } from '../../lib/haptics';
 import { celebrations } from '../../components/Celebration';
 import { awayLabel, currentOrNextAway } from '../../lib/away';
 import { bathroomGroups } from '../../lib/chores';
-import { appearance, colors, fonts, isLight, space, type } from '../../components/theme';
+import { appearance, colors, fonts, isLight, space, type, themed } from '../../components/theme';
 
 export default function SettingsIndex() {
   const { user, profile, house, members, isAdmin } = useApp();
@@ -232,7 +232,7 @@ export default function SettingsIndex() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   me: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
   dot: { width: 8, height: 8, borderRadius: 4, borderCurve: 'continuous' as const, backgroundColor: colors.warning },
-});
+}));

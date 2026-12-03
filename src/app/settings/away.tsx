@@ -8,7 +8,7 @@ import { haptics } from '../../lib/haptics';
 import { Button, Card, ErrorText, Label, Loading, notify, Screen, Subtitle, Toggle } from '../../components/ui';
 import { homeAwaySupported, isHomeAwayOn, turnOffHomeAway, turnOnHomeAway } from '../../lib/homeAway';
 import { DateField } from '../../components/DobPicker';
-import { type } from '../../components/theme';
+import { type, themed } from '../../components/theme';
 
 const fmt = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
@@ -126,6 +126,6 @@ export default function AwayScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-});
+}));

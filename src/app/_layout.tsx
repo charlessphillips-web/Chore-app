@@ -1,9 +1,8 @@
 import { Stack } from 'expo-router';
 import '../lib/homeAway';
 import '../lib/binsDoneTask';
-import { useEffect } from 'react';
-import { Appearance, Platform, Pressable, Text } from 'react-native';
-import { reloadAppAsync } from 'expo';
+import { useEffect, useState } from 'react';
+import { Appearance, AppState, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { goBackOrHome } from '../lib/nav';
 import { useFonts } from 'expo-font';
@@ -12,7 +11,7 @@ import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider } from '../context/AppContext';
-import { appearance, colors, darkHeader, isLight } from '../components/theme';
+import { colors, darkHeader, isLight, onThemeChange, syncTheme, themeVersion } from '../components/theme';
 import { NotificationCentre } from '../components/NotificationCentre';
 import { IntroSplash } from '../components/IntroSplash';
 import { CelebrationHost } from '../components/Celebration';
@@ -27,51 +26,68 @@ function BackButton() {
     </Pressable>
   );
 }
-const modal = { presentation: 'modal' as const, headerShown: true, headerLeft: () => <BackButton /> };
+const modal = () => ({ presentation: 'modal' as const, headerShown: true, headerLeft: () => <BackButton /> });
 
-/** "Match my phone": if the phone switches light/dark while the app is open, repaint to match. */
-function useFollowPhoneTheme() {
+/**
+ * Light/dark switches live: when the phone changes mode (and Rotawise is on
+ * "Match my phone"), or you pick one in Settings → Appearance, the colours
+ * update and the screens below repaint in place (you stay where you are).
+ */
+function useThemeVersion() {
+  const [v, setV] = useState(themeVersion);
   useEffect(() => {
-    if (appearance !== 'system' || Platform.OS === 'web') return;
-    const sub = Appearance.addChangeListener(({ colorScheme }) => {
-      if ((colorScheme === 'light') !== isLight) reloadAppAsync('Phone switched light/dark').catch(() => {});
-    });
-    return () => sub.remove();
+    const off = onThemeChange(setV);
+    // iOS briefly reports the other mode while taking the app-switcher snapshot: only repaint when open.
+    const sub = Appearance.addChangeListener(() => { if (AppState.currentState === 'active') syncTheme(); });
+    // The phone can switch while Rotawise is in the background (e.g. at sunset).
+    const app = AppState.addEventListener('change', (st) => { if (st === 'active') syncTheme(); });
+    syncTheme();
+    return () => { off(); sub.remove(); app.remove(); };
   }, []);
+  return v;
 }
 
 export default function RootLayout() {
-  useFollowPhoneTheme();
+  const v = useThemeVersion();
   // Fonts load in a moment; until then the system font is used.
   useFonts({ SpaceMono_400Regular, SpaceMono_700Bold, BarlowCondensed_700Bold });
   return (
-    <SafeAreaProvider style={{ backgroundColor: colors.bg }}>
+    <SafeAreaProvider>
       <AppProvider>
-        <StatusBar style={isLight ? 'dark' : 'light'} />
-        <Stack screenOptions={{ headerShown: false, ...darkHeader }}>
-          <Stack.Screen name="chore/[key]" options={{ ...modal, title: '' }} />
-          <Stack.Screen name="area/[group]" options={{ ...modal, title: '' }} />
-          <Stack.Screen name="how-it-works" options={{ presentation: 'fullScreenModal' }} />
-          <Stack.Screen name="wrapped" options={{ presentation: 'fullScreenModal' }} />
-          <Stack.Screen name="away-quick" options={{ ...modal, title: '' }} />
-          <Stack.Screen name="photo/[logId]" options={{ ...modal, title: 'Photo' }} />
-          <Stack.Screen name="offer/[id]" options={{ ...modal, title: 'Chore offer' }} />
-          <Stack.Screen name="add-chore" options={{ ...modal, title: '' }} />
-          <Stack.Screen name="stakes" options={{ ...modal, title: '' }} />
-          <Stack.Screen name="privacy" options={{ ...modal, title: 'Privacy' }} />
-          <Stack.Screen name="terms" options={{ ...modal, title: 'Terms' }} />
-          <Stack.Screen name="sign-in" options={{ ...modal, title: 'Sign in' }} />
-          <Stack.Screen name="settle-up" options={{ ...modal, title: '' }} />
-          <Stack.Screen name="notifications" options={{ ...modal, title: '' }} />
-          <Stack.Screen name="party/new" options={{ ...modal, title: '' }} />
-          <Stack.Screen name="party/[id]" options={{ ...modal, title: '' }} />
-          {/* Settings slides in from the right (swipe back to Home). */}
-          <Stack.Screen name="settings" options={{ headerShown: false }} />
-        </Stack>
-        <CelebrationHost />
-        <NotificationCentre />
+        {/* Remounted (key) when the colours change, so every screen repaints. Navigation is kept. */}
+        <Screens key={v} />
         <IntroSplash />
       </AppProvider>
     </SafeAreaProvider>
+  );
+}
+
+function Screens() {
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <StatusBar style={isLight ? 'dark' : 'light'} />
+      <Stack screenOptions={{ headerShown: false, ...darkHeader }}>
+        <Stack.Screen name="chore/[key]" options={{ ...modal(), title: '' }} />
+        <Stack.Screen name="area/[group]" options={{ ...modal(), title: '' }} />
+        <Stack.Screen name="how-it-works" options={{ presentation: 'fullScreenModal' }} />
+        <Stack.Screen name="wrapped" options={{ presentation: 'fullScreenModal' }} />
+        <Stack.Screen name="away-quick" options={{ ...modal(), title: '' }} />
+        <Stack.Screen name="photo/[logId]" options={{ ...modal(), title: 'Photo' }} />
+        <Stack.Screen name="offer/[id]" options={{ ...modal(), title: 'Chore offer' }} />
+        <Stack.Screen name="add-chore" options={{ ...modal(), title: '' }} />
+        <Stack.Screen name="stakes" options={{ ...modal(), title: '' }} />
+        <Stack.Screen name="privacy" options={{ ...modal(), title: 'Privacy' }} />
+        <Stack.Screen name="terms" options={{ ...modal(), title: 'Terms' }} />
+        <Stack.Screen name="sign-in" options={{ ...modal(), title: 'Sign in' }} />
+        <Stack.Screen name="settle-up" options={{ ...modal(), title: '' }} />
+        <Stack.Screen name="notifications" options={{ ...modal(), title: '' }} />
+        <Stack.Screen name="party/new" options={{ ...modal(), title: '' }} />
+        <Stack.Screen name="party/[id]" options={{ ...modal(), title: '' }} />
+        {/* Settings slides in from the right (swipe back to Home). */}
+        <Stack.Screen name="settings" options={{ headerShown: false }} />
+      </Stack>
+      <CelebrationHost />
+      <NotificationCentre />
+    </View>
   );
 }

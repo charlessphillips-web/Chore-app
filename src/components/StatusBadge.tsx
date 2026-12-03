@@ -3,19 +3,19 @@ import { checkProgress, effectiveStatus } from '../lib/review';
 import type { ChoreLog } from '../lib/types';
 import { colors } from './theme';
 
-const BADGE = {
+const badges = () => ({
   pending: { label: 'Waiting for a check', color: colors.warning },
   verified: { label: 'Verified', color: colors.success },
   auto_verified: { label: 'Auto-verified', color: colors.success },
   rejected: { label: 'Sent back', color: colors.danger },
-} as const;
+});
 
 /** compact: just a dot and one word (for the feed). */
 const SHORT = { pending: 'Checking', verified: 'Checked', auto_verified: 'Checked', rejected: 'Sent back' } as const;
 
 export function StatusBadge({ log, compact }: { log: Pick<ChoreLog, 'status' | 'at' | 'reviewedByName' | 'rejectReason' | 'checks' | 'checksNeeded'>; compact?: boolean }) {
   const s = effectiveStatus(log);
-  const b = BADGE[s];
+  const b = badges()[s];
   const p = checkProgress(log);
   if (compact) {
     return (

@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Image, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, fonts } from './theme';
+import { colors, fonts, themed } from './theme';
 
 // Keep the iPhone launch screen up until the intro is drawn underneath it (no flash).
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -19,10 +19,14 @@ const START = 84; // same size as the launch screen logo (app.json → expo-spla
 let target: { x: number; y: number; size: number } | null = null;
 export function setIntroTarget(t: { x: number; y: number; size: number }) { target = t; }
 
+// Plays once per app launch (not again when the screens repaint for light/dark).
+let played = false;
+
 export function IntroSplash() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const [done, setDone] = useState(false);
+  const [done, setDoneState] = useState(played);
+  const setDone = (d: boolean) => { played = d; setDoneState(d); };
   const [a] = useState(() => ({
     word: new Animated.Value(0),
     tag: new Animated.Value(0),
@@ -100,8 +104,8 @@ export function IntroSplash() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   wrap: { zIndex: 1000, elevation: 1000 },
   word: { color: '#F2F2F2', fontFamily: fonts.display, fontSize: 30, letterSpacing: 0.5 },
   tag: { color: '#9A9AA0', fontSize: 15 },
-});
+}));

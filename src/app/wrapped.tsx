@@ -10,7 +10,7 @@ import { WEB_URL } from '../lib/legal';
 import { haptics } from '../lib/haptics';
 import { track } from '../lib/analytics';
 import { Icon, Loading, notify } from '../components/ui';
-import { colors, shade, tint } from '../components/theme';
+import { colors, shade, tint, themed } from '../components/theme';
 
 interface Slide { kicker: string; big?: string; title: string; body?: string; you?: boolean }
 
@@ -136,7 +136,7 @@ function ordinal(n: number): string {
   return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   page: { flex: 1, paddingHorizontal: 22 },
   bars: { flexDirection: 'row', gap: 4 },
   bar: { flex: 1, height: 3, borderRadius: 2, borderCurve: 'continuous' },
@@ -154,4 +154,4 @@ const styles = StyleSheet.create({
   ghostText: { color: W, fontSize: 15 },
   hint: { color: W, opacity: 0.7, textAlign: 'center', fontSize: 14 },
   site: { color: W, opacity: 0.5, textAlign: 'center', fontSize: 12 },
-});
+}));

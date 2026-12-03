@@ -6,7 +6,7 @@ import { updateHouse } from '../lib/db';
 import { addBathroom, bathroomGroups, bathroomName, choreSize, QUICK_BATHROOMS, removeBathroom, SIZE_NAMES, type ChoreSize, type HouseChore } from '../lib/chores';
 import { haptics } from '../lib/haptics';
 import { Button, Card, Chip, ErrorText, Label, Loading, Screen, Subtitle, Title, Toggle } from '../components/ui';
-import { colors, type } from '../components/theme';
+import { colors, type, themed } from '../components/theme';
 
 /**
  * Straight after creating or joining a house: how fair share works, and (for
@@ -110,10 +110,10 @@ export default function HouseStart() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   big: { fontSize: 17, fontWeight: '600', color: colors.text },
   list: { borderRadius: 16, borderCurve: 'continuous' as const, backgroundColor: colors.card, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   name: { fontSize: 15, fontWeight: '600', color: colors.text },
-});
+}));

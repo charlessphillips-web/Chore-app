@@ -9,7 +9,7 @@ import { SIZE_NAMES } from '../../lib/chores';
 import { haptics } from '../../lib/haptics';
 import { Button, confirm, Icon, Loading, notify, Screen, Subtitle, Title } from '../../components/ui';
 import { Tap } from '../../components/Tap';
-import { colors } from '../../components/theme';
+import { colors, themed } from '../../components/theme';
 
 /** A party clean-up: claim a job, do it, log it with a photo. */
 export default function PartyScreen() {
@@ -111,7 +111,7 @@ export default function PartyScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   progress: { gap: 8 },
   big: { fontSize: 34, fontWeight: '700', color: colors.text, letterSpacing: -1 },
   of: { fontSize: 17, fontWeight: '400', color: colors.muted, letterSpacing: 0 },
@@ -128,4 +128,4 @@ const styles = StyleSheet.create({
   btn: { backgroundColor: colors.cardRaised, borderRadius: 999, borderCurve: 'continuous', paddingVertical: 7, paddingHorizontal: 14 },
   primary: { backgroundColor: colors.primary },
   btnText: { fontSize: 13, fontWeight: '700', color: colors.text },
-});
+}));

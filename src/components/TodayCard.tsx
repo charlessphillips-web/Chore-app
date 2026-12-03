@@ -9,7 +9,7 @@ import { router } from 'expo-router';
 import { allClear, partOfDay, type TodayItem, type TodayKind } from '../lib/today';
 import { haptics } from '../lib/haptics';
 import { Icon, Section } from './ui';
-import { colors, isLight, soft } from './theme';
+import { colors, isLight, soft, themed } from './theme';
 import { Tap } from './Tap';
 import { Item } from './Motion';
 
@@ -97,7 +97,7 @@ export function TodayCard({ items, now }: { items: TodayItem[]; now: Date }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   when: { color: colors.brand, fontSize: 15 },
   group: { backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden', marginTop: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
@@ -108,4 +108,4 @@ const styles = StyleSheet.create({
   pill: { borderRadius: 999, borderCurve: 'continuous', paddingVertical: 7, paddingHorizontal: 14 },
   pillText: { fontSize: 14, fontWeight: '600' },
   more: { color: colors.brand, fontSize: 15, marginLeft: 44 },
-});
+}));

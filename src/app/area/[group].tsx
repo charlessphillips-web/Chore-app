@@ -6,7 +6,7 @@ import { bathroomUsers, choreSize, taskName } from '../../lib/chores';
 import { setMyBathrooms } from '../../lib/db';
 import { haptics } from '../../lib/haptics';
 import { Button, Icon, Loading, notify, Screen, Subtitle, Title } from '../../components/ui';
-import { colors } from '../../components/theme';
+import { colors, themed } from '../../components/theme';
 
 
 /** A bathroom: pick which bit you did (or the whole thing), or say it needs doing. */
@@ -67,11 +67,11 @@ export default function AreaScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 18, borderCurve: 'continuous' as const, paddingHorizontal: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 16 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   name: { fontSize: 17, fontWeight: '600', color: colors.text },
   sub: { fontSize: 13, color: colors.muted, marginTop: 2 },
   pts: { fontSize: 15, fontWeight: '700' },
-});
+}));

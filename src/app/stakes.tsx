@@ -6,7 +6,7 @@ import { periodKey } from '../lib/period';
 import { rankedStakes, STAKE_MAX, type StakeKind } from '../lib/stakes';
 import { haptics } from '../lib/haptics';
 import { Button, confirm, ErrorText, Icon, Input, Label, Loading, Screen, Subtitle, Title } from '../components/ui';
-import { colors, radius, type } from '../components/theme';
+import { colors, radius, type, themed } from '../components/theme';
 
 const KINDS: { kind: StakeKind; label: string; hint: string; placeholder: string }[] = [
   { kind: 'prize', label: 'Prize for the top', hint: 'Whoever has the most points when the period ends.', placeholder: 'e.g. Everyone buys them a pint' },
@@ -115,11 +115,11 @@ export default function Stakes() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radius, borderCurve: 'continuous' as const, backgroundColor: colors.card },
   top: { backgroundColor: colors.cardRaised },
   text: { fontSize: 15, fontWeight: '600', color: colors.text },
   vote: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderCurve: 'continuous' as const, borderWidth: 1, borderColor: colors.line },
   voted: { backgroundColor: colors.text, borderColor: colors.text },
   voteText: { fontSize: 13, fontWeight: '600', color: colors.text },
-});
+}));

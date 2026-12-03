@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { haptics } from '../lib/haptics';
 import { track } from '../lib/analytics';
 import { Button, Icon, Logo } from './ui';
-import { colors, space } from './theme';
+import { colors, space, themed } from './theme';
 
 type IconName = React.ComponentProps<typeof Icon>['name'];
 
@@ -209,7 +209,7 @@ function HoldButton({ label, onDone }: { label: string; onDone: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.lg, paddingTop: space.md, minHeight: 40 },
   skip: { fontSize: 16, color: colors.muted, fontWeight: '500' },
@@ -232,4 +232,4 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', padding: 12,
   },
   holdText: { fontSize: 14, fontWeight: '600', textAlign: 'center', lineHeight: 19 },
-});
+}));

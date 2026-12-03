@@ -6,7 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, fonts, isLight, radius, soft, space, TOP_GLOW, type } from './theme';
+import { colors, fonts, isLight, radius, soft, space, TOP_GLOW, type, themed } from './theme';
 import { haptics } from '../lib/haptics';
 import { Tap } from './Tap';
 
@@ -385,7 +385,7 @@ export function timeAgo(ms: number): string {
   return `${Math.round(h / 24)}d ago`;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   screen: { flex: 1 },
   glow: { position: 'absolute', top: 0, left: 0, right: 0, height: 560 },
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 14, color: colors.text, fontWeight: '500' },
   error: { color: colors.danger, fontSize: 14 },
   empty: { alignItems: 'center', gap: space.sm, paddingVertical: space.lg },
-});
+}));
 
 /**
  * On/off toggle: grey with the dot on the left when off, your colour with
@@ -449,7 +449,7 @@ export function Toggle({ value, onValueChange, accessibilityLabel, disabled }: {
   );
 }
 
-const toggleStyles = StyleSheet.create({
+const toggleStyles = themed(() => StyleSheet.create({
   track: { width: 48, height: 28, borderRadius: 14, borderCurve: 'continuous' as const, padding: 3, justifyContent: 'center' },
   thumb: { width: 22, height: 22, borderRadius: 11, borderCurve: 'continuous' as const, backgroundColor: '#FFFFFF' },
-});
+}));

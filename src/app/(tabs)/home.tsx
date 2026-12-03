@@ -22,7 +22,7 @@ import { binNightNow } from '../../lib/pushEvents';
 import { BIG_BINS_KEY } from '../../lib/pushMessages';
 import { haptics } from '../../lib/haptics';
 import { track } from '../../lib/analytics';
-import { colors, fonts, isLight, PURPLE, soft, streakColor, type } from '../../components/theme';
+import { colors, fonts, isLight, PURPLE, soft, streakColor, type, themed } from '../../components/theme';
 import { agoShort, isStale, roomOf, ROOM_ORDER, shortName } from '../../lib/rooms';
 import { bathroomGroups, bathroomUsers } from '../../lib/chores';
 import { useInbox } from '../../components/useInbox';
@@ -344,7 +344,7 @@ function FairBar({ share, fair }: { share: number; fair: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   wordmark: { fontFamily: fonts.display, fontSize: 26, color: colors.text, letterSpacing: -0.2, includeFontPadding: false },
@@ -382,4 +382,4 @@ const styles = StyleSheet.create({
   tileSub: { fontSize: 12, color: colors.muted, marginTop: 1 },
   tileWarn: { color: colors.warning, fontWeight: '600' },
   addTile: { backgroundColor: 'transparent', borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.line, justifyContent: 'center' },
-});
+}));

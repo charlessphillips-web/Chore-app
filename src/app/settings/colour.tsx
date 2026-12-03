@@ -3,7 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { haptics } from '../../lib/haptics';
 import { Avatar } from '../../components/Avatar';
 import { Label, Loading, Screen, Subtitle } from '../../components/ui';
-import { colors, swatch, YOU_COLORS } from '../../components/theme';
+import { colors, swatch, YOU_COLORS, themed } from '../../components/theme';
 
 /** Pick your "you" colour: your bar, name, points and confetti. Only you see it. */
 export default function ColourScreen() {
@@ -61,7 +61,7 @@ function Row({ avatar, name, pct, you }: { avatar: React.ReactNode; name: string
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 18, borderCurve: 'continuous' as const, padding: 16 },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   ring: { width: 50, height: 50, borderRadius: 25, borderCurve: 'continuous' as const, borderWidth: 3, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
@@ -73,4 +73,4 @@ const styles = StyleSheet.create({
   pct: { width: 40, textAlign: 'right', fontSize: 12, color: colors.muted },
   pts: { fontSize: 44, fontWeight: '700', letterSpacing: -2 },
   line: { fontSize: 17, fontWeight: '600', color: colors.text },
-});
+}));

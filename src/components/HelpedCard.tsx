@@ -14,7 +14,7 @@ import { lower } from '../lib/pushMessages';
 import { Icon, notify } from './ui';
 import { Tap } from './Tap';
 import { toast } from './Celebration';
-import { colors } from './theme';
+import { colors, themed } from './theme';
 
 const KEY = 'rotawise.helpDismissed';
 
@@ -70,7 +70,7 @@ export function HelpedCard() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
@@ -80,4 +80,4 @@ const styles = StyleSheet.create({
   btn: { backgroundColor: colors.primary, borderRadius: 999, borderCurve: 'continuous', paddingVertical: 7, paddingHorizontal: 13 },
   btnText: { fontSize: 13, fontWeight: '700', color: colors.primaryText },
   no: { fontSize: 13, color: colors.muted },
-});
+}));

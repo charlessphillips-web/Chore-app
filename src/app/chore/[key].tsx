@@ -18,7 +18,7 @@ import { jpegUri, takeBeforePhoto, takeChorePhoto, type ChorePhoto } from '../..
 import { formatPrice } from '../../lib/money';
 import { Button, Card, Chip, ChipRow, confirm, ErrorText, Icon, Input, Loading, notify, Screen, Subtitle, timeAgo, Title } from '../../components/ui';
 import { MAX_HELPERS, pointsLabel, shareOf } from '../../lib/together';
-import { colors, radius, space, type } from '../../components/theme';
+import { colors, radius, space, type, themed } from '../../components/theme';
 
 type Step = 'choose' | 'done' | 'needs';
 
@@ -403,7 +403,7 @@ function Choice(p: { icon: React.ComponentProps<typeof Icon>['name']; title: str
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   beforeRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   beforeThumb: { width: 52, height: 52, borderRadius: 8, borderCurve: 'continuous' },
   choice: {
@@ -412,4 +412,4 @@ const styles = StyleSheet.create({
   },
   preview: { borderRadius: radius, borderCurve: 'continuous' as const, overflow: 'hidden', aspectRatio: 4 / 3, backgroundColor: colors.card },
   empty: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.border, gap: space.sm },
-});
+}));

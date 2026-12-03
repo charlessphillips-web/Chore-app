@@ -1,9 +1,8 @@
-import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { saveAppearanceAndReload, type AppearancePref } from '../../lib/appearance';
+import { saveAppearance, type AppearancePref } from '../../lib/appearance';
 import { haptics } from '../../lib/haptics';
-import { Icon, Screen, Subtitle } from '../../components/ui';
-import { appearance, colors } from '../../components/theme';
+import { Icon, Screen } from '../../components/ui';
+import { appearance, colors, setAppearance, themed } from '../../components/theme';
 
 type IconName = React.ComponentProps<typeof Icon>['name'];
 
@@ -15,10 +14,8 @@ const OPTIONS: { pref: AppearancePref; title: string; sub: string; icon: IconNam
 
 /** Settings → Appearance: Dark, Light, or match the phone. Restarts the app for a moment to repaint. */
 export default function AppearanceScreen() {
-  const [busy, setBusy] = useState<AppearancePref | null>(null);
   return (
     <Screen edges={['left', 'right']}>
-      <Subtitle>Changing it restarts Rotawise for a second so every screen updates.</Subtitle>
       <View style={styles.card}>
         {OPTIONS.map((o, i) => {
           const on = appearance === o.pref;
@@ -28,8 +25,8 @@ export default function AppearanceScreen() {
               accessibilityRole="radio"
               accessibilityLabel={o.title}
               accessibilityState={{ selected: on }}
-              disabled={on || !!busy}
-              onPress={() => { haptics.select(); setBusy(o.pref); saveAppearanceAndReload(o.pref).catch(() => setBusy(null)); }}
+              disabled={on}
+              onPress={() => { haptics.select(); saveAppearance(o.pref); setAppearance(o.pref); }}
               style={({ pressed }) => [styles.row, i > 0 && styles.divider, pressed && { backgroundColor: colors.cardRaised }]}
             >
               <View style={[styles.preview, { backgroundColor: o.bg }]}>
@@ -38,7 +35,6 @@ export default function AppearanceScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.title}>{o.title}</Text>
-                {busy === o.pref && <Text style={styles.sub}>Switching…</Text>}
               </View>
               {on ? <Icon name="checkmark" size={22} color={colors.you} /> : <Icon name={o.icon} size={20} color={colors.muted} />}
             </Pressable>
@@ -49,7 +45,7 @@ export default function AppearanceScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 18, borderCurve: 'continuous' as const, paddingHorizontal: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
@@ -58,4 +54,4 @@ const styles = StyleSheet.create({
   previewLine: { height: 4, width: 22, borderRadius: 2, borderCurve: 'continuous' },
   title: { fontSize: 17, fontWeight: '600', color: colors.text },
   sub: { fontSize: 13, color: colors.muted, marginTop: 2 },
-});
+}));

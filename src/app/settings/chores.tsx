@@ -5,7 +5,7 @@ import { useApp } from '../../context/AppContext';
 import { updateHouse } from '../../lib/db';
 import { addChore, choreSize, DEFAULT_CHORES, SIZE_NAMES, type ChoreSize, type HouseChore } from '../../lib/chores';
 import { Button, Card, Chip, ChipRow, confirm, ErrorText, Icon, Input, Label, Loading, notify, Screen, Subtitle, Toggle } from '../../components/ui';
-import { colors, space, type } from '../../components/theme';
+import { colors, space, type, themed } from '../../components/theme';
 
 /** Admin: switch chores on/off and add new ones. */
 export default function ChoresSettings() {
@@ -91,7 +91,7 @@ export default function ChoresSettings() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 12 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.border },
-});
+}));

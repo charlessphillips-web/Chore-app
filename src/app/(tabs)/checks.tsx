@@ -13,7 +13,7 @@ import { Avatar } from '../../components/Avatar';
 import { toast } from '../../components/Celebration';
 
 import { periodStart } from '../../lib/period';
-import { colors, soft, space, type } from '../../components/theme';
+import { colors, soft, space, type, themed } from '../../components/theme';
 import { Tap } from '../../components/Tap';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SkeletonList } from '../../components/Skeleton';
@@ -208,7 +208,7 @@ function CheckCard({ log, reviewer }: { log: ChoreLog; reviewer: { uid: string; 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   count: { fontSize: 14, fontWeight: '500', color: colors.muted },
   photoWrap: { borderRadius: 18, borderCurve: 'continuous', overflow: 'hidden' },
@@ -234,4 +234,4 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', gap: 4 },
   dot: { width: 18, height: 5, borderRadius: 3, borderCurve: 'continuous' as const, backgroundColor: colors.line },
   dotOn: { backgroundColor: colors.text },
-});
+}));

@@ -9,7 +9,7 @@ import { DateField } from '../../components/DobPicker';
 import { PostcodeField } from '../../components/PostcodeField';
 import type { HouseArea } from '../../lib/postcode';
 import { Button, Card, Chip, ChipRow, confirm, Empty, ErrorText, Input, Label, Loading, notify, Screen, Subtitle, Toggle } from '../../components/ui';
-import { colors, radius, type } from '../../components/theme';
+import { colors, radius, type, themed } from '../../components/theme';
 
 /** Admin: house name, leaderboard reset and wallpaper. */
 export default function HouseDetails() {
@@ -162,6 +162,6 @@ export default function HouseDetails() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   fieldLabel: { fontSize: 13, fontWeight: '600', color: colors.muted, marginTop: 4 },
-});
+}));

@@ -5,7 +5,7 @@ import { periodKey } from '../lib/period';
 import { topStake, type Stake } from '../lib/stakes';
 import type { House } from '../lib/types';
 import { Button, Icon } from './ui';
-import { colors, radius } from './theme';
+import { colors, radius, themed } from './theme';
 
 /** Big, purple-edged card at the top of Ranks: this period's prize and forfeit, and a Vote button. */
 export function StakesCard() {
@@ -54,7 +54,7 @@ export function needsStakeVote(uid: string, house: House, stakes: Stake[]): bool
   return !(['prize', 'forfeit'] as const).every((k) => stakes.some((s) => s.kind === k && s.period === p && s.votes.includes(uid)));
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   card: { borderRadius: radius, borderCurve: 'continuous' as const, backgroundColor: colors.card, padding: 16, gap: 12 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   title: { fontSize: 20, fontWeight: '700', color: colors.text, letterSpacing: -0.3 },
@@ -62,4 +62,4 @@ const styles = StyleSheet.create({
   line: { gap: 2 },
   tag: { fontSize: 13, color: colors.muted, fontWeight: '500' },
   stake: { fontSize: 17, fontWeight: '600', color: colors.text },
-});
+}));

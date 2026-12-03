@@ -7,7 +7,7 @@ import type { InboxKind } from '../lib/inbox';
 import { haptics } from '../lib/haptics';
 import { Empty, Icon, Loading, Screen, timeAgo, Title } from '../components/ui';
 import { Tap } from '../components/Tap';
-import { colors } from '../components/theme';
+import { colors, themed } from '../components/theme';
 
 // One colour for every icon, like the chore tiles on Home. Things that need
 // you are in bold with a small dot; everything else is plain.
@@ -66,7 +66,7 @@ export default function Notifications() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   group: { backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden', marginTop: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
@@ -76,4 +76,4 @@ const styles = StyleSheet.create({
   right: { alignSelf: 'stretch', alignItems: 'flex-end', justifyContent: 'space-between', paddingVertical: 2 },
   when: { fontSize: 12, color: colors.faint },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary },
-});
+}));

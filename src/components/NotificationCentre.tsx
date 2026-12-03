@@ -18,6 +18,7 @@ import { needsCheckBy } from '../lib/review';
 import { haptics } from '../lib/haptics';
 import { toast } from './Celebration';
 import { Tap } from './Tap';
+import { themed } from './theme';
 
 interface Banner { id: string; title: string; body: string; url: string | null; size: string }
 
@@ -143,7 +144,7 @@ export function NotificationCentre() {
 const BANNER: Record<string, string> = { big: '#FF9F0A', normal: '#FFD60A', quiet: '#F2F2F4' };
 const INK = '#141414';
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   wrap: { position: 'absolute', left: 10, right: 10, zIndex: 100 },
   banner: {
     borderRadius: 18, borderCurve: 'continuous' as const, paddingVertical: 14, paddingHorizontal: 16,
@@ -154,4 +155,4 @@ const styles = StyleSheet.create({
   body: { color: 'rgba(20,20,20,0.75)', fontSize: 14, marginTop: 2 },
   go: { backgroundColor: INK, borderRadius: 10, borderCurve: 'continuous' as const, paddingVertical: 7, paddingHorizontal: 12 },
   goText: { fontWeight: '700', fontSize: 14 },
-});
+}));

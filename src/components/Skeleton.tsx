@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View, type DimensionValue } from 'react-native';
-import { colors } from './theme';
+import { colors, themed } from './theme';
 
 function usePulse() {
   const [a] = useState(() => new Animated.Value(0));
@@ -62,7 +62,7 @@ export function SkeletonList({ rows = 4, thumb = true }: { rows?: number; thumb?
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 18, borderCurve: 'continuous', padding: 16, gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-});
+}));

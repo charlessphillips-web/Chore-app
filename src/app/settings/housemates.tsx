@@ -5,7 +5,7 @@ import { BONUS_MAX, giveBonus, makeAdmin, removeMember } from '../../lib/db';
 import { haptics } from '../../lib/haptics';
 import type { Member } from '../../lib/types';
 import { Button, Card, Chip, ChipRow, confirm, ErrorText, Input, Loading, notify, Screen, Subtitle } from '../../components/ui';
-import { colors, space, type } from '../../components/theme';
+import { colors, space, type, themed } from '../../components/theme';
 
 /** Admin: give bonus points, remove housemates or hand over the admin role. */
 export default function Housemates() {
@@ -64,9 +64,9 @@ export default function Housemates() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   actions: { flexDirection: 'row', gap: space.sm, marginTop: space.xs },
-});
+}));
 
 /** Never done a chore, and shares a first name with someone who has, or who joined earlier (the newer one is the spare). */
 function isLikelyDuplicate(

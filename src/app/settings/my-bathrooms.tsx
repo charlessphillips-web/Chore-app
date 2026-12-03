@@ -5,7 +5,7 @@ import { bathroomGroups, bathroomUsers } from '../../lib/chores';
 import { haptics } from '../../lib/haptics';
 import { router } from 'expo-router';
 import { Button, Loading, notify, Screen, Subtitle, Toggle } from '../../components/ui';
-import { colors } from '../../components/theme';
+import { colors, themed } from '../../components/theme';
 
 /** Pick the bathrooms you use. You only get asked to clean those, and share their toilet roll. */
 export default function MyBathrooms() {
@@ -50,9 +50,9 @@ export default function MyBathrooms() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   group: { backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   name: { fontSize: 16, color: colors.text, flex: 1 },
-});
+}));

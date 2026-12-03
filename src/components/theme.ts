@@ -7,8 +7,8 @@
  *   for "you" and the main buttons.
  * Picked once when the app starts (Settings → Appearance).
  */
-import { Appearance } from 'react-native';
-import { readAppearance } from '../lib/appearance';
+import { Appearance, Platform } from 'react-native';
+import { readAppearance, type AppearancePref } from '../lib/appearance';
 
 /** The Rotawise purple. */
 export const PURPLE = '#523C94';
@@ -68,19 +68,31 @@ const LIGHT: typeof DARK = {
 /** Dark mode's purple fade at the top of main screens (top → black). */
 export const TOP_GLOW = ['#33255E', '#241A3C', '#120E19', '#000000'] as const;
 
-export const appearance = readAppearance();
+/*
+ * Live theme. Everything below is updated IN PLACE when the mode changes
+ * (phone switches light/dark, or Settings → Appearance), then the app
+ * repaints without restarting: styles are made with themed() and the root
+ * layout remounts the screens (navigation is kept).
+ */
+const supportsOverride = () => Platform.OS !== 'web' && typeof Appearance.setColorScheme === 'function';
+const phoneIsLight = () => Appearance.getColorScheme() === 'light';
+const lightFor = (pref: AppearancePref) => (pref === 'system' ? phoneIsLight() : pref === 'light');
+
+/** Dark / Light / Match my phone (Settings → Appearance). */
+export let appearance: AppearancePref = readAppearance();
+// Native bits (keyboard, alerts, tab bar glass) follow the app's choice too.
+if (supportsOverride()) Appearance.setColorScheme(appearance === 'system' ? 'unspecified' : appearance);
 /** Is the app in Light mode right now? */
-export const isLight = appearance === 'light' || (appearance === 'system' && Appearance.getColorScheme() === 'light');
+export let isLight = lightFor(appearance);
 
 export const colors = { ...(isLight ? LIGHT : DARK) };
 
 /** Each tab's colour (tab bar, page title): one accent everywhere, so the app reads as one thing. */
-const ACCENT = isLight ? LIGHT.primary : DARK.primary;
-export const tabColors = { home: ACCENT, checks: ACCENT, leaderboard: ACCENT, pay: ACCENT, house: ACCENT, settings: colors.muted };
+export const tabColors = { home: colors.primary, checks: colors.primary, leaderboard: colors.primary, pay: colors.primary, house: colors.primary, settings: colors.muted };
 export type TabName = keyof typeof tabColors;
 
 /** Streak orange. */
-export const streakColor = isLight ? '#C36A00' : '#FFA06B';
+export let streakColor = isLight ? '#C36A00' : '#FFA06B';
 
 /**
  * Colours you can pick for "you" (Settings → Your colour). `hex` is the saved
@@ -96,8 +108,10 @@ export const YOU_COLORS = [
   { name: 'Red', hex: '#FF5C5C', dark: '#FF5C5C', light: '#D63434' },
 ] as const;
 
+let youId: string | null = null;
 /** Set the "you" colour from its id. AppContext calls this, then re-renders everything. */
 export function applyYouColor(hex: string) {
+  youId = hex;
   const c = YOU_COLORS.find((x) => x.hex === hex);
   if (c) colors.you = isLight ? c.light : c.dark;
 }
@@ -156,3 +170,55 @@ export const darkHeader = {
   headerShadowVisible: false,
   contentStyle: { backgroundColor: colors.bg },
 };
+
+// ---------- Switching live ----------
+
+let version = 0;
+const listeners = new Set<(v: number) => void>();
+/** Goes up by one each time the colours change. */
+export const themeVersion = () => version;
+export function onThemeChange(cb: (v: number) => void) {
+  listeners.add(cb);
+  return () => { listeners.delete(cb); };
+}
+
+/** Re-check light/dark (call when the phone's setting changes). */
+export function syncTheme() {
+  const light = lightFor(appearance);
+  if (light === isLight) return;
+  isLight = light;
+  Object.assign(colors, isLight ? LIGHT : DARK);
+  if (youId) applyYouColor(youId);
+  for (const k of Object.keys(tabColors) as TabName[]) tabColors[k] = k === 'settings' ? colors.muted : colors.primary;
+  streakColor = isLight ? '#C36A00' : '#FFA06B';
+  for (const t of Object.values(type)) if ('color' in t) t.color = t === type.small || t === type.label ? colors.muted : colors.text;
+  darkHeader.headerStyle.backgroundColor = colors.bg;
+  darkHeader.headerTintColor = colors.text;
+  darkHeader.contentStyle.backgroundColor = colors.bg;
+  version += 1;
+  listeners.forEach((l) => l(version));
+}
+
+/** Settings → Appearance: switch now, no restart. */
+export function setAppearance(pref: AppearancePref) {
+  appearance = pref;
+  if (supportsOverride()) Appearance.setColorScheme(pref === 'system' ? 'unspecified' : pref);
+  syncTheme();
+  // Same mode as before (e.g. "Match my phone" while the phone is dark): still repaint the ticks.
+  version += 1;
+  listeners.forEach((l) => l(version));
+}
+
+/**
+ * StyleSheet that follows the live theme: `const styles = themed(() => StyleSheet.create({...}))`.
+ * Rebuilt the first time it's read after the mode changes.
+ */
+export function themed<T extends object>(make: () => T): T {
+  let made: T | null = null;
+  let at = -1;
+  const current = () => {
+    if (at !== version || !made) { made = make(); at = version; }
+    return made;
+  };
+  return new Proxy({} as T, { get: (_t, k) => (current() as Record<string | symbol, unknown>)[k] });
+}

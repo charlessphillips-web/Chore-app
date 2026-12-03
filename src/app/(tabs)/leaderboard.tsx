@@ -8,7 +8,7 @@ import { Loading, RowButton, Screen, Section, Title } from '../../components/ui'
 import { router } from 'expo-router';
 import { track } from '../../lib/analytics';
 import { Avatar } from '../../components/Avatar';
-import { colors, radius } from '../../components/theme';
+import { colors, radius, themed } from '../../components/theme';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -90,7 +90,7 @@ export default function Leaderboard() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   periodLine: { fontSize: 14, fontWeight: '500', color: colors.muted },
   periodTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   periodName: { fontSize: 17, fontWeight: '600', color: colors.text },
@@ -111,4 +111,4 @@ const styles = StyleSheet.create({
   next: { fontSize: 12, color: colors.muted },
   score: { width: 72, textAlign: 'right' },
   scoreText: { fontSize: 22, fontWeight: '700', color: colors.text, letterSpacing: -0.5 },
-});
+}));

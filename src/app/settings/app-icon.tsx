@@ -3,7 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { getAppIconName, setAlternateAppIcon, supportsAlternateIcons } from 'expo-alternate-app-icons';
 import { haptics } from '../../lib/haptics';
 import { notify, Screen, Subtitle } from '../../components/ui';
-import { colors } from '../../components/theme';
+import { colors, themed } from '../../components/theme';
 
 /** Purple is the default; the others are alternate icons set up in app.json. */
 const ICONS = [
@@ -64,10 +64,10 @@ export default function AppIconScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 18 },
   item: { width: '31%', alignItems: 'center', gap: 6 },
   ring: { borderWidth: 3, borderColor: 'transparent', borderRadius: 24, borderCurve: 'continuous' as const, padding: 3 },
   icon: { width: 76, height: 76, borderRadius: 18, borderCurve: 'continuous' },
   label: { fontSize: 13, color: colors.muted },
-});
+}));

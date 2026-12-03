@@ -8,7 +8,7 @@ import { addAway, makeAway } from '../lib/away';
 import { toDobString } from '../lib/dob';
 import { haptics } from '../lib/haptics';
 import { ErrorText, Loading, Screen, Subtitle, Title } from '../components/ui';
-import { colors } from '../components/theme';
+import { colors, themed } from '../components/theme';
 
 /** The Away toggle on Home: "When are you back?" in one tap. */
 export default function AwayQuick() {
@@ -73,11 +73,11 @@ export default function AwayQuick() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 18, borderCurve: 'continuous' as const, paddingHorizontal: 16 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 15 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   label: { fontSize: 17, fontWeight: '600', color: colors.text },
   sub: { fontSize: 13, color: colors.muted, marginTop: 2 },
   go: { fontSize: 24, color: colors.muted },
-});
+}));

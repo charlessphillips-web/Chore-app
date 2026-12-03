@@ -17,7 +17,7 @@ import type { ChoreLog } from '../lib/types';
 import { Avatar } from './Avatar';
 import { StatusBadge } from './StatusBadge';
 import { Empty, Icon, notify, timeAgo } from './ui';
-import { colors, soft } from './theme';
+import { colors, soft, themed } from './theme';
 import { Tap } from './Tap';
 import { SkeletonList } from './Skeleton';
 import { Item } from './Motion';
@@ -162,7 +162,7 @@ function FeedItem({ log, me }: { log: ChoreLog; me: { uid: string; username: str
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   rowIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous' as const, padding: 14 },
   more: { alignSelf: 'center', paddingVertical: 10, paddingHorizontal: 18, borderRadius: 999, borderCurve: 'continuous' as const, borderWidth: 1, borderColor: colors.line },
@@ -176,4 +176,4 @@ const styles = StyleSheet.create({
   reactions: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
   chip: { backgroundColor: colors.cardRaised, borderRadius: 10, borderCurve: 'continuous' as const, paddingVertical: 5, paddingHorizontal: 10, borderWidth: 1, borderColor: 'transparent' },
   chipText: { fontSize: 13, color: colors.text },
-});
+}));

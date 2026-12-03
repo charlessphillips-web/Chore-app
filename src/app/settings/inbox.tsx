@@ -3,7 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { setFeedbackDone, watchFeedback, type FeedbackItem } from '../../lib/db';
 import { jpegUri } from '../../lib/photos';
 import { Button, Card, Chip, ChipRow, Empty, ErrorText, Icon, Loading, notify, Screen, timeAgo } from '../../components/ui';
-import { colors, radius, type } from '../../components/theme';
+import { colors, radius, type, themed } from '../../components/theme';
 
 type Filter = 'new' | 'done' | 'all';
 
@@ -88,9 +88,9 @@ function Report({ item }: { item: FeedbackItem }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderRadius: 999, borderCurve: 'continuous' as const, paddingHorizontal: 8, paddingVertical: 2 },
   tagText: { fontSize: 12, fontWeight: '600' },
   shot: { aspectRatio: 9 / 16, borderRadius: radius, borderCurve: 'continuous' as const, overflow: 'hidden', backgroundColor: colors.cardRaised },
-});
+}));

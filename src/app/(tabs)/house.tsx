@@ -15,7 +15,7 @@ import { formatPrice } from '../../lib/money';
 import { Icon, Loading, RowButton, Screen, Section, Title } from '../../components/ui';
 import { Avatar } from '../../components/Avatar';
 import { Tap } from '../../components/Tap';
-import { colors, fonts, soft } from '../../components/theme';
+import { colors, fonts, soft, themed } from '../../components/theme';
 
 /** House: what needs doing today, who's in the house (ranked), bin days, then the activity feed. */
 export default function HouseTab() {
@@ -139,7 +139,7 @@ export default function HouseTab() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   codeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   codeLabel: { fontSize: 14, fontWeight: '500', color: colors.muted },
   code: { fontFamily: fonts.mono, letterSpacing: 2, color: colors.text },
@@ -151,4 +151,4 @@ const styles = StyleSheet.create({
   name: { fontSize: 16, fontWeight: '500', color: colors.text },
   sub: { fontSize: 13, color: colors.muted, marginTop: 1 },
   place: { fontSize: 15, color: colors.muted },
-});
+}));

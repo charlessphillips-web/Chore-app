@@ -14,7 +14,7 @@ import { formatPrice } from '../lib/money';
 import { haptics } from '../lib/haptics';
 import { Icon, notify, Section, timeAgo } from './ui';
 import { Tap } from './Tap';
-import { colors } from './theme';
+import { colors, themed } from './theme';
 
 export function SuppliesSection() {
   const { user, house, members } = useApp();
@@ -129,7 +129,7 @@ function SupplyRow({ supply: s, first }: { supply: Supply; first: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   group: { backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden', marginTop: 8 },
   rowWrap: { paddingVertical: 11, paddingHorizontal: 14, gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -144,4 +144,4 @@ const styles = StyleSheet.create({
   btnText: { fontSize: 13, fontWeight: '700', color: colors.text },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 46 },
   input: { width: 80, backgroundColor: colors.cardRaised, color: colors.text, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7, fontSize: 15 },
-});
+}));
