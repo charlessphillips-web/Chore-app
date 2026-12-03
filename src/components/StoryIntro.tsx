@@ -67,14 +67,31 @@ export function StoryIntro({ onFinish, finishLabel = 'Hold to\nget started', sho
     }),
   );
   const signIn = () => { haptics.tap(); router.push('/sign-in'); };
+  // "Hold to get started": the fill lives behind everything, centred on the button.
+  const { width, height } = useWindowDimensions();
+  const [grow] = useState(() => new Animated.Value(0));
+  const [holding, setHolding] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [centre, setCentre] = useState<{ x: number; y: number } | null>(null);
+  const finish = () => {
+    setFinished(true);
+    if (showWelcome) track('intro_finish');
+    setTimeout(onFinish, 1500);
+  };
   const slideIn = anim.interpolate({ inputRange: [0, 1], outputRange: [28 * dir, 0] });
 
   return (
     <View style={[s.root, noSelect]}>
       <LinearGradient colors={TOP_GLOW} locations={[0, 0.3, 0.72, 1]} style={s.glow} pointerEvents="none" />
+      {last && centre && <HoldFill grow={grow} centre={centre} cover={Math.hypot(width, height) * 2.2} />}
       <SafeAreaView style={{ flex: 1 }}>
         <View style={s.topRow}>
-          {!last && i > 0 ? (
+          {last ? (
+            <View style={s.holdHead}>
+              <Text style={s.holdWord}>ROTAWISE</Text>
+              <Text style={s.holdHint}>{holding ? 'Keep holding' : 'Press and hold'}</Text>
+            </View>
+          ) : i > 0 ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Skip" hitSlop={12}
               onPress={() => { haptics.tap(); if (showWelcome) track('intro_skip'); setDir(1); setI(SLIDES - 1); }}>
               <Text style={s.skip}>Skip</Text>
@@ -106,7 +123,7 @@ export function StoryIntro({ onFinish, finishLabel = 'Hold to\nget started', sho
         </View>
         {last ? (
           <>
-            <HoldButton label={finishLabel} onDone={() => { if (showWelcome) track('intro_finish'); onFinish(); }} />
+            <HoldButton label={finishLabel} grow={grow} onHolding={setHolding} onCentre={setCentre} onDone={finish} />
             {showWelcome && (
               <Pressable accessibilityRole="button" accessibilityLabel="Already have an account? Sign in" onPress={signIn} hitSlop={10} style={s.link}>
                 <Text style={s.linkText}>Already have an account? <Text style={s.linkBold}>Sign in</Text></Text>
@@ -126,6 +143,7 @@ export function StoryIntro({ onFinish, finishLabel = 'Hold to\nget started', sho
           </View>
         )}
       </SafeAreaView>
+      {finished && <Finale />}
     </View>
   );
 }
@@ -278,24 +296,46 @@ function HouseLife() {
   );
 }
 
-const HOLD_MS = 1300;
+const HOLD_MS = 1600;
 /** On the web: no text selection or "Copy" pop-up when holding. */
 const noSelect = (Platform.OS === 'web'
   ? { userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', touchAction: 'none' }
   : {}) as object;
-const SIZE = 132;
+const SIZE = 76;
+/** Where the fill ends up: a lighter Rotawise purple. */
+const FILL_DARK = '#0C0914';
+const FILL_PURPLE = '#6B53B8';
 
 /**
- * Press and hold: Rotawise purple grows out of the circle until it fills the
- * screen, the same purple as the top of Home, so the app picks up where it ends.
+ * The fill behind the screen: a circle grows out of the button like a rising
+ * dome, starting black and turning lighter purple as you hold, the same way the
+ * background fades from black to purple.
  */
-function HoldButton({ label, onDone }: { label: string; onDone: () => void }) {
-  const { width, height } = useWindowDimensions();
-  const [grow] = useState(() => new Animated.Value(0));
+function HoldFill({ grow, centre, cover }: { grow: Animated.Value; centre: { x: number; y: number }; cover: number }) {
+  const scale = grow.interpolate({ inputRange: [0, 0.08, 1], outputRange: [0.001, 1.25, cover / SIZE] });
+  const purple = grow.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 0.1, 1] });
+  const at = { left: centre.x - SIZE / 2, top: centre.y - SIZE / 2 };
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Animated.View style={[s.fillCircle, at, { backgroundColor: FILL_DARK, transform: [{ scale }] }]} />
+      <Animated.View style={[s.fillCircle, at, { backgroundColor: FILL_PURPLE, opacity: purple, transform: [{ scale }] }]} />
+    </View>
+  );
+}
+
+/** Press and hold the small logo button; let go early and the fill sinks back. */
+function HoldButton({ label, grow, onDone, onHolding, onCentre }: {
+  label: string;
+  grow: Animated.Value;
+  onDone: () => void;
+  onHolding: (h: boolean) => void;
+  onCentre: (c: { x: number; y: number }) => void;
+}) {
+  const ref = useRef<React.ComponentRef<typeof View>>(null);
   const anim = useRef<Animated.CompositeAnimation | null>(null);
   const done = useRef(false);
   const ticks = useRef<ReturnType<typeof setInterval> | null>(null);
-  const maxScale = (Math.hypot(width, height) * 2) / SIZE;
+  const [press] = useState(() => new Animated.Value(0));
   const stopTicks = () => {
     if (ticks.current) clearInterval(ticks.current);
     ticks.current = null;
@@ -305,10 +345,12 @@ function HoldButton({ label, onDone }: { label: string; onDone: () => void }) {
   const start = () => {
     if (done.current) return;
     haptics.tap();
+    onHolding(true);
     stopTicks();
-    ticks.current = setInterval(() => haptics.select(), 180);
+    ticks.current = setInterval(() => haptics.select(), 160);
+    Animated.spring(press, { toValue: 1, useNativeDriver: native, speed: 30 }).start();
     anim.current?.stop();
-    anim.current = Animated.timing(grow, { toValue: 1, duration: HOLD_MS, easing: Easing.in(Easing.quad), useNativeDriver: native });
+    anim.current = Animated.timing(grow, { toValue: 1, duration: HOLD_MS, easing: Easing.in(Easing.cubic), useNativeDriver: native });
     anim.current.start(({ finished }) => {
       stopTicks();
       if (finished && !done.current) {
@@ -321,26 +363,48 @@ function HoldButton({ label, onDone }: { label: string; onDone: () => void }) {
   const cancel = () => {
     if (done.current) return;
     stopTicks();
+    onHolding(false);
+    Animated.spring(press, { toValue: 0, useNativeDriver: native }).start();
     anim.current?.stop();
-    anim.current = Animated.timing(grow, { toValue: 0, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: native });
+    anim.current = Animated.timing(grow, { toValue: 0, duration: 320, easing: Easing.out(Easing.quad), useNativeDriver: native });
     anim.current.start();
   };
-  const scale = grow.interpolate({ inputRange: [0, 1], outputRange: [0.001, maxScale] });
 
   return (
     <View style={s.holdWrap}>
-      <Animated.View pointerEvents="none" style={[s.fill, { transform: [{ scale }] }]} />
       <Pressable
+        ref={ref}
+        onLayout={() => ref.current?.measureInWindow((x, y, w, h) => w && onCentre({ x: x + w / 2, y: y + h / 2 }))}
         accessibilityRole="button"
         accessibilityLabel={label.replace('\n', ' ')}
         accessibilityHint="Press and hold"
         onPressIn={start}
         onPressOut={cancel}
         delayLongPress={60_000}
-        style={[s.hold, noSelect]}
+        style={noSelect}
       >
-        <Text selectable={false} style={[s.holdText, noSelect]}>{label}</Text>
+        <Animated.View style={[s.hold, { transform: [{ scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.92] }) }] }]}>
+          <Logo size={40} />
+        </Animated.View>
       </Pressable>
+    </View>
+  );
+}
+
+/** After the hold: the logo pops in with a ring, "Fair chores start now." */
+function Finale() {
+  const pop = useRun(520, 0, Easing.out(Easing.back(1.8)));
+  const ring = useRun(900, 120);
+  const words = useRun(400, 450);
+  return (
+    <View style={[StyleSheet.absoluteFill, s.finale]} pointerEvents="none">
+      <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <Animated.View style={[s.ring, { opacity: ring.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 0.9, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.6] }) }] }]} />
+        <Animated.View style={{ transform: [{ scale: pop }] }}><Logo size={84} /></Animated.View>
+      </View>
+      <Animated.Text style={[s.finaleText, { opacity: words, transform: [{ translateY: words.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
+        Fair chores start now.
+      </Animated.Text>
     </View>
   );
 }
@@ -405,8 +469,13 @@ const s = StyleSheet.create({
   tileName: { fontSize: 14, fontWeight: '600', color: C.text },
   tileSub: { fontSize: 12, color: C.muted, marginTop: 1 },
   // Hold
-  holdWrap: { alignItems: 'center', justifyContent: 'center', paddingBottom: 8, paddingTop: 4 },
-  fill: { position: 'absolute', width: SIZE, height: SIZE, borderRadius: SIZE / 2, backgroundColor: TOP_GLOW[0], top: 4, alignSelf: 'center' },
-  hold: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, borderWidth: 1.5, borderColor: C.peach, alignItems: 'center', justifyContent: 'center', padding: 12 },
-  holdText: { fontSize: 15, fontWeight: '700', textAlign: 'center', lineHeight: 20, color: C.text },
+  holdHead: { flex: 1, alignItems: 'center', gap: 2 },
+  holdWord: { fontFamily: fonts.display, fontSize: 22, color: C.text, letterSpacing: 0.5 },
+  holdHint: { fontSize: 13, color: C.muted },
+  holdWrap: { alignItems: 'center', justifyContent: 'center', paddingVertical: 6 },
+  hold: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  fillCircle: { position: 'absolute', width: SIZE, height: SIZE, borderRadius: SIZE / 2 },
+  finale: { backgroundColor: FILL_PURPLE, alignItems: 'center', justifyContent: 'center', gap: 22 },
+  ring: { position: 'absolute', width: 120, height: 120, borderRadius: 60, borderWidth: 3, borderColor: '#FFFFFF' },
+  finaleText: { fontSize: 26, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.6 },
 });
