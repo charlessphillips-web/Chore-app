@@ -1,6 +1,6 @@
 // First: remembers any error that crashes the app (Settings → tap the version).
 import '../lib/crashLog';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import '../lib/homeAway';
 import '../lib/binsDoneTask';
 import { useEffect, useState } from 'react';
@@ -66,9 +66,13 @@ export default function RootLayout() {
 }
 
 /** Everything before you're in a house (intro, account, joining) is dark, like the intro. */
+const SIGN_UP_SCREENS = ['/', '/welcome', '/create-account', '/sign-in', '/consent', '/onboarding', '/house-setup', '/house-start'];
 function SignUpDark() {
   const { ready, user, profile } = useApp();
-  const signingUp = ready && (!user || !profile?.houseId);
+  const path = usePathname();
+  // Stays dark through the last sign-up screen ("your house is ready"), and only switches on Home,
+  // so the switch never happens in the middle of signing up.
+  const signingUp = ready && (!user || !profile?.houseId || SIGN_UP_SCREENS.includes(path));
   useEffect(() => { setSignUpDark(signingUp); }, [signingUp]);
   return null;
 }
@@ -95,6 +99,7 @@ function Screens() {
         <Stack.Screen name="party/new" options={{ ...modal(), title: '' }} />
         <Stack.Screen name="party/[id]" options={{ ...modal(), title: '' }} />
         <Stack.Screen name="member/[uid]" options={{ ...modal(), title: '' }} />
+        <Stack.Screen name="supply/[id]" options={{ ...modal(), title: '' }} />
         {/* Settings slides in from the right (swipe back to Home). */}
         <Stack.Screen name="settings" options={{ headerShown: false }} />
       </Stack>

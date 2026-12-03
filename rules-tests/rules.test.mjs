@@ -891,11 +891,12 @@ test('bathrooms: you pick your own; toilet roll rota only adds to your own count
 
   const bought = (u, extra = {}) => ({
     status: 'ok', outAt: null, outBy: null, outByName: null, turnUid: null, turnName: null,
-    [`buys.${u}`]: increment(1), last: { uid: u, name: u, at: serverTimestamp(), price: 300 }, [`spent.${u}`]: increment(300), ...extra,
+    [`buys.${u}`]: increment(1), last: { uid: u, name: u, at: serverTimestamp(), price: 300, photo: 'smalljpeg' }, [`spent.${u}`]: increment(300), ...extra,
   });
   await assertFails(updateDoc(ref('alice'), bought('alice', { 'buys.alice': 3 })));
   await assertFails(updateDoc(ref('alice'), bought('alice', { 'buys.sam': 1 })));
   await assertFails(updateDoc(ref('alice'), bought('alice', { 'spent.alice': 9000 })));
+  await assertFails(updateDoc(ref('alice'), bought('alice', { last: { uid: 'alice', name: 'alice', at: serverTimestamp(), price: 300, photo: 'x'.repeat(120000) } })));
   await assertSucceeds(updateDoc(ref('alice'), bought('alice')));
   const d = (await getDoc(ref('sam'))).data();
   assert.equal(d.buys.alice, 1);

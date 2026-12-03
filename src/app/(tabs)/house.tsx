@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { useApp } from '../../context/AppContext';
 import { Feed } from '../../components/Feed';
 import { YourHouseToday } from '../../components/YourHouseToday';
-import { SuppliesSection } from '../../components/SuppliesSection';
 import { awayDaysBetween, tillLabel } from '../../lib/away';
 import { currentStreak, seedStreak } from '../../lib/streak';
 import { WEB_URL } from '../../lib/legal';
@@ -99,7 +98,6 @@ export default function HouseTab() {
         </>
       )}
 
-      <SuppliesSection />
 
 
       <Section right={isAdmin ? (

@@ -466,7 +466,9 @@ service cloud.firestore {
           && request.resource.data.spent.get(me(), 0) is int
           && request.resource.data.spent.get(me(), 0) >= resource.data.spent.get(me(), 0)
           && request.resource.data.spent.get(me(), 0) <= resource.data.spent.get(me(), 0) + 5000
-          && request.resource.data.last.uid == me() && request.resource.data.last.at == request.time;
+          && request.resource.data.last.uid == me() && request.resource.data.last.at == request.time
+          // A photo of what you bought (small JPEG).
+          && request.resource.data.last.get('photo', '') is string && request.resource.data.last.get('photo', '').size() < 100000;
         allow delete: if false;
       }
       function isSupplyOut(houseId) {

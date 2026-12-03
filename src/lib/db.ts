@@ -1222,7 +1222,7 @@ export function watchSupplies(houseId: string, cb: (s: Supply[]) => void, onErro
   return onSnapshot(collection(db, 'houses', houseId, 'supplies'), (snap) => cb(snap.docs.map((s) => {
     const d = s.data();
     const last = d.last && typeof d.last.uid === 'string'
-      ? { uid: d.last.uid, name: d.last.name ?? '', at: ms(d.last.at) ?? Date.now(), price: typeof d.last.price === 'number' ? d.last.price : null }
+      ? { uid: d.last.uid, name: d.last.name ?? '', at: ms(d.last.at) ?? Date.now(), price: typeof d.last.price === 'number' ? d.last.price : null, photo: typeof d.last.photo === 'string' ? d.last.photo : null }
       : null;
     return {
       id: s.id, name: d.name ?? '', group: typeof d.group === 'string' ? d.group : null, status: d.status === 'out' ? 'out' : 'ok',
@@ -1253,15 +1253,16 @@ export async function markSupplyOut(opts: { house: House; me: { uid: string; use
 }
 
 /** "I bought it": counts towards your buys (and what you spent, if you said). */
-export async function markSupplyBought(opts: { houseId: string; me: { uid: string; username: string }; supply: Supply; price: number | null }) {
-  const { houseId, me, supply, price } = opts;
+export async function markSupplyBought(opts: { houseId: string; me: { uid: string; username: string }; supply: Supply; price: number | null; photo: string }) {
+  const { houseId, me, supply, price, photo } = opts;
+  if (!photo) throw new Error('Take a photo of it first.');
   if (price !== null && !(Number.isInteger(price) && price >= 0 && price <= MAX_SUPPLY_PRICE)) throw new Error('That price doesn’t look right.');
   const ref = supplyRef(houseId, supply.id);
   const done = {
     status: 'ok', outAt: null, outBy: null, outByName: null, turnUid: null, turnName: null,
     [`buys.${me.uid}`]: increment(1),
     ...(price ? { [`spent.${me.uid}`]: increment(price) } : {}),
-    last: { uid: me.uid, name: me.username, at: serverTimestamp(), price },
+    last: { uid: me.uid, name: me.username, at: serverTimestamp(), price, photo },
   };
   if (!(await getDoc(ref)).exists()) await setDoc(ref, newSupplyDoc(supply.name, supply.group));
   await updateDoc(ref, done);

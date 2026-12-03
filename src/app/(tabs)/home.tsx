@@ -27,6 +27,8 @@ import { agoShort, isStale, roomOf, ROOM_ORDER, shortName } from '../../lib/room
 import { bathroomGroups, bathroomUsers } from '../../lib/chores';
 import { useInbox } from '../../components/useInbox';
 import { useParties } from '../../components/useParties';
+import { useSupplies } from '../../components/useSupplies';
+import { supplyUsers } from '../../lib/supplies';
 import { HelpedCard } from '../../components/HelpedCard';
 import { canJoin, partyProgress } from '../../lib/party';
 import { Tap } from '../../components/Tap';
@@ -53,6 +55,7 @@ export default function Home() {
   const [peek, setPeek] = useState(false);
   const { unseen } = useInbox();
   const parties = useParties();
+  const supplies = useSupplies();
   const logoRef = useRef<React.ComponentRef<typeof View>>(null);
   const today = new Date();
   const prevKey = house ? previousPeriodKey(today, house.reset) : '';
@@ -122,7 +125,20 @@ export default function Home() {
     }
     return { ...t, label: t.group ? t.name.replace(/ bathroom$/i, '') : shortName(t), sub, warn, mine: !!mine, room: roomOf(t) };
   });
-  const rooms = ROOM_ORDER.map((room) => ({ room, list: tiles.filter((t) => t.room === room) })).filter((r) => r.list.length > 0);
+  // Toilet roll sits with the bathrooms (one per bathroom you use, or one for the house).
+  const rolls = supplies.filter((x) => supplyUsers(x, house.chores, members).includes(user.uid)).map((x) => {
+    const myTurn = x.status === 'out' && x.turnUid === user.uid;
+    const sub = x.status === 'out'
+      ? (myTurn ? 'Your turn to buy' : `${x.turnName}'s turn to buy`)
+      : x.last ? `${x.last.uid === user.uid ? 'You' : x.last.name} · ${agoShort(x.last.at, nowMs)}` : 'Stocked';
+    return {
+      key: `roll:${x.id}`, name: 'Toilet roll', label: 'Toilet roll',
+      // Only say which bathroom when you use more than one.
+      sub: x.group && supplies.filter((y) => y.group && supplyUsers(y, house.chores, members).includes(user.uid)).length > 1 ? `${x.group.replace(/ bathroom$/i, '')} · ${sub}` : sub, warn: x.status === 'out' && !myTurn, mine: myTurn, room: 'Bathrooms' as const, supplyId: x.id, group: undefined as string | undefined,
+    };
+  });
+  const allTiles = [...tiles.map((t) => ({ ...t, supplyId: undefined as string | undefined })), ...rolls];
+  const rooms = ROOM_ORDER.map((room) => ({ room, list: allTiles.filter((t) => t.room === room) })).filter((r) => r.list.length > 0);
   // First week of a new period: show how last period's house stakes ended.
   const prev = previousPeriodKey(now, house.reset);
   const stakesNews = house.stakes && now.getTime() - periodStart(now, house.reset).getTime() < 7 * 24 * 3_600_000
@@ -255,13 +271,14 @@ export default function Home() {
                   accessibilityLabel={`${t.name}${t.sub ? `, ${t.sub}` : ''}`}
                   onPress={() => {
                     haptics.tap();
-                    if (t.group) router.push({ pathname: '/area/[group]', params: { group: t.group } });
+                    if (t.supplyId) router.push({ pathname: '/supply/[id]', params: { id: t.supplyId } });
+                    else if (t.group) router.push({ pathname: '/area/[group]', params: { group: t.group } });
                     else openChore(t.key);
                   }}
                   style={[styles.tile, t.mine && { backgroundColor: colors.you }]}
                 >
                   <View style={[styles.tileIcon, t.mine && { backgroundColor: isLight ? 'rgba(255,255,255,0.16)' : PURPLE }]}>
-                    <ChoreIcon choreKey={t.group ? 'bathroom' : t.key} size={27} centered color={t.mine ? '#FFFFFF' : undefined} />
+                    <ChoreIcon choreKey={t.supplyId ? 'toilet roll' : t.group ? 'bathroom' : t.key} size={27} centered color={t.mine ? '#FFFFFF' : undefined} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.tileText, t.mine && { color: colors.inverse }]} numberOfLines={1}>{t.label}</Text>

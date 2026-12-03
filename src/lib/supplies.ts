@@ -20,7 +20,8 @@ export interface Supply {
   buys: Record<string, number>;
   /** Pence each person has spent on it (only when they said the price). */
   spent: Record<string, number>;
-  last: { uid: string; name: string; at: number; price: number | null } | null;
+  /** Who bought it last, and the photo they took of it (small JPEG, base64). */
+  last: { uid: string; name: string; at: number; price: number | null; photo?: string | null } | null;
 }
 
 export const MAX_SUPPLY_PRICE = 5000;
