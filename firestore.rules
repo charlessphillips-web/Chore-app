@@ -698,9 +698,10 @@ service cloud.firestore {
         // The offerer has paid.
         || (me() == o.fromUid && o.status == 'done' && keys.hasOnly(['paid', 'paidAt', 'closed'])
           && n.paid == true && n.closed == true)
-        // Anyone can close an open offer once its chore is done or no longer needed
-        // (e.g. someone just did it themselves).
-        || (o.status == 'open' && keys.hasOnly(['status', 'closed']) && n.status == 'cancelled' && n.closed == true
+        // Anyone can close an open or agreed offer once its chore is done or no longer needed
+        // (e.g. someone else just did it). The agreed doer's own log marks it 'done' in the
+        // same write, so an 'agreed' offer with a closed request means someone else did it.
+        || (o.status in ['open', 'agreed'] && keys.hasOnly(['status', 'closed']) && n.status == 'cancelled' && n.closed == true
           && getAfter(/databases/$(database)/documents/houses/$(houseId)/requests/$(o.requestId)).data.status != 'open');
     }
 

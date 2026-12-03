@@ -50,10 +50,6 @@ export default function ChoresSettings() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <Subtitle>
-        Switch off chores your house doesn&apos;t need, and set how big each job is: Quick = 1 point, Medium = 2, Big = 3.
-        Changes count from now on.
-      </Subtitle>
       <Card style={{ paddingVertical: space.xs }}>
         {list.map((c, i) => (
           <View key={c.key} style={[styles.row, i < list.length - 1 && styles.divider]}>

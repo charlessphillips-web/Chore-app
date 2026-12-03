@@ -5,7 +5,7 @@ import { setAways } from '../../lib/db';
 import { addAway, awayLabel, currentOrNextAway, endAway, makeAway, type Away } from '../../lib/away';
 import { toDobString } from '../../lib/dob';
 import { haptics } from '../../lib/haptics';
-import { Button, Card, ErrorText, Label, Loading, notify, Screen, Subtitle, Toggle } from '../../components/ui';
+import { Button, Card, ErrorText, Label, Loading, notify, Screen, Toggle } from '../../components/ui';
 import { homeAwaySupported, isHomeAwayOn, turnOffHomeAway, turnOnHomeAway } from '../../lib/homeAway';
 import { DateField } from '../../components/DobPicker';
 import { type, themed } from '../../components/theme';
@@ -71,7 +71,6 @@ export default function AwayScreen() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <Subtitle>Going home, visiting a friend, on holiday? You won&apos;t be asked to do chores, and your fair share shrinks to match the days you&apos;re away. Your housemates can see it.</Subtitle>
 
       {awayNow && current && (
         <Card style={{ gap: 10 }}>

@@ -4,7 +4,7 @@ import { loadDashboard, type DashboardData } from '../../lib/db';
 import { ageBars, countSince, daily, eventTotals, funnel, signupsByWeek, tally, usersCsv, type Bar } from '../../lib/stats';
 import { EVENTS } from '../../lib/analytics';
 import { formatPrice } from '../../lib/money';
-import { Button, ErrorText, Label, Loading, Screen, Subtitle } from '../../components/ui';
+import { Button, ErrorText, Label, Loading, Screen } from '../../components/ui';
 import { colors, type, themed } from '../../components/theme';
 
 const DAY = 86_400_000;
@@ -57,7 +57,6 @@ export default function Dashboard() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <Subtitle>Anonymous totals for the whole app. No names are shown.</Subtitle>
       {data.partial && (
         <Text style={[type.small, { color: colors.warning }]}>
           Some numbers aren&apos;t ready yet: Firebase is still setting them up after an update. Check back in about 10

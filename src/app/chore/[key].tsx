@@ -115,7 +115,7 @@ export default function ChoreScreen() {
       house: house!, members, uid: user!.uid, username: profile!.username,
       chore: chore!, photo, requestId: request?.id ?? null, offer: doingForSomeone,
       note, before: before?.data ?? null,
-      openOffer: offers.find((o) => o.id === request?.id && o.status === 'open') ?? null,
+      openOffer: offers.find((o) => o.id === request?.id && (o.status === 'open' || (o.status === 'agreed' && o.doerUid !== user!.uid))) ?? null,
       with: members.filter((m) => helpers.includes(m.uid)).map((m) => ({ uid: m.uid, username: m.username })),
       party: partyJob && party ? { id: party.id, jobId: partyJob.id, points: partyJob.size } : null,
     })
@@ -191,9 +191,9 @@ export default function ChoreScreen() {
             title={chore.needs}
             subtitle={
               request
-                ? `Already flagged · waiting on ${request.assignedToName}`
+                ? undefined
                 : assignee
-                  ? `We'll ask ${assignee.username} (furthest below their fair share)`
+                  ? `We'll ask ${assignee.username}`
                   : members.length > 1 ? 'Nobody else can be asked right now (away, or don’t use it)' : 'Nobody else in the house yet'
             }
             onPress={() => setStep('needs')}
@@ -351,7 +351,7 @@ export default function ChoreScreen() {
             <Text style={type.heading}>{assignee ? assignee.username : 'Nobody yet'}</Text>
             <Text style={type.small}>
               {assignee
-                ? `${assignee.points ?? assignee.totalCompleted} points this period: furthest below their fair share`
+                ? `${assignee.points ?? assignee.totalCompleted} points this period`
                 : 'Share your house code from the House tab first.'}
             </Text>
           </Card>

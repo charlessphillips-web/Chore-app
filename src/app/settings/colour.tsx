@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useApp } from '../../context/AppContext';
 import { haptics } from '../../lib/haptics';
 import { Avatar } from '../../components/Avatar';
-import { Label, Loading, Screen, Subtitle } from '../../components/ui';
+import { Label, Loading, Screen } from '../../components/ui';
 import { colors, swatch, YOU_COLORS, themed } from '../../components/theme';
 
 /** Pick your "you" colour: your bar, name, points and confetti. Only you see it. */
@@ -14,7 +14,6 @@ export default function ColourScreen() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <Subtitle>Your bar, your name, your points and your confetti. Only you see it: to everyone else you look like everyone else.</Subtitle>
       <View style={styles.card}>
         <View style={styles.swatches}>
           {YOU_COLORS.map((c) => {

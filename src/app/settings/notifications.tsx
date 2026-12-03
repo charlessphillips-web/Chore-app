@@ -5,7 +5,7 @@ import { runNotificationTest, type TestStep } from '../../lib/notifyTest';
 import { setNotifPrefs } from '../../lib/db';
 import { NOTIFY_KINDS, wants, type NotifyKind, type NotifyPrefs } from '../../lib/notifyPrefs';
 import { haptics } from '../../lib/haptics';
-import { Button, Card, ErrorText, ListGroup, ListRow, Loading, Screen, Subtitle, Toggle } from '../../components/ui';
+import { Button, Card, ErrorText, ListGroup, ListRow, Loading, Screen, Toggle } from '../../components/ui';
 import { colors, type } from '../../components/theme';
 
 /** Choose which notifications you get. */
@@ -32,7 +32,6 @@ export default function NotificationSettings() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <Subtitle>Choose what Rotawise tells you about.</Subtitle>
       <Card style={{ gap: 10 }}>
         <Text style={type.body}>Not getting notifications?</Text>
         <Text style={type.small}>Send yourself two test ones. If something&apos;s wrong, this says exactly what.</Text>

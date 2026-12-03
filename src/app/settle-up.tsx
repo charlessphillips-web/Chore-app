@@ -31,7 +31,6 @@ export default function SettleUp() {
         <Subtitle>Nobody owes anybody. Nice.</Subtitle>
       ) : (
         <>
-          <Subtitle>The fewest payments that clear everything. Pay outside Rotawise (cash, Monzo, PayPal), then mark each deal paid.</Subtitle>
           <View style={styles.group}>
             {plan.map((t, i) => (
               <View key={`${t.from}-${t.to}`} style={[styles.row, i > 0 && styles.divider]}>

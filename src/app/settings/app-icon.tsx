@@ -31,7 +31,6 @@ export default function AppIconScreen() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <Subtitle>Pick the icon on your home screen. Only your phone changes.</Subtitle>
       <View style={styles.grid}>
         {ICONS.map((ic) => {
           const on = (current ?? null) === ic.id;

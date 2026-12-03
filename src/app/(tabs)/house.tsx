@@ -12,7 +12,7 @@ import { haptics } from '../../lib/haptics';
 import { useDebts } from '../../components/useDebts';
 import { owedFor } from '../../lib/debts';
 import { formatPrice } from '../../lib/money';
-import { Icon, Loading, RowButton, Screen, Section, Title } from '../../components/ui';
+import { Icon, Loading, Screen, Section, Title } from '../../components/ui';
 import { Avatar } from '../../components/Avatar';
 import { Tap } from '../../components/Tap';
 import { colors, fonts, soft, themed } from '../../components/theme';
@@ -101,12 +101,6 @@ export default function HouseTab() {
 
       <SuppliesSection />
 
-      <Section>Parties</Section>
-      <RowButton
-        icon="sparkles-outline"
-        title="Had a party? Start a clean-up"
-        onPress={() => router.push('/party/new')}
-      />
 
       <Section right={isAdmin ? (
         <Tap scaleTo={0.94} onPress={() => { haptics.tap(); router.push('/settings/bins'); }} accessibilityRole="button" hitSlop={8}>

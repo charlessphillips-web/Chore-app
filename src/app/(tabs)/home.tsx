@@ -236,20 +236,6 @@ export default function Home() {
       {me && me.bathrooms === null && bathroomGroups(house.chores).length > 0 && (
         <RowButton icon="water-outline" highlight title="Which bathrooms do you use?" onPress={() => router.push('/settings/my-bathrooms')} />
       )}
-      {parties.filter((p) => canJoin(p, user.uid) || p.jobs.some((j) => j.by === user.uid && !j.logId)).map((p) => {
-        const pr = partyProgress(p);
-        const mineLeft = p.jobs.filter((j) => j.by === user.uid && !j.logId).length;
-        return (
-          <RowButton
-            key={p.id}
-            icon="sparkles-outline"
-            highlight
-            title={`${p.name}: ${pr.done} of ${pr.total} done`}
-            subtitle={mineLeft ? `You've got ${mineLeft} job${mineLeft > 1 ? 's' : ''} to finish` : `${pr.total - pr.done - pr.claimed} jobs left to claim`}
-            onPress={() => router.push({ pathname: '/party/[id]', params: { id: p.id } })}
-          />
-        );
-      })}
       <HelpedCard />
       <VerifyEmailBanner />
       <GettingStarted />
@@ -299,6 +285,45 @@ export default function Home() {
           <Text style={type.small}>No chores switched on. {isAdmin ? 'Add some below.' : 'The house admin can add some in Settings.'}</Text>
         </>
       )}
+      {/* Party clean-up: its own section under the rooms. */}
+      <Section>Party clean-up</Section>
+      <View style={styles.grid}>
+        {parties.filter((p) => canJoin(p, user.uid) || p.jobs.some((j) => j.by === user.uid)).map((p) => {
+          const pr = partyProgress(p);
+          const mineLeft = p.jobs.filter((j) => j.by === user.uid && !j.logId).length;
+          return (
+            <Tap
+              key={p.id}
+              scaleTo={0.96}
+              accessibilityRole="button"
+              accessibilityLabel={`${p.name}, ${pr.done} of ${pr.total} done`}
+              onPress={() => { haptics.tap(); router.push({ pathname: '/party/[id]', params: { id: p.id } }); }}
+              style={[styles.tile, mineLeft > 0 && { backgroundColor: colors.you }]}
+            >
+              <View style={[styles.tileIcon, mineLeft > 0 && { backgroundColor: isLight ? 'rgba(255,255,255,0.16)' : PURPLE }]}>
+                <Icon name="sparkles-outline" size={17} color={mineLeft > 0 ? '#FFFFFF' : colors.iconFg} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.tileText, mineLeft > 0 && { color: colors.inverse }]} numberOfLines={1}>{p.name}</Text>
+                <Text style={[styles.tileSub, mineLeft > 0 && { color: colors.inverse, opacity: 0.75 }]} numberOfLines={1}>
+                  {mineLeft ? `${mineLeft} job${mineLeft > 1 ? 's' : ''} to finish` : `${pr.done} of ${pr.total} done`}
+                </Text>
+              </View>
+            </Tap>
+          );
+        })}
+        <Tap
+          scaleTo={0.96}
+          accessibilityRole="button"
+          accessibilityLabel="Start a party clean-up"
+          onPress={() => { haptics.tap(); router.push('/party/new'); }}
+          style={styles.tile}
+        >
+          <View style={styles.tileIcon}><Icon name="sparkles-outline" size={17} color={colors.iconFg} /></View>
+          <Text style={[styles.tileText, { flex: 1 }]} numberOfLines={1}>New clean-up</Text>
+        </Tap>
+      </View>
+
       {isAdmin && (
         <View style={[styles.grid, { marginTop: 4 }]}>
           {!tiles.some((t) => t.group) && (

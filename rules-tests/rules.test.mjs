@@ -961,3 +961,21 @@ test('party clean-up: claim one job at a time, hosts only, creator closes', asyn
   await assertSucceeds(updateDoc(ref('alice'), { open: false })); // the admin
   await assertFails(updateDoc(ref('sam'), { 'jobs.hoover.by': 'sam' })); // closed
 });
+
+test('an agreed deal closes when someone else does the chore instead', async () => {
+  await createHouse('alice');
+  await joinHouse('cam');
+  await joinHouse('sam');
+  await needsRequest('cam', 'alice', 'r9');
+  await assertSucceeds(setDoc(offerRef('alice', 'r9'), offerData('alice', 'r9', 300)));
+  // Cam agrees to do it for £3
+  await assertSucceeds(updateDoc(offerRef('cam', 'r9'), { status: 'agreed', doerUid: 'cam', doerName: 'cam', agreedPrice: 300, agreedAt: serverTimestamp(), doerPay: CASH }));
+  // While the chore's still waiting, Sam can't cancel Cam's deal
+  await assertFails(updateDoc(offerRef('sam', 'r9'), { status: 'cancelled', closed: true }));
+  // Sam just does it: the chore closes and so does the deal, in one write
+  const f = db('sam');
+  const b = writeBatch(f);
+  b.update(doc(f, 'houses', 'h1', 'requests', 'r9'), { status: 'done', completedBy: 'sam', completedAt: serverTimestamp() });
+  b.update(doc(f, 'houses', 'h1', 'offers', 'r9'), { status: 'cancelled', closed: true });
+  await assertSucceeds(b.commit());
+});

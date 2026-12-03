@@ -6,7 +6,7 @@ import { createParty } from '../../lib/db';
 import { PARTY_JOBS } from '../../lib/party';
 import { SIZE_NAMES } from '../../lib/chores';
 import { haptics } from '../../lib/haptics';
-import { Button, Chip, ChipRow, ErrorText, Icon, Input, Label, Loading, Screen, Subtitle, Title, Toggle } from '../../components/ui';
+import { Button, Chip, ChipRow, ErrorText, Icon, Input, Label, Loading, Screen, Title, Toggle } from '../../components/ui';
 import { Tap } from '../../components/Tap';
 import { colors, themed } from '../../components/theme';
 
@@ -41,10 +41,6 @@ export default function NewParty() {
   return (
     <Screen edges={['left', 'right']}>
       <Title>Party clean-up</Title>
-      <Subtitle>
-        Pick the jobs. Everyone claims one, does it, and logs it with a photo. Each job has a fixed size, so nobody argues about
-        what it&apos;s worth.
-      </Subtitle>
 
       <Input value={name} onChangeText={setName} maxLength={40} accessibilityLabel="Name" placeholder="e.g. Saturday's party" />
 

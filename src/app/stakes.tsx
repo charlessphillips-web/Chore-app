@@ -42,10 +42,6 @@ export default function Stakes() {
   return (
     <Screen>
       <Title>House stakes</Title>
-      <Subtitle>
-        Optional, just for fun. Suggest a prize and a forfeit, and the whole house votes. You get one vote for each.
-        When the period ends, the top-voted ones count. Ties share it.
-      </Subtitle>
 
       {KINDS.map(({ kind, label, hint, placeholder }) => {
         const list = rankedStakes(stakes, kind, period);

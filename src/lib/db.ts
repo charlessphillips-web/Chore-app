@@ -445,7 +445,7 @@ export async function logChore(opts: {
   note?: string | null;
   /** Optional "before" photo (small base64 JPEG). */
   before?: string | null;
-  /** An open money offer for this chore (closed if you do it yourself). */
+  /** A money offer for this chore that someone else had taken on, or nobody yet (closed if you do it instead). */
   openOffer?: ChoreOffer | null;
   /** Did it with these housemates: the points are shared (see lib/together). */
   with?: { uid: string; username: string }[];
@@ -483,8 +483,10 @@ export async function logChore(opts: {
   if (opts.party) batch.update(doc(db, 'houses', house.id, 'parties', opts.party.id), { [`jobs.${opts.party.jobId}.logId`]: logRef.id, [`jobs.${opts.party.jobId}.by`]: uid, [`jobs.${opts.party.jobId}.byName`]: username });
   batch.set(doc(db, 'houses', house.id, 'photos', logRef.id), { userId: uid, data: photo.full });
   if (offer) batch.update(doc(db, 'houses', house.id, 'offers', offer.id), { status: 'done', logId: logRef.id });
-  // Someone had offered money for this chore but you just did it: their offer closes.
-  if (opts.openOffer && opts.openOffer.status === 'open' && requestId && opts.openOffer.id === requestId) {
+  // Someone had offered money for this chore (maybe someone even agreed to do it) but you just did it:
+  // the deal closes, so nobody's owed money for a chore that's already done.
+  if (opts.openOffer && (opts.openOffer.status === 'open' || (opts.openOffer.status === 'agreed' && opts.openOffer.doerUid !== uid))
+    && requestId && opts.openOffer.id === requestId) {
     batch.update(doc(db, 'houses', house.id, 'offers', opts.openOffer.id), { status: 'cancelled', closed: true });
   }
   {

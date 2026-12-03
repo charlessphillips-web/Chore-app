@@ -48,10 +48,6 @@ export default function BathroomsSettings() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <Subtitle>
-        Add each shared bathroom. Everyone picks the ones they use (Settings → Your bathrooms), and only they get asked to
-        clean it. Private en-suites don&apos;t need adding.
-      </Subtitle>
       <Card style={{ gap: 6 }}>
         <Text style={type.small}>Each bathroom gets these, so people can do a quick bit or the lot:</Text>
         {BATHROOM_TASKS.map((t) => (

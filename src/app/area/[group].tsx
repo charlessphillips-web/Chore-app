@@ -36,7 +36,7 @@ export default function AreaScreen() {
     <Screen edges={['left', 'right']}>
       <Stack.Screen options={{ title: '' }} />
       <Title>{group}</Title>
-      <Subtitle>{who}. Tap what you cleaned, or what needs doing. Only people who use it get asked.</Subtitle>
+      <Subtitle>{who}</Subtitle>
       <View style={styles.card}>
         {tasks.map((c, i) => {
           const pts = choreSize(c);

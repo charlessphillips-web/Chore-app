@@ -260,7 +260,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // 4b. Tidy up: an open money offer whose chore has since been done (or cancelled) closes.
   const staleOffers = allLoadedHouse(current)
-    ? current!.offers.filter((o) => o.status === 'open' && !current!.openRequests.some((r) => r.id === o.id)).map((o) => o.id).join(',')
+    ? current!.offers.filter((o) => (o.status === 'open' || o.status === 'agreed') && !current!.openRequests.some((r) => r.id === o.id)).map((o) => o.id).join(',')
     : '';
   useEffect(() => {
     if (!staleOffers || !houseId) return;

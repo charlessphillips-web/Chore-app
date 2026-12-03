@@ -7,7 +7,7 @@ import { setAways } from '../lib/db';
 import { addAway, makeAway } from '../lib/away';
 import { toDobString } from '../lib/dob';
 import { haptics } from '../lib/haptics';
-import { ErrorText, Loading, Screen, Subtitle, Title } from '../components/ui';
+import { ErrorText, Loading, Screen, Title } from '../components/ui';
 import { colors, themed } from '../components/theme';
 
 /** The Away toggle on Home: "When are you back?" in one tap. */
@@ -47,7 +47,6 @@ export default function AwayQuick() {
     <Screen edges={['left', 'right', 'bottom']}>
       <Stack.Screen options={{ title: '' }} />
       <Title>Going away?</Title>
-      <Subtitle>You won&apos;t be asked to do chores, and your fair share shrinks for the days you&apos;re gone. Your housemates see you&apos;re away.</Subtitle>
       <View style={styles.card}>
         {options.map((o, i) => (
           <Pressable key={o.label} disabled={busy} onPress={() => pick(o.last)} accessibilityRole="button" accessibilityLabel={o.label}

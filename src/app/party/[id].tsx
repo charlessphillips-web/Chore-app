@@ -47,7 +47,6 @@ export default function PartyScreen() {
       <Title>{party.name}</Title>
       <Subtitle>
         {party.hostsOnly ? `Hosts only: ${hostNames.join(', ')}.` : hostNames.length ? `Hosted by ${hostNames.join(', ')}. Anyone can help.` : 'Anyone can help.'}
-        {' '}Claim up to {MAX_CLAIMED} jobs at a time, then log each one with a photo.
       </Subtitle>
 
       <View style={styles.progress}>

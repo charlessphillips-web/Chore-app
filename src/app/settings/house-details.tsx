@@ -102,9 +102,7 @@ export default function HouseDetails() {
       />
 
       <Label>Leaderboard resets</Label>
-      <Subtitle>
-        By default the leaderboard resets every 2 months. Changing it starts a fresh leaderboard for everyone.
-      </Subtitle>
+      <Subtitle>Changing it starts a fresh leaderboard for everyone.</Subtitle>
       <ChipRow>
         {RESET_OPTIONS.map((m) => (
           <Chip
@@ -147,7 +145,6 @@ export default function HouseDetails() {
       </Card>
 
       <Label>Wallpaper</Label>
-      <Subtitle>Shown faintly behind everyone&apos;s Home screen.</Subtitle>
       <View style={{ borderRadius: radius, borderCurve: 'continuous' as const, overflow: 'hidden', aspectRatio: 9 / 12, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' }}>
         {wallpaper ? (
           <Image source={{ uri: wallpaper }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />

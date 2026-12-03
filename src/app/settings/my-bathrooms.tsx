@@ -25,10 +25,6 @@ export default function MyBathrooms() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <Subtitle>
-        Switch on the bathrooms you use. You&apos;ll only be asked to clean those, and you share their toilet roll. Your own en-suite
-        doesn&apos;t count.
-      </Subtitle>
       {groups.length === 0 ? (
         <Subtitle>Your house hasn&apos;t added any shared bathrooms yet.</Subtitle>
       ) : (

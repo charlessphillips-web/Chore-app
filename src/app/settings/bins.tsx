@@ -7,7 +7,7 @@ import { toDobString } from '../../lib/dob';
 import { withBigBins } from '../../lib/chores';
 import { haptics } from '../../lib/haptics';
 import { DateField } from '../../components/DobPicker';
-import { Button, Card, Chip, ChipRow, confirm, ErrorText, Icon, Input, Label, ListGroup, ListRow, Loading, Screen, Subtitle } from '../../components/ui';
+import { Button, Card, Chip, ChipRow, confirm, ErrorText, Icon, Input, Label, ListGroup, ListRow, Loading, Screen } from '../../components/ui';
 import { colors, space, type } from '../../components/theme';
 
 /** Admin: when each bin goes out. Reminders: 8pm, 10pm and 7am on bin night until someone's done it. */
@@ -54,10 +54,6 @@ export default function BinDays() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <Subtitle>
-        Add your bins. On bin night everyone gets a reminder at 8pm, then 10pm and 7am, until someone takes them
-        out (and logs &quot;Taking big bins out&quot;). Check your council&apos;s website for your collection days.
-      </Subtitle>
 
       {house.bins.length > 0 ? (
         <ListGroup>
