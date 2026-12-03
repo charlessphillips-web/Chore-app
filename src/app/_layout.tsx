@@ -12,8 +12,8 @@ import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/spac
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AppProvider } from '../context/AppContext';
-import { colors, darkHeader, isLight, onThemeChange, syncTheme, themeVersion } from '../components/theme';
+import { AppProvider, useApp } from '../context/AppContext';
+import { colors, darkHeader, isLight, onThemeChange, setSignUpDark, syncTheme, themeVersion } from '../components/theme';
 import { NotificationCentre } from '../components/NotificationCentre';
 import { IntroSplash } from '../components/IntroSplash';
 import { CelebrationHost } from '../components/Celebration';
@@ -57,11 +57,20 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AppProvider>
         {/* Remounted (key) when the colours change, so every screen repaints. Navigation is kept. */}
+        <SignUpDark />
         <Screens key={v} />
         <IntroSplash />
       </AppProvider>
     </SafeAreaProvider>
   );
+}
+
+/** Everything before you're in a house (intro, account, joining) is dark, like the intro. */
+function SignUpDark() {
+  const { ready, user, profile } = useApp();
+  const signingUp = ready && (!user || !profile?.houseId);
+  useEffect(() => { setSignUpDark(signingUp); }, [signingUp]);
+  return null;
 }
 
 function Screens() {

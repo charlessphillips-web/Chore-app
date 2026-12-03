@@ -76,7 +76,9 @@ export const TOP_GLOW = ['#33255E', '#241A3C', '#120E19', '#000000'] as const;
  */
 const supportsOverride = () => Platform.OS !== 'web' && typeof Appearance.setColorScheme === 'function';
 const phoneIsLight = () => Appearance.getColorScheme() === 'light';
-const lightFor = (pref: AppearancePref) => (pref === 'system' ? phoneIsLight() : pref === 'light');
+/** Sign-up (intro, account, joining a house) is always dark, so it looks the same for everyone. */
+let signUpDark = false;
+const lightFor = (pref: AppearancePref) => !signUpDark && (pref === 'system' ? phoneIsLight() : pref === 'light');
 
 /** Dark / Light / Match my phone (Settings → Appearance). */
 export let appearance: AppearancePref = readAppearance();
@@ -197,6 +199,13 @@ export function syncTheme() {
   darkHeader.contentStyle.backgroundColor = colors.bg;
   version += 1;
   listeners.forEach((l) => l(version));
+}
+
+/** Dark while someone's signing up (not in a house yet); their own choice once they're in. */
+export function setSignUpDark(on: boolean) {
+  if (signUpDark === on) return;
+  signUpDark = on;
+  syncTheme();
 }
 
 /** Settings → Appearance: switch now, no restart. */

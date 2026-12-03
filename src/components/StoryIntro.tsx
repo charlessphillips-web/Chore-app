@@ -1,60 +1,56 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { haptics } from '../lib/haptics';
 import { track } from '../lib/analytics';
-import { Button, Icon, Logo } from './ui';
-import { colors, space, themed } from './theme';
-
-type IconName = React.ComponentProps<typeof Icon>['name'];
-
-const STEPS: { icon: IconName; title: string; body: string }[] = [
-  { icon: 'pie-chart-outline', title: 'Everyone does\ntheir fair share.', body: 'In a house of 4, your fair share is 25% of the chores. Rotawise shows everyone how close they are, so nobody carries the house.' },
-  { icon: 'notifications-outline', title: 'Whose turn?\nRotawise knows.', body: 'Bins full? Flag it, and Rotawise asks whoever is furthest below their fair share: "Bins are full! It\'s your turn."' },
-  { icon: 'camera-outline', title: 'Done a chore?\nLog it.', body: 'Tap the chore and snap a photo. Quick jobs are worth 1 point, medium 2, big 3, so cleaning the oven counts for more than the bins.' },
-  { icon: 'checkmark-done-outline', title: 'Check each\nother.', body: 'Two housemates check every photo. Not done properly? Anyone can send it back to redo.' },
-  { icon: 'trash-outline', title: 'Never miss\nbin day.', body: 'Add your bin days once, and everyone is reminded on bin night until someone takes them out.' },
-  { icon: 'trophy-outline', title: 'Play for\nstakes.', body: 'Optional: your house votes on a prize for whoever does the most, and a forfeit for whoever does the least. Loser cooks the roast.' },
-  { icon: 'wallet-outline', title: 'No time?\nPay to skip.', body: 'Offer your chore to a housemate for money. They do it, you pay them, and the points move to you.' },
-];
-
-const native = Platform.OS !== 'web';
+import { Icon, Logo } from './ui';
+import { fonts, TOP_GLOW } from './theme';
 
 /**
- * Short intro: one step per screen with dots, a Next button and swiping.
- * The last screen has a "hold to get started" button whose circle grows to
- * fill the screen.
+ * The intro: always dark (whatever the phone's mode), each slide shows a real
+ * bit of Rotawise with one short line. Swipe or tap Next; Skip jumps to the
+ * end. The last slide is "hold to get started": the circle grows until the
+ * whole screen is the purple from the top of Home.
  */
+
+// Fixed dark colours, so the intro looks the same in Light mode.
+const C = {
+  bg: '#000000', text: '#F1EDF7', muted: '#9C93AB', card: '#16121C', raised: '#211A2C', iconBg: '#24212A',
+  peach: '#FFB38A', peachText: '#1E1424', green: '#8FD9A8', greenBg: '#173324', line: '#2A2236', flame: '#FFA06B',
+};
+const native = Platform.OS !== 'web';
+const SLIDES = 5;
+type Mdi = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+
 export function StoryIntro({ onFinish, finishLabel = 'Hold to\nget started', showWelcome = true }: {
   onFinish: () => void;
   finishLabel?: string;
-  /** First screen is the Rotawise logo and name. */
+  /** First slide is the ROTAWISE welcome (off when re-reading it from Settings). */
   showWelcome?: boolean;
 }) {
-  const slides = (showWelcome ? 1 : 0) + STEPS.length;
-  const [i, setI] = useState(0);
+  const first = showWelcome ? 0 : 1;
+  const [i, setI] = useState(first);
   const [dir, setDir] = useState(1);
   const [anim] = useState(() => new Animated.Value(1));
-  const last = i === slides - 1;
-  // Count new visitors starting the intro (not people re-reading it from Settings).
+  const last = i === SLIDES - 1;
   useEffect(() => {
     if (showWelcome) track('intro_start');
   }, [showWelcome]);
-
   useEffect(() => {
     anim.setValue(0);
-    Animated.timing(anim, { toValue: 1, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: native }).start();
+    Animated.timing(anim, { toValue: 1, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: native }).start();
   }, [i, anim]);
 
   const go = (d: number) => {
-    const n = Math.max(0, Math.min(slides - 1, i + d));
+    const n = Math.max(first, Math.min(SLIDES - 1, i + d));
     if (n === i) return;
     haptics.select();
     setDir(d);
     setI(n);
   };
-  // Swipe left / right.
   const goRef = useRef(go);
   useEffect(() => {
     goRef.current = go;
@@ -70,73 +66,215 @@ export function StoryIntro({ onFinish, finishLabel = 'Hold to\nget started', sho
       },
     }),
   );
-
-  const signIn = () => {
-    haptics.tap();
-    router.push('/sign-in');
-  };
-  const stepIndex = showWelcome ? i - 1 : i;
-  const step = stepIndex >= 0 ? STEPS[stepIndex] : null;
+  const signIn = () => { haptics.tap(); router.push('/sign-in'); };
   const slideIn = anim.interpolate({ inputRange: [0, 1], outputRange: [28 * dir, 0] });
 
   return (
-    <SafeAreaView style={[styles.root, noSelect]}>
-      <View style={styles.topRow}>
-        <View />
-        {!last ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Skip" onPress={() => { haptics.tap(); if (showWelcome) track('intro_skip'); setDir(1); setI(slides - 1); }} hitSlop={12}>
-            <Text style={styles.skip}>Skip</Text>
-          </Pressable>
-        ) : <View />}
-      </View>
+    <View style={[s.root, noSelect]}>
+      <LinearGradient colors={TOP_GLOW} locations={[0, 0.3, 0.72, 1]} style={s.glow} pointerEvents="none" />
+      <SafeAreaView style={{ flex: 1 }}>
+        <View style={s.topRow}>
+          {!last && i > 0 ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Skip" hitSlop={12}
+              onPress={() => { haptics.tap(); if (showWelcome) track('intro_skip'); setDir(1); setI(SLIDES - 1); }}>
+              <Text style={s.skip}>Skip</Text>
+            </Pressable>
+          ) : null}
+        </View>
 
-      <View style={{ flex: 1 }} {...swipe.panHandlers}>
-        <Animated.View style={[styles.body, { opacity: anim, transform: [{ translateX: slideIn }] }]}>
-          {step ? (
-            <>
-              <View style={styles.tile}>
-                <Icon name={step.icon} size={40} color={colors.text} />
-              </View>
-              <Text style={styles.title}>{step.title}</Text>
-              <Text style={styles.text}>{step.body}</Text>
-            </>
-          ) : (
-            <>
-              <Logo size={96} />
-              <Text style={styles.title}>Rotawise</Text>
-              <Text style={styles.text}>Your house, fairly shared.</Text>
-            </>
-          )}
-        </Animated.View>
-      </View>
+        <View style={{ flex: 1 }} {...swipe.panHandlers}>
+          <Animated.View key={i} style={[s.body, { opacity: anim, transform: [{ translateX: slideIn }] }]}>
+            {i === 0 ? <Welcome /> : (
+              <>
+                <View style={s.stage}>
+                  {i === 1 && <WhoseTurn />}
+                  {i === 2 && <SnapCheck />}
+                  {i === 3 && <FairShare />}
+                  {i === 4 && <HouseLife />}
+                </View>
+                <Text style={s.title}>{TITLES[i]}</Text>
+                <Text style={s.line}>{LINES[i]}</Text>
+              </>
+            )}
+          </Animated.View>
+        </View>
 
-      <View style={styles.dots} accessibilityLabel={`Step ${i + 1} of ${slides}`}>
-        {Array.from({ length: slides }, (_, n) => (
-          <View key={n} style={[styles.dot, n === i && styles.dotOn]} />
+        <View style={s.dots} accessibilityLabel={`Step ${i + 1} of ${SLIDES}`}>
+          {Array.from({ length: SLIDES - first }, (_, n) => (
+            <View key={n} style={[s.dot, n + first === i && s.dotOn]} />
+          ))}
+        </View>
+        {last ? (
+          <>
+            <HoldButton label={finishLabel} onDone={() => { if (showWelcome) track('intro_finish'); onFinish(); }} />
+            {showWelcome && (
+              <Pressable accessibilityRole="button" accessibilityLabel="Already have an account? Sign in" onPress={signIn} hitSlop={10} style={s.link}>
+                <Text style={s.linkText}>Already have an account? <Text style={s.linkBold}>Sign in</Text></Text>
+              </Pressable>
+            )}
+          </>
+        ) : (
+          <View style={s.footer}>
+            <Pressable accessibilityRole="button" onPress={() => go(1)} style={({ pressed }) => [s.btn, pressed && { opacity: 0.9 }]}>
+              <Text style={s.btnText}>{i === 0 ? 'Get started' : 'Next'}</Text>
+            </Pressable>
+            {i === 0 && showWelcome ? (
+              <Pressable accessibilityRole="button" onPress={signIn} hitSlop={8} style={s.link}>
+                <Text style={s.linkText}>I already have an account</Text>
+              </Pressable>
+            ) : <View style={s.linkSpace} />}
+          </View>
+        )}
+      </SafeAreaView>
+    </View>
+  );
+}
+
+const TITLES: Record<number, string> = {
+  1: 'Whose turn?\nRotawise knows.',
+  2: 'Snap it.\nThey check it.',
+  3: 'Do your share.',
+  4: 'And the rest of\nhouse life.',
+};
+const LINES: Record<number, string> = {
+  1: 'Flag a chore and whoever’s done the least gets the notification.',
+  2: 'Every chore gets a photo, so nobody fakes it.',
+  3: 'See who’s carrying the house, and who isn’t.',
+  4: 'Bins, toilet roll, parties and who owes who.',
+};
+
+/** Starts at 0 and runs 0 → 1 once, after `delay` ms (for the little demos). */
+function useRun(duration: number, delay = 350, easing = Easing.out(Easing.cubic)) {
+  const [v] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const a = Animated.timing(v, { toValue: 1, duration, delay, easing, useNativeDriver: native });
+    a.start();
+    return () => a.stop();
+  }, [v, duration, delay, easing]);
+  return v;
+}
+
+function Welcome() {
+  return (
+    <View style={{ alignItems: 'center', gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Logo size={44} />
+        <Text style={s.wordmark}>ROTAWISE</Text>
+      </View>
+      <Text style={s.tagline}>Fair chores. No arguments.</Text>
+    </View>
+  );
+}
+
+/** Slide 2: the table, then a notification drops in for whoever's lowest. */
+function WhoseTurn() {
+  const drop = useRun(520, 700, Easing.out(Easing.back(1.4)));
+  const glow = useRun(400, 450);
+  const people = [
+    { name: 'Fillip', pts: 21, share: 0.9 },
+    { name: 'You', pts: 14, share: 0.6 },
+    { name: 'Sam', pts: 6, share: 0.25, low: true },
+  ];
+  return (
+    <View style={{ width: '100%' }}>
+      <Animated.View style={[s.notif, { opacity: drop, transform: [{ translateY: drop.interpolate({ inputRange: [0, 1], outputRange: [-36, 0] }) }] }]}>
+        <Logo size={30} />
+        <View style={{ flex: 1 }}>
+          <Text style={s.notifTop}>ROTAWISE <Text style={{ color: C.muted, fontWeight: '400' }}>· now</Text></Text>
+          <Text style={s.notifText}>Sam, your turn: bins are full</Text>
+        </View>
+      </Animated.View>
+      <View style={s.panel}>
+        {people.map((p, n) => (
+          <View key={p.name} style={[s.person, n > 0 && s.divider]}>
+            <View style={s.initial}><Text style={s.initialText}>{p.name[0]}</Text></View>
+            <View style={{ flex: 1, gap: 6 }}>
+              <Text style={s.personName}>{p.name}</Text>
+              <View style={s.track}><View style={[s.trackFill, { width: `${p.share * 100}%`, backgroundColor: p.low ? C.peach : C.muted }]} /></View>
+            </View>
+            <Text style={s.pts}>{p.pts}</Text>
+            {p.low && <Animated.View style={[s.lowRing, { opacity: glow }]} pointerEvents="none" />}
+          </View>
         ))}
       </View>
-      {last ? (
-        <>
-          <HoldButton label={finishLabel} onDone={() => { if (showWelcome) track('intro_finish'); onFinish(); }} />
-          {showWelcome && (
-            <Pressable accessibilityRole="button" accessibilityLabel="Already have an account? Sign in" onPress={signIn} hitSlop={10} style={styles.signInLink}>
-              <Text style={styles.backText}>Already have an account? <Text style={styles.signInText}>Sign in</Text></Text>
-            </Pressable>
-          )}
-        </>
-      ) : (
-        <View style={styles.footer}>
-          <Button title="Next" onPress={() => go(1)} />
-          {i === 0 && showWelcome ? (
-            <Button title="I already have an account" variant="secondary" onPress={signIn} />
-          ) : i > 0 ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => go(-1)} hitSlop={10} style={styles.back}>
-              <Text style={styles.backText}>Back</Text>
-            </Pressable>
-          ) : <View style={styles.back} />}
+    </View>
+  );
+}
+
+/** Slide 3: a chore photo, then "Looks good" taps itself and goes green. */
+function SnapCheck() {
+  const tap = useRun(260, 1100);
+  return (
+    <View style={{ width: '100%', gap: 10 }}>
+      <View style={s.photo}>
+        <LinearGradient colors={['#5B5560', '#2E2833']} style={StyleSheet.absoluteFill} />
+        <MaterialCommunityIcons name="vacuum-outline" size={64} color="rgba(255,255,255,0.35)" />
+        <LinearGradient colors={['transparent', 'rgba(0,0,0,0.6)']} style={s.photoShade} />
+        <View style={s.photoText}>
+          <Text style={s.photoTitle}>Hoovering</Text>
+          <Text style={s.photoSub}>Fillip · 2h ago</Text>
         </View>
-      )}
-    </SafeAreaView>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={[s.pill, { backgroundColor: C.raised }]}>
+          <Icon name="arrow-undo" size={15} color={C.text} />
+          <Text style={[s.pillText, { color: C.text }]}>Send back</Text>
+        </View>
+        <Animated.View style={[s.pill, { backgroundColor: C.raised, transform: [{ scale: tap.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0.94, 1] }) }] }]}>
+          <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: C.greenBg, borderRadius: 22, opacity: tap }]} />
+          <Icon name="checkmark" size={16} color={C.green} />
+          <Text style={[s.pillText, { color: C.green }]}>Looks good</Text>
+        </Animated.View>
+      </View>
+    </View>
+  );
+}
+
+/** Slide 4: your share fills up to just past the fair-share line. */
+function FairShare() {
+  const fill = useRun(900, 300);
+  return (
+    <View style={{ width: '100%', gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+        <Text style={s.big}>28%</Text>
+        <Text style={s.bigSub}>of chores so far</Text>
+      </View>
+      <View style={s.bar}>
+        <Animated.View style={[s.barFill, { transform: [{ scaleX: fill }] }]} />
+        <View style={s.fairMark} />
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={s.meta}>Fair share 25%</Text>
+        <Text style={[s.meta, { color: C.flame, fontWeight: '700' }]}>3-week streak</Text>
+      </View>
+    </View>
+  );
+}
+
+/** Slide 5: the other things Rotawise sorts, popping in one by one. */
+function HouseLife() {
+  const items: { icon: Mdi; name: string; sub: string }[] = [
+    { icon: 'trash-can-outline', name: 'Bin night', sub: 'Reminders till done' },
+    { icon: 'paper-roll-outline', name: 'Toilet roll', sub: 'Your turn to buy' },
+    { icon: 'party-popper', name: 'Party clean-up', sub: '4 of 10 done' },
+    { icon: 'cash-multiple', name: 'Settle up', sub: '2 payments' },
+  ];
+  const pop = useRun(700, 200);
+  return (
+    <View style={s.grid}>
+      {items.map((t, n) => {
+        const o = pop.interpolate({ inputRange: [n * 0.18, n * 0.18 + 0.4, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' });
+        return (
+          <Animated.View key={t.name} style={[s.tile, { opacity: o, transform: [{ translateY: o.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }]}>
+            <View style={s.tileIcon}><MaterialCommunityIcons name={t.icon} size={17} color={C.text} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.tileName} numberOfLines={1}>{t.name}</Text>
+              <Text style={s.tileSub} numberOfLines={1}>{t.sub}</Text>
+            </View>
+          </Animated.View>
+        );
+      })}
+    </View>
   );
 }
 
@@ -147,16 +285,17 @@ const noSelect = (Platform.OS === 'web'
   : {}) as object;
 const SIZE = 132;
 
-/** Press and hold: a white circle grows from the button until it fills the screen. */
+/**
+ * Press and hold: Rotawise purple grows out of the circle until it fills the
+ * screen, the same purple as the top of Home, so the app picks up where it ends.
+ */
 function HoldButton({ label, onDone }: { label: string; onDone: () => void }) {
   const { width, height } = useWindowDimensions();
   const [grow] = useState(() => new Animated.Value(0));
   const anim = useRef<Animated.CompositeAnimation | null>(null);
   const done = useRef(false);
   const ticks = useRef<ReturnType<typeof setInterval> | null>(null);
-  // Big enough to cover the screen from the button's centre.
   const maxScale = (Math.hypot(width, height) * 2) / SIZE;
-
   const stopTicks = () => {
     if (ticks.current) clearInterval(ticks.current);
     ticks.current = null;
@@ -186,50 +325,88 @@ function HoldButton({ label, onDone }: { label: string; onDone: () => void }) {
     anim.current = Animated.timing(grow, { toValue: 0, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: native });
     anim.current.start();
   };
-
   const scale = grow.interpolate({ inputRange: [0, 1], outputRange: [0.001, maxScale] });
-  const textColor = grow.interpolate({ inputRange: [0, 0.05, 0.06, 1], outputRange: [colors.text, colors.text, colors.inverse, colors.inverse] });
 
   return (
-    <View style={styles.holdWrap}>
-      <Animated.View pointerEvents="none" style={[styles.fill, { transform: [{ scale }] }]} />
+    <View style={s.holdWrap}>
+      <Animated.View pointerEvents="none" style={[s.fill, { transform: [{ scale }] }]} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label.replace('\n', ' ')}
         accessibilityHint="Press and hold"
         onPressIn={start}
         onPressOut={cancel}
-        // Never treat the hold as a long-press (that would cancel it).
         delayLongPress={60_000}
-        style={[styles.hold, noSelect]}
+        style={[s.hold, noSelect]}
       >
-        <Animated.Text selectable={false} style={[styles.holdText, noSelect, { color: textColor }]}>{label}</Animated.Text>
+        <Text selectable={false} style={[s.holdText, noSelect]}>{label}</Text>
       </Pressable>
     </View>
   );
 }
 
-const styles = themed(() => StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.lg, paddingTop: space.md, minHeight: 40 },
-  skip: { fontSize: 16, color: colors.muted, fontWeight: '500' },
-  body: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: space.xl, gap: space.md },
-  tile: { width: 104, height: 104, borderRadius: 30, borderCurve: 'continuous' as const, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', marginBottom: space.md },
-  title: { fontSize: 32, fontWeight: '700', color: colors.text, letterSpacing: -1, textAlign: 'center', lineHeight: 37 },
-  text: { fontSize: 17, lineHeight: 25, color: colors.muted, textAlign: 'center', maxWidth: 340 },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingBottom: space.lg },
-  dot: { width: 7, height: 7, borderRadius: 4, borderCurve: 'continuous' as const, backgroundColor: colors.line },
-  dotOn: { width: 22, backgroundColor: colors.text },
-  footer: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.sm },
-  back: { alignSelf: 'center', paddingVertical: 10, minHeight: 40 },
-  backText: { fontSize: 15, color: colors.muted },
-  signInLink: { alignSelf: 'center', paddingBottom: space.lg, paddingTop: 4 },
-  signInText: { color: colors.text, fontWeight: '600', textDecorationLine: 'underline' },
-  holdWrap: { alignItems: 'center', justifyContent: 'center', paddingBottom: space.lg, paddingTop: space.xs },
-  fill: { position: 'absolute', width: SIZE, height: SIZE, borderRadius: SIZE / 2, borderCurve: 'continuous' as const, backgroundColor: colors.text, top: space.xs, alignSelf: 'center' },
-  hold: {
-    width: SIZE, height: SIZE, borderRadius: SIZE / 2, borderCurve: 'continuous' as const, borderWidth: 1, borderColor: colors.text,
-    alignItems: 'center', justifyContent: 'center', padding: 12,
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: C.bg },
+  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: 560 },
+  topRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 24, paddingTop: 12, minHeight: 40 },
+  skip: { fontSize: 16, color: C.muted, fontWeight: '500' },
+  body: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 24, paddingBottom: 12 },
+  stage: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  title: { fontSize: 34, fontWeight: '800', color: C.text, letterSpacing: -1, lineHeight: 38 },
+  line: { fontSize: 17, lineHeight: 23, color: C.muted, marginTop: 8 },
+  wordmark: { fontFamily: fonts.display, fontSize: 54, color: C.text, letterSpacing: 0.5, includeFontPadding: false },
+  tagline: { fontSize: 18, color: C.muted },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 7, paddingVertical: 16 },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.line },
+  dotOn: { width: 22, backgroundColor: C.text },
+  footer: { paddingHorizontal: 24, paddingBottom: 8 },
+  btn: { height: 54, borderRadius: 27, borderCurve: 'continuous', backgroundColor: C.peach, alignItems: 'center', justifyContent: 'center' },
+  btnText: { fontSize: 17, fontWeight: '700', color: C.peachText },
+  link: { alignSelf: 'center', paddingVertical: 14 },
+  linkSpace: { height: 48 },
+  linkText: { fontSize: 15, color: C.muted },
+  linkBold: { color: C.text, fontWeight: '600', textDecorationLine: 'underline' },
+  // Slide 2
+  notif: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 18, borderCurve: 'continuous',
+    backgroundColor: 'rgba(60,52,74,0.92)', marginBottom: 14,
   },
-  holdText: { fontSize: 14, fontWeight: '600', textAlign: 'center', lineHeight: 19 },
-}));
+  notifTop: { fontSize: 12, fontWeight: '700', color: C.text, letterSpacing: 0.3 },
+  notifText: { fontSize: 15, fontWeight: '600', color: C.text, marginTop: 1 },
+  panel: { backgroundColor: C.card, borderRadius: 18, borderCurve: 'continuous', overflow: 'hidden' },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
+  initial: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' },
+  initialText: { color: C.text, fontWeight: '700' },
+  personName: { fontSize: 15, fontWeight: '600', color: C.text },
+  track: { height: 5, borderRadius: 3, backgroundColor: C.line, overflow: 'hidden' },
+  trackFill: { height: '100%', borderRadius: 3 },
+  pts: { fontSize: 15, fontWeight: '700', color: C.text, width: 26, textAlign: 'right' },
+  lowRing: { position: 'absolute', top: 4, bottom: 4, left: 4, right: 4, borderRadius: 14, borderWidth: 1.5, borderColor: C.peach },
+  // Slide 3
+  photo: { height: 220, borderRadius: 20, borderCurve: 'continuous', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  photoShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 90 },
+  photoText: { position: 'absolute', left: 14, bottom: 12 },
+  photoTitle: { color: '#fff', fontSize: 18, fontWeight: '700' },
+  photoSub: { color: 'rgba(255,255,255,0.85)', fontSize: 13, marginTop: 1 },
+  pill: { flex: 1, height: 44, borderRadius: 22, borderCurve: 'continuous', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, overflow: 'hidden' },
+  pillText: { fontSize: 15, fontWeight: '700' },
+  // Slide 4
+  big: { fontSize: 64, fontWeight: '800', color: C.text, letterSpacing: -2.5, lineHeight: 70 },
+  bigSub: { fontSize: 17, color: C.muted },
+  bar: { height: 7, borderRadius: 4, backgroundColor: C.line, justifyContent: 'center' },
+  barFill: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '62%', borderRadius: 4, backgroundColor: C.peach, transformOrigin: 'left' },
+  fairMark: { position: 'absolute', left: '55%', width: 2, height: 16, borderRadius: 1, backgroundColor: C.text },
+  meta: { fontSize: 14, color: C.muted },
+  // Slide 5
+  grid: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
+  tile: { width: '48.8%', height: 58, borderRadius: 16, borderCurve: 'continuous', backgroundColor: C.card, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 10 },
+  tileIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.iconBg, alignItems: 'center', justifyContent: 'center' },
+  tileName: { fontSize: 14, fontWeight: '600', color: C.text },
+  tileSub: { fontSize: 12, color: C.muted, marginTop: 1 },
+  // Hold
+  holdWrap: { alignItems: 'center', justifyContent: 'center', paddingBottom: 8, paddingTop: 4 },
+  fill: { position: 'absolute', width: SIZE, height: SIZE, borderRadius: SIZE / 2, backgroundColor: TOP_GLOW[0], top: 4, alignSelf: 'center' },
+  hold: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, borderWidth: 1.5, borderColor: C.peach, alignItems: 'center', justifyContent: 'center', padding: 12 },
+  holdText: { fontSize: 15, fontWeight: '700', textAlign: 'center', lineHeight: 20, color: C.text },
+});
