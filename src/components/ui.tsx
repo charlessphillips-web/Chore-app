@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, fonts, isLight, radius, soft, space, TOP_GLOW, type, themed } from './theme';
 import { haptics } from '../lib/haptics';
@@ -67,6 +68,23 @@ export function Screen({
     <ImageBackground source={{ uri: background }} style={styles.root} imageStyle={{ opacity: 0.28 }} resizeMode="cover">
       {content}
     </ImageBackground>
+  );
+}
+
+/** "‹ Back" at the top left of a page (the iPhone spot for it). `onPress` defaults to going back, or Home. */
+export function BackLink({ label = 'Back', onPress }: { label?: string; onPress?: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label === 'Back' ? 'Back' : `Back to ${label}`} hitSlop={12}
+      onPress={() => {
+        haptics.tap();
+        if (onPress) onPress();
+        else if (router.canGoBack()) router.back();
+        else router.replace('/home');
+      }}
+      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', marginLeft: -6 }, pressed && { opacity: 0.6 }]}>
+      <Ionicons name="chevron-back" size={24} color={colors.text} />
+      <Text style={{ color: colors.text, fontSize: 16, fontWeight: '500' }}>{label}</Text>
+    </Pressable>
   );
 }
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Circle } from 'react-native-svg';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { haptics } from '../lib/haptics';
@@ -25,8 +26,10 @@ const native = Platform.OS !== 'web';
 const SLIDES = 5;
 type Mdi = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
-export function StoryIntro({ onFinish, finishLabel = 'Hold to\nget started', showWelcome = true }: {
+export function StoryIntro({ onFinish, onClose, finishLabel = 'Hold to\nget started', showWelcome = true }: {
   onFinish: () => void;
+  /** Shows a close (X) at the top left, e.g. when re-reading it from Settings. */
+  onClose?: () => void;
   finishLabel?: string;
   /** First slide is the ROTAWISE welcome (off when re-reading it from Settings). */
   showWelcome?: boolean;
@@ -70,7 +73,6 @@ export function StoryIntro({ onFinish, finishLabel = 'Hold to\nget started', sho
   // "Hold to get started": the fill lives behind everything, centred on the button.
   const { width, height } = useWindowDimensions();
   const [grow] = useState(() => new Animated.Value(0));
-  const [holding, setHolding] = useState(false);
   const [finished, setFinished] = useState(false);
   const [centre, setCentre] = useState<{ x: number; y: number } | null>(null);
   const finish = () => {
@@ -86,10 +88,15 @@ export function StoryIntro({ onFinish, finishLabel = 'Hold to\nget started', sho
       {last && centre && <HoldFill grow={grow} centre={centre} cover={Math.hypot(width, height) * 2.2} />}
       <SafeAreaView style={{ flex: 1 }}>
         <View style={s.topRow}>
+          {onClose && (
+            <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} style={s.close}
+              onPress={() => { haptics.tap(); onClose(); }}>
+              <Icon name="close" size={26} color={C.text} />
+            </Pressable>
+          )}
           {last ? (
             <View style={s.holdHead}>
               <Text style={s.holdWord}>ROTAWISE</Text>
-              <Text style={s.holdHint}>{holding ? 'Keep holding' : 'Press and hold'}</Text>
             </View>
           ) : i > 0 ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Skip" hitSlop={12}
@@ -123,7 +130,7 @@ export function StoryIntro({ onFinish, finishLabel = 'Hold to\nget started', sho
         </View>
         {last ? (
           <>
-            <HoldButton label={finishLabel} grow={grow} onHolding={setHolding} onCentre={setCentre} onDone={finish} />
+            <HoldButton label={finishLabel} grow={grow} onCentre={setCentre} onDone={finish} />
             {showWelcome && (
               <Pressable accessibilityRole="button" accessibilityLabel="Already have an account? Sign in" onPress={signIn} hitSlop={10} style={s.link}>
                 <Text style={s.linkText}>Already have an account? <Text style={s.linkBold}>Sign in</Text></Text>
@@ -319,9 +326,15 @@ const noSelect = (Platform.OS === 'web'
   ? { userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', touchAction: 'none' }
   : {}) as object;
 const SIZE = 76;
+/** The ring round the button that fills up as you hold. */
+const RING = 112;
+const RING_R = (RING - 4) / 2;
+const RING_LEN = 2 * Math.PI * RING_R;
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 /** Where the fill ends up: a lighter Rotawise purple. */
 const FILL_DARK = '#0C0914';
 const FILL_PURPLE = '#6B53B8';
+const RING_COLOUR = '#B9A8EC';
 
 /**
  * The fill behind the screen: a circle grows out of the button like a rising
@@ -341,11 +354,10 @@ function HoldFill({ grow, centre, cover }: { grow: Animated.Value; centre: { x: 
 }
 
 /** Press and hold the small logo button; let go early and the fill sinks back. */
-function HoldButton({ label, grow, onDone, onHolding, onCentre }: {
+function HoldButton({ label, grow, onDone, onCentre }: {
   label: string;
   grow: Animated.Value;
   onDone: () => void;
-  onHolding: (h: boolean) => void;
   onCentre: (c: { x: number; y: number }) => void;
 }) {
   const ref = useRef<React.ComponentRef<typeof View>>(null);
@@ -359,10 +371,25 @@ function HoldButton({ label, grow, onDone, onHolding, onCentre }: {
   };
   useEffect(() => stopTicks, []);
 
+  // The ring (drawn with SVG, so it runs on the JS side, alongside `grow`).
+  const [ring] = useState(() => new Animated.Value(0));
+  const ringAnim = useRef<Animated.CompositeAnimation | null>(null);
+  const [holding, setHolding] = useState(false);
+  // Until you try: a soft ring breathes out from the button, so it's clearly the thing to press.
+  const [breathe] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const loop = Animated.loop(Animated.timing(breathe, { toValue: 1, duration: 1800, easing: Easing.out(Easing.quad), useNativeDriver: native }));
+    loop.start();
+    return () => loop.stop();
+  }, [breathe]);
+
   const start = () => {
     if (done.current) return;
     haptics.tap();
-    onHolding(true);
+    setHolding(true);
+    ringAnim.current?.stop();
+    ringAnim.current = Animated.timing(ring, { toValue: 1, duration: HOLD_MS, easing: Easing.linear, useNativeDriver: false });
+    ringAnim.current.start();
     stopTicks();
     ticks.current = setInterval(() => haptics.select(), 160);
     Animated.spring(press, { toValue: 1, useNativeDriver: native, speed: 30 }).start();
@@ -380,7 +407,10 @@ function HoldButton({ label, grow, onDone, onHolding, onCentre }: {
   const cancel = () => {
     if (done.current) return;
     stopTicks();
-    onHolding(false);
+    setHolding(false);
+    ringAnim.current?.stop();
+    ringAnim.current = Animated.timing(ring, { toValue: 0, duration: 320, easing: Easing.out(Easing.quad), useNativeDriver: false });
+    ringAnim.current.start();
     Animated.spring(press, { toValue: 0, useNativeDriver: native }).start();
     anim.current?.stop();
     anim.current = Animated.timing(grow, { toValue: 0, duration: 320, easing: Easing.out(Easing.quad), useNativeDriver: native });
@@ -400,10 +430,28 @@ function HoldButton({ label, grow, onDone, onHolding, onCentre }: {
         delayLongPress={60_000}
         style={noSelect}
       >
-        <Animated.View style={[s.hold, { transform: [{ scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.92] }) }] }]}>
-          <Logo size={40} />
-        </Animated.View>
+        <View style={s.ringBox}>
+          {!holding && (
+            <Animated.View pointerEvents="none" style={[s.breathe, {
+              opacity: breathe.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] }),
+              transform: [{ scale: breathe.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.25] }) }],
+            }]} />
+          )}
+          <Svg width={RING} height={RING} style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Circle cx={RING / 2} cy={RING / 2} r={RING_R} stroke="rgba(255,255,255,0.18)" strokeWidth={2} fill="none" />
+            <AnimatedCircle
+              cx={RING / 2} cy={RING / 2} r={RING_R} stroke={RING_COLOUR} strokeWidth={4} fill="none" strokeLinecap="round"
+              strokeDasharray={`${RING_LEN} ${RING_LEN}`}
+              strokeDashoffset={ring.interpolate({ inputRange: [0, 1], outputRange: [RING_LEN, 0] })}
+              transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
+            />
+          </Svg>
+          <Animated.View style={[s.hold, { transform: [{ scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.92] }) }] }]}>
+            <Logo size={40} />
+          </Animated.View>
+        </View>
       </Pressable>
+      <Text style={s.holdLabel} accessibilityElementsHidden importantForAccessibility="no">{holding ? 'Keep holding' : label.replace('\n', ' ')}</Text>
     </View>
   );
 }
@@ -431,6 +479,7 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   glow: { position: 'absolute', top: 0, left: 0, right: 0, height: 560 },
   topRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 24, paddingTop: 12, minHeight: 40 },
+  close: { position: 'absolute', left: 20, top: 10, zIndex: 2 },
   skip: { fontSize: 16, color: C.muted, fontWeight: '500' },
   body: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 24, paddingBottom: 12 },
   stage: { flex: 1, justifyContent: 'center', alignItems: 'center' },
@@ -489,8 +538,10 @@ const s = StyleSheet.create({
   // Hold
   holdHead: { flex: 1, alignItems: 'center', gap: 2 },
   holdWord: { fontFamily: fonts.display, fontSize: 22, color: C.text, letterSpacing: 0.5 },
-  holdHint: { fontSize: 13, color: C.muted },
-  holdWrap: { alignItems: 'center', justifyContent: 'center', paddingVertical: 6 },
+  holdWrap: { alignItems: 'center', justifyContent: 'center', paddingVertical: 6, gap: 10 },
+  ringBox: { width: RING, height: RING, alignItems: 'center', justifyContent: 'center' },
+  breathe: { position: 'absolute', width: RING, height: RING, borderRadius: RING / 2, borderWidth: 2, borderColor: RING_COLOUR },
+  holdLabel: { fontSize: 17, fontWeight: '700', color: C.text },
   hold: { width: SIZE, height: SIZE, borderRadius: SIZE / 2, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   fillCircle: { position: 'absolute', width: SIZE, height: SIZE, borderRadius: SIZE / 2 },
   finale: { backgroundColor: FILL_PURPLE, alignItems: 'center', justifyContent: 'center', gap: 22 },

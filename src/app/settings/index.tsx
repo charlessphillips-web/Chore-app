@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useApp } from '../../context/AppContext';
 import { deleteAccount, isAppOwner, leaveHouse } from '../../lib/db';
 import { signOutUser } from '../../lib/account';
-import { confirm, Icon, Label, ListGroup, ListRow, Loading, notify, Screen, PageTitle, Toggle } from '../../components/ui';
+import { BackLink, confirm, Icon, Label, ListGroup, ListRow, Loading, notify, Screen, PageTitle, Toggle } from '../../components/ui';
 import { Tip } from '../../components/Tip';
 import { AppVersion } from '../../components/AppVersion';
 import { Avatar } from '../../components/Avatar';
@@ -92,12 +92,7 @@ export default function SettingsIndex() {
 
   return (
     <Screen>
-      <Pressable accessibilityRole="button" accessibilityLabel="Back to Home" hitSlop={10}
-        onPress={() => { haptics.tap(); if (router.canGoBack()) router.back(); else router.replace('/home'); }}
-        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start' }, pressed && { opacity: 0.6 }]}>
-        <Icon name="chevron-back" size={22} color={colors.brand} />
-        <Text style={{ color: colors.brand, fontSize: 16, fontWeight: '600' }}>Home</Text>
-      </Pressable>
+      <BackLink label="Home" />
       <PageTitle>Settings</PageTitle>
       {!myAvatar && <Tip id="settings">Add a profile picture so your housemates know it&apos;s you. Tap your name below.</Tip>}
 

@@ -44,5 +44,10 @@ export function socialError(e: unknown, provider: Provider): string | null {
   if (code === 'auth/operation-not-allowed') return `${name} sign-in isn't switched on yet (Firebase → Authentication → Sign-in method → ${name}).`;
   if (code === 'auth/unauthorized-domain') return 'This website isn’t allowed to use sign-in yet (Firebase → Authentication → Settings → Authorised domains).';
   if (code === 'auth/popup-blocked') return 'Your browser blocked the sign-in pop-up. Allow pop-ups for this site and try again.';
-  return (e as Error)?.message ?? 'Something went wrong. Try again.';
+  if (code === 'auth/invalid-credential' && provider === 'apple') {
+    return 'Apple sign-in isn’t finished setting up yet. Use your email for now. (auth/invalid-credential)';
+  }
+  // Anything else: a plain sentence plus the code, so a screenshot says exactly what went wrong.
+  const msg = ((e as Error)?.message ?? '').replace(/^Firebase:\s*/, '').replace(/\s*\(auth\/[^)]+\)\.?$/, '');
+  return `${msg || 'Something went wrong. Try again.'}${code ? ` (${code})` : ''}`;
 }

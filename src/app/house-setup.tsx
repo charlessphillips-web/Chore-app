@@ -37,7 +37,7 @@ export default function HouseSetup() {
     try {
       if (mode === 'create') {
         if (name.trim().length < 1) throw new Error('Give your house a name or number, e.g. "42".');
-        if (!area && !lookupDown) throw new Error('Add your postcode and tap Find.');
+        if (!area && !lookupDown) throw new Error('Add your postcode.');
         await createHouse(user.uid, profile.username, name, area);
       } else {
         await joinHouse(user.uid, profile.username, code);
@@ -95,7 +95,7 @@ export default function HouseSetup() {
           <Label>House name or number</Label>
           <Input value={name} onChangeText={setName} placeholder='e.g. "42" or "42 Hyde Park Rd"' maxLength={40} />
           <Label>Postcode</Label>
-          <PostcodeField value={area} onChange={setArea} onUnavailable={() => setLookupDown(true)} />
+          <PostcodeField value={area} onChange={(a) => { setArea(a); setError(null); }} onUnavailable={() => setLookupDown(true)} />
         </>
       )}
 

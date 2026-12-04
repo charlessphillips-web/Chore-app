@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
-import { areaLabel, isValidPostcode, lookupPostcode, type HouseArea } from '../lib/postcode';
+import { areaLabel, isValidPostcode, lookupPostcode, normalisePostcode, type HouseArea } from '../lib/postcode';
 import { haptics } from '../lib/haptics';
 import { Button, ErrorText, Icon, Input } from './ui';
 import { colors, space, type } from './theme';
@@ -20,12 +20,16 @@ export function PostcodeField({ value, onChange, onUnavailable }: {
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
 
-  async function find() {
+  // The last postcode we looked up, so typing a full postcode finds it once, by itself.
+  const looked = useRef('');
+
+  async function find(t = text) {
     setError(null);
-    if (!isValidPostcode(text)) return setError('That doesn’t look like a UK postcode, e.g. LS6 1AB.');
+    if (!isValidPostcode(t)) return setError('That doesn’t look like a UK postcode, e.g. LS6 1AB.');
+    looked.current = normalisePostcode(t);
     setBusy(true);
     try {
-      const a = await lookupPostcode(text);
+      const a = await lookupPostcode(t);
       if (!a) {
         haptics.warning();
         setError('We couldn’t find that postcode. Check it and try again.');
@@ -41,6 +45,13 @@ export function PostcodeField({ value, onChange, onUnavailable }: {
       setBusy(false);
     }
   }
+
+  // Found by itself as soon as a whole postcode is typed: no need to find the Find button.
+  useEffect(() => {
+    if (busy || !isValidPostcode(text) || looked.current === normalisePostcode(text)) return;
+    const t = setTimeout(() => find(text), 500);
+    return () => clearTimeout(t);
+  });
 
   if (value && !editing) {
     return (
@@ -58,16 +69,22 @@ export function PostcodeField({ value, onChange, onUnavailable }: {
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <Input
           value={text}
-          onChangeText={(t) => { setText(t.toUpperCase()); setError(null); }}
+          // Kept exactly as typed: rewriting the text while someone types (e.g. into capitals)
+          // can stop iPhones taking any more letters. Capitals come from the keyboard, and the
+          // lookup tidies it up anyway.
+          onChangeText={(t) => { setText(t); setError(null); }}
           placeholder="e.g. LS6 1AB"
           autoCapitalize="characters"
           autoCorrect={false}
-          maxLength={9}
+          spellCheck={false}
+          textContentType="postalCode"
+          autoComplete="postal-code"
+          maxLength={12}
           accessibilityLabel="Postcode"
           style={{ flex: 1, minWidth: 0 }}
-          onSubmitEditing={find}
+          onSubmitEditing={() => find()}
         />
-        <Button title="Find" variant="secondary" onPress={find} loading={busy} disabled={!text.trim()} style={{ paddingHorizontal: 20, flexShrink: 0 }} />
+        <Button title="Find" variant="secondary" onPress={() => find()} loading={busy} disabled={!text.trim()} style={{ paddingHorizontal: 20, flexShrink: 0 }} />
       </View>
       <ErrorText>{error}</ErrorText>
       <Text style={type.small}>Only the area is saved (e.g. LS6 · Leeds), never your full address.</Text>

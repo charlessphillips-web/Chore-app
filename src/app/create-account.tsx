@@ -9,7 +9,7 @@ import { SocialButtons } from '../components/SocialButtons';
 import { haptics } from '../lib/haptics';
 import { track } from '../lib/analytics';
 import { PasswordInput } from '../components/PasswordInput';
-import { Button, ErrorText, Input, Label, Logo, Screen, Subtitle, Title } from '../components/ui';
+import { BackLink, Button, ErrorText, Input, Label, Logo, Screen, Subtitle, Title } from '../components/ui';
 import { colors, space, type } from '../components/theme';
 
 /** First step after the intro: an email + password, so nobody loses their account. */
@@ -51,7 +51,8 @@ export default function CreateAccount() {
 
   return (
     <Screen>
-      <View style={{ alignItems: 'center', gap: space.md, marginTop: space.lg }}>
+      <BackLink onPress={() => router.replace('/welcome')} />
+      <View style={{ alignItems: 'center', gap: space.md }}>
         <Logo size={64} />
         <Title>Create your account</Title>
       </View>
