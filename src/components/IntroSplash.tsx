@@ -21,12 +21,19 @@ export function setIntroTarget(t: { x: number; y: number; size: number }) { targ
 
 // Plays once per app launch (not again when the screens repaint for light/dark).
 let played = false;
+const introListeners = new Set<() => void>();
+/** For things that must wait until the intro has finished (e.g. the tour). */
+export function introDone(): boolean { return played; }
+export function subscribeIntro(cb: () => void): () => void {
+  introListeners.add(cb);
+  return () => { introListeners.delete(cb); };
+}
 
 export function IntroSplash() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [done, setDoneState] = useState(played);
-  const setDone = (d: boolean) => { played = d; setDoneState(d); };
+  const setDone = (d: boolean) => { played = d; setDoneState(d); introListeners.forEach((l) => l()); };
   const [a] = useState(() => ({
     word: new Animated.Value(0),
     tag: new Animated.Value(0),

@@ -56,8 +56,9 @@ function TabBar({ state, emitter, navigateToTab, badges }: TabBarProps & { badge
   const insets = useSafeAreaInsets();
   // Home-screen web apps sometimes report no home-bar space, so keep a little.
   const bottom = Math.max(insets.bottom, Platform.OS === 'web' ? 12 : 8);
+  const { ref: stripRef, onLayout: stripLayout } = useTourTarget('tab-bar');
   return (
-    <View style={[styles.strip, { paddingBottom: bottom }]}>
+    <View ref={stripRef} onLayout={stripLayout} collapsable={false} style={[styles.strip, { paddingBottom: bottom }]}>
       <View style={styles.bar}>
         {state.routes.map((route, index) => {
           const t = TABS[route.name];

@@ -37,10 +37,11 @@ export function subscribe(cb: () => void): () => void {
  */
 export function useTourTarget(id: string | undefined): { ref: React.RefObject<ViewRef | null>; onLayout: () => void } {
   const ref = useRef<ViewRef | null>(null);
+  const mounted = useRef(true);
   const measure = useCallback(() => {
     if (!id) return;
     ref.current?.measureInWindow((x, y, width, height) => {
-      if (!width || !height) return;
+      if (!mounted.current || !width || !height) return;
       const old = boxes.get(id);
       if (old && old.x === x && old.y === y && old.width === width && old.height === height) return;
       boxes.set(id, { x, y, width, height });
@@ -48,9 +49,11 @@ export function useTourTarget(id: string | undefined): { ref: React.RefObject<Vi
     });
   }, [id]);
   useEffect(() => {
+    mounted.current = true;
     if (!id) return;
     measurers.add(measure);
     return () => {
+      mounted.current = false;
       measurers.delete(measure);
       boxes.delete(id);
     };
