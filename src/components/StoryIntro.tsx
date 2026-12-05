@@ -330,7 +330,6 @@ const SIZE = 76;
 const RING = 112;
 const RING_R = (RING - 4) / 2;
 const RING_LEN = 2 * Math.PI * RING_R;
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 /** Where the fill ends up: a lighter Rotawise purple. */
 const FILL_DARK = '#0C0914';
 const FILL_PURPLE = '#6B53B8';
@@ -375,6 +374,12 @@ function HoldButton({ label, grow, onDone, onCentre }: {
   const [ring] = useState(() => new Animated.Value(0));
   const ringAnim = useRef<Animated.CompositeAnimation | null>(null);
   const [holding, setHolding] = useState(false);
+  // How far round the ring is (0 to 1), copied from the animation so a plain SVG circle can draw it.
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    const id = ring.addListener(({ value }) => setProgress(value));
+    return () => ring.removeListener(id);
+  }, [ring]);
   // Until you try: a soft ring breathes out from the button, so it's clearly the thing to press.
   const [breathe] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -439,10 +444,11 @@ function HoldButton({ label, grow, onDone, onCentre }: {
           )}
           <Svg width={RING} height={RING} style={StyleSheet.absoluteFill} pointerEvents="none">
             <Circle cx={RING / 2} cy={RING / 2} r={RING_R} stroke="rgba(255,255,255,0.18)" strokeWidth={2} fill="none" />
-            <AnimatedCircle
+            <Circle
               cx={RING / 2} cy={RING / 2} r={RING_R} stroke={RING_COLOUR} strokeWidth={4} fill="none" strokeLinecap="round"
               strokeDasharray={`${RING_LEN} ${RING_LEN}`}
-              strokeDashoffset={ring.interpolate({ inputRange: [0, 1], outputRange: [RING_LEN, 0] })}
+              strokeDashoffset={RING_LEN * (1 - progress)}
+              opacity={progress > 0.001 ? 1 : 0}
               transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
             />
           </Svg>

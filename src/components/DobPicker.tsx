@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { formatDob, parseDob, toDobString } from '../lib/dob';
-import { colors, radius, space } from './theme';
+import { colors, isLight, radius, space } from './theme';
 import { Button, Icon } from './ui';
 
 interface DateFieldProps {
@@ -61,7 +61,9 @@ export function DateField({ value, onChange, label = 'Date', placeholder = 'Sele
             value={current}
             mode="date"
             display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-            themeVariant="dark"
+            // Match the screen: a dark wheel on a light page is invisible (it was always dark before).
+            themeVariant={isLight ? 'light' : 'dark'}
+            textColor={colors.text}
             maximumDate={maxDate}
             minimumDate={minDate}
             onChange={(event, date) => {

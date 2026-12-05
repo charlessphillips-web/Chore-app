@@ -1,9 +1,12 @@
 import { Stack } from 'expo-router';
 import { darkHeader } from '../../components/theme';
+import { HeaderBack } from '../../components/ui';
 
 export default function SettingsLayout() {
+  // Our own Back on every page: pages opened straight from Home (e.g. Bin days) have nothing
+  // under them in this stack, so the iPhone's own back arrow wouldn't appear.
   return (
-    <Stack screenOptions={{ ...darkHeader, headerBackTitle: 'Settings' }}>
+    <Stack screenOptions={{ ...darkHeader, headerBackVisible: false, headerLeft: () => <HeaderBack /> }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="personal" options={{ title: 'Personal details' }} />
       <Stack.Screen name="chores" options={{ title: 'Chores' }} />

@@ -4,9 +4,8 @@ import { Stack, usePathname } from 'expo-router';
 import '../lib/homeAway';
 import '../lib/binsDoneTask';
 import { useEffect, useState } from 'react';
-import { Animated, Appearance, AppState, Easing, Pressable, Text } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { goBackOrHome } from '../lib/nav';
+import { Animated, Appearance, AppState, Easing } from 'react-native';
+import { HeaderBack } from '../components/ui';
 import { useFonts } from 'expo-font';
 import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed';
@@ -19,16 +18,7 @@ import { IntroSplash } from '../components/IntroSplash';
 import { CelebrationHost } from '../components/Celebration';
 
 /** Pop-up screens: a Back button top left (you can still swipe down to close). */
-function BackButton() {
-  return (
-    <Pressable onPress={goBackOrHome} accessibilityRole="button" accessibilityLabel="Back" hitSlop={12}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 2, paddingRight: 8 }}>
-      <Ionicons name="chevron-back" size={24} color={colors.text} />
-      <Text style={{ color: colors.text, fontSize: 16 }}>Back</Text>
-    </Pressable>
-  );
-}
-const modal = () => ({ presentation: 'modal' as const, headerShown: true, headerLeft: () => <BackButton /> });
+const modal = () => ({ presentation: 'modal' as const, headerShown: true, headerLeft: () => <HeaderBack /> });
 
 /**
  * Light/dark switches live: when the phone changes mode (and Rotawise is on

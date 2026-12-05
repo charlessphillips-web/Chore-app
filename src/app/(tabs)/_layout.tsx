@@ -1,65 +1,80 @@
 import { Redirect, Tabs } from 'expo-router';
-import { Platform, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTabsState } from '../../components/tabBadges';
-import { colors, type TabName } from '../../components/theme';
+import { colors, isLight, themed } from '../../components/theme';
 import { haptics } from '../../lib/haptics';
 import { track, type EventName } from '../../lib/analytics';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
+type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
+
+const TABS: Record<string, { label: string; icon: IconName; iconOn: IconName }> = {
+  home: { label: 'Home', icon: 'home-outline', iconOn: 'home' },
+  checks: { label: 'Checks', icon: 'camera-outline', iconOn: 'camera' },
+  leaderboard: { label: 'Ranks', icon: 'trophy-outline', iconOn: 'trophy' },
+  pay: { label: 'Pay', icon: 'wallet-outline', iconOn: 'wallet' },
+  house: { label: 'House', icon: 'people-outline', iconOn: 'people' },
+};
+
 /**
- * Tab bar for the WEBSITE. Phones use Apple's/Android's own tab bar instead
- * (_layout.native.tsx).
+ * The tab bar (iPhone, Android and website): a floating rounded bar with a
+ * solid background and a soft pill behind the tab you're on. It sits in its
+ * own space under the page, so nothing ever shows through it.
  */
-/** Purple on the tab you're on (with a small dot under it), grey on the rest. */
-const tabTint = (_tab: TabName, focused: boolean) => (focused ? colors.text : colors.muted);
-
-function icon(outline: IconName, filled: IconName, tab: TabName) {
-  function TabIcon({ focused }: { focused: boolean }) {
-    return <Ionicons name={focused ? filled : outline} size={26} color={tabTint(tab, focused)} />;
-  }
-  return TabIcon;
-}
-
-function label(text: string, tab: TabName) {
-  function TabLabel({ focused }: { focused: boolean }) {
-    return (
-      <View style={{ alignItems: 'center', marginTop: 4 }}>
-        <Text style={{ fontSize: 11, lineHeight: 14, fontWeight: focused ? '700' : '500', color: tabTint(tab, focused) }}>{text}</Text>
-        <View style={{ width: 5, height: 5, borderRadius: 3, borderCurve: 'continuous' as const, marginTop: 3, backgroundColor: focused ? colors.text : 'transparent' }} />
+function TabBar({ state, emitter, navigateToTab, badges }: TabBarProps & { badges: Record<string, number> }) {
+  const insets = useSafeAreaInsets();
+  // Home-screen web apps sometimes report no home-bar space, so keep a little.
+  const bottom = Math.max(insets.bottom, Platform.OS === 'web' ? 12 : 8);
+  return (
+    <View style={[styles.strip, { paddingBottom: bottom }]}>
+      <View style={styles.bar}>
+        {state.routes.map((route, index) => {
+          const t = TABS[route.name];
+          if (!t) return null;
+          const focused = state.index === index;
+          const n = badges[route.name] ?? 0;
+          const tint = focused ? colors.text : colors.muted;
+          return (
+            <Pressable
+              key={route.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
+              accessibilityLabel={n > 0 ? `${t.label}, ${n} waiting` : t.label}
+              onPress={() => {
+                const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+                if (!focused && !e.defaultPrevented) navigateToTab(route.key);
+              }}
+              style={styles.tab}
+            >
+              <View style={[styles.pill, focused && styles.pillOn]}>
+                <View>
+                  <Ionicons name={focused ? t.iconOn : t.icon} size={23} color={tint} />
+                  {n > 0 && (
+                    <View style={styles.badge}>
+                      <Text style={styles.badgeText}>{n > 9 ? '9+' : n}</Text>
+                    </View>
+                  )}
+                </View>
+                <Text style={[styles.label, { color: tint, fontWeight: focused ? '700' : '500' }]} numberOfLines={1}>{t.label}</Text>
+              </View>
+            </Pressable>
+          );
+        })}
       </View>
-    );
-  }
-  return TabLabel;
+    </View>
+  );
 }
 
 export default function TabsLayout() {
   const { redirect, toCheck, payToDo } = useTabsState();
-  const insets = useSafeAreaInsets();
   if (redirect) return <Redirect href={redirect} />;
-  // The iPhone home bar area. Home-screen web apps sometimes report 0, so keep a minimum.
-  const bottom = Math.max(insets.bottom, Platform.OS === 'web' ? 14 : 0);
-  const badge = (_tab: TabName) => ({ backgroundColor: colors.primary, color: colors.primaryText, fontSize: 10, fontWeight: '700' as const });
-
+  const badges = { checks: toCheck, pay: payToDo };
   return (
     <Tabs
-      screenOptions={{
-        headerShown: false,
-        // Fade between tabs instead of jumping.
-        animation: 'fade',
-        // Taller bar with room for the iPhone home bar, so labels are never cut off.
-        tabBarStyle: {
-          backgroundColor: colors.bg,
-          borderTopColor: colors.border,
-          height: 78 + bottom,
-          paddingTop: 6,
-          paddingBottom: bottom,
-        },
-        tabBarIconStyle: { height: 28 },
-        tabBarLabelStyle: { fontSize: 11, lineHeight: 14, fontWeight: '500', marginTop: 4 },
-        sceneStyle: { backgroundColor: colors.bg },
-      }}
+      tabBar={(props) => <TabBar {...props} badges={badges} />}
+      screenOptions={{ headerShown: false, animation: 'fade', sceneStyle: { backgroundColor: colors.bg } }}
       screenListeners={({ route }) => ({
         tabPress: () => {
           haptics.select();
@@ -67,27 +82,29 @@ export default function TabsLayout() {
         },
       })}
     >
-      <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: icon('home-outline', 'home', 'home'), tabBarLabel: label('Home', 'home') }} />
-      <Tabs.Screen
-        name="checks"
-        options={{
-          title: 'Checks',
-          tabBarIcon: icon('camera-outline', 'camera', 'checks'), tabBarLabel: label('Checks', 'checks'),
-          tabBarBadge: toCheck > 0 ? toCheck : undefined,
-          tabBarBadgeStyle: badge('checks'),
-        }}
-      />
-      <Tabs.Screen name="leaderboard" options={{ title: 'Ranks', tabBarIcon: icon('podium-outline', 'podium', 'leaderboard'), tabBarLabel: label('Ranks', 'leaderboard') }} />
-      <Tabs.Screen
-        name="pay"
-        options={{
-          title: 'Pay',
-          tabBarIcon: icon('wallet-outline', 'wallet', 'pay'), tabBarLabel: label('Pay', 'pay'),
-          tabBarBadge: payToDo > 0 ? payToDo : undefined,
-          tabBarBadgeStyle: badge('pay'),
-        }}
-      />
-      <Tabs.Screen name="house" options={{ title: 'House', tabBarIcon: icon('people-outline', 'people', 'house'), tabBarLabel: label('House', 'house') }} />
+      <Tabs.Screen name="home" options={{ title: 'Home' }} />
+      <Tabs.Screen name="checks" options={{ title: 'Checks' }} />
+      <Tabs.Screen name="leaderboard" options={{ title: 'Ranks' }} />
+      <Tabs.Screen name="pay" options={{ title: 'Pay' }} />
+      <Tabs.Screen name="house" options={{ title: 'House' }} />
     </Tabs>
   );
 }
+
+const styles = themed(() => StyleSheet.create({
+  strip: { backgroundColor: colors.bg, paddingHorizontal: 16, paddingTop: 6 },
+  bar: {
+    flexDirection: 'row', backgroundColor: isLight ? '#FFFFFF' : colors.cardRaised, borderRadius: 32, borderCurve: 'continuous',
+    borderWidth: StyleSheet.hairlineWidth, borderColor: isLight ? 'rgba(30,20,50,0.10)' : 'rgba(255,255,255,0.10)',
+    padding: 5, boxShadow: isLight ? '0 6px 20px rgba(40,25,80,0.10)' : '0 6px 20px rgba(0,0,0,0.5)',
+  },
+  tab: { flex: 1 },
+  pill: { alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: 7, borderRadius: 26, borderCurve: 'continuous' },
+  pillOn: { backgroundColor: isLight ? '#EFEBF7' : 'rgba(255,255,255,0.10)' },
+  label: { fontSize: 11, lineHeight: 14 },
+  badge: {
+    position: 'absolute', top: -5, right: -10, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4,
+    backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: isLight ? '#FFFFFF' : colors.cardRaised,
+  },
+  badgeText: { fontSize: 10, fontWeight: '700', color: colors.primaryText },
+}));

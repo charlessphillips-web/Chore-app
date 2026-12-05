@@ -71,6 +71,18 @@ export function Screen({
   );
 }
 
+/** "‹ Back" for page headers. Goes back, or to Home when there's nothing to go back to. */
+export function HeaderBack() {
+  return (
+    <Pressable onPress={() => { haptics.tap(); if (router.canGoBack()) router.back(); else router.replace('/home'); }}
+      accessibilityRole="button" accessibilityLabel="Back" hitSlop={12}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 2, paddingRight: 8 }}>
+      <Ionicons name="chevron-back" size={24} color={colors.text} />
+      <Text style={{ color: colors.text, fontSize: 16 }}>Back</Text>
+    </Pressable>
+  );
+}
+
 /** "‹ Back" at the top left of a page (the iPhone spot for it). `onPress` defaults to going back, or Home. */
 export function BackLink({ label = 'Back', onPress }: { label?: string; onPress?: () => void }) {
   return (
