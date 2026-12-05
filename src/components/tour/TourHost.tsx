@@ -1,12 +1,12 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Dimensions, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, usePathname } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useApp } from '../../context/AppContext';
 import { haptics } from '../../lib/haptics';
 import { nextIndex, TOUR_STEPS, tourKey } from '../../lib/tour';
 import { colors, isLight, themed } from '../theme';
-import { getBox, requestMeasure, subscribe, type Box } from './targets';
+import { clearBox, getBox, requestMeasure, subscribe, type Box } from './targets';
 
 const DIM = 'rgba(12,8,20,0.66)';
 const PAD = 6;
@@ -15,8 +15,8 @@ const MARGIN = 20;
 const GIVE_UP_MS = 1500;
 
 // Tour state lives here (not in a component) so it survives screens remounting.
-type State = { running: boolean; index: number };
-let state: State = { running: false, index: 0 };
+type State = { running: boolean; index: number; run: number };
+let state: State = { running: false, index: 0, run: 0 };
 const skipped = new Set<string>();
 const stateListeners = new Set<() => void>();
 let currentUid: string | null = null;
@@ -32,13 +32,17 @@ function subscribeState(cb: () => void) {
 
 export function startTour(): void {
   skipped.clear();
-  setState({ running: true, index: 0 });
+  setState({ running: true, index: 0, run: state.run + 1 });
+}
+
+function stopTour() {
+  if (state.running) setState({ ...state, running: false, index: 0 });
 }
 
 function endTour() {
   if (currentUid) AsyncStorage.setItem(tourKey(currentUid), '1').catch(() => {});
-  setState({ running: false, index: 0 });
-  router.navigate('/home');
+  setState({ ...state, running: false, index: 0 });
+  router.dismissTo('/home');
 }
 
 function advance() {
@@ -48,7 +52,7 @@ function advance() {
     endTour();
   } else {
     haptics.tap();
-    setState({ running: true, index: next });
+    setState({ ...state, running: true, index: next });
   }
 }
 
@@ -61,8 +65,12 @@ export function TourHost() {
   const { user } = useApp();
   const uid = user?.uid ?? null;
   const pathname = usePathname();
-  const { running, index } = useSyncExternalStore(subscribeState, () => state, () => state);
-  useEffect(() => { currentUid = uid; }, [uid]);
+  const { running, index, run } = useSyncExternalStore(subscribeState, () => state, () => state);
+  useEffect(() => {
+    currentUid = uid;
+    // A different user (or logout) never inherits a running tour.
+    return () => { stopTour(); };
+  }, [uid]);
 
   // First time on this phone: start from Home after a short pause.
   const onHome = pathname === '/home' || pathname === '/';
@@ -78,7 +86,7 @@ export function TourHost() {
   }, [uid, onHome]);
 
   const step = running ? TOUR_STEPS[index] : undefined;
-  const [ready, setReady] = useState<{ index: number; box: Box } | null>(null);
+  const [ready, setReady] = useState<{ run: number; index: number; box: Box } | null>(null);
 
   // Go to the step's tab and wait for its target to be measured.
   useEffect(() => {
@@ -88,9 +96,9 @@ export function TourHost() {
       if (done) return;
       done = true;
       cleanup();
-      setReady({ index, box });
+      setReady({ run, index, box });
     };
-    const check = () => { const b = getBox(step.target); if (b) finish(b); };
+    const check = () => { const b = getBox(step.target); if (b && fullyVisible(b)) finish(b); };
     const unsub = subscribe(check);
     const giveUp = setTimeout(() => {
       if (done) return;
@@ -99,19 +107,25 @@ export function TourHost() {
       skipped.add(step.target);
       const next = nextIndex(index, skipped);
       if (next >= TOUR_STEPS.length) endTour();
-      else setState({ running: true, index: next });
+      else setState({ ...state, running: true, index: next });
     }, GIVE_UP_MS);
     const cleanup = () => { unsub(); clearTimeout(giveUp); clearTimeout(remeasure); };
     // Re-measure once the tab has switched and settled.
+    clearBox(step.target);
     router.navigate(`/${step.tab}`);
     requestMeasure();
     const remeasure = setTimeout(requestMeasure, 350);
-    check();
     return () => { done = true; cleanup(); };
-  }, [running, index, step]);
+  }, [running, index, step, run]);
 
-  if (!running || !step || !ready || ready.index !== index) return null;
+  if (!running || !step || !ready || ready.index !== index || ready.run !== run) return null;
   return <Overlay box={ready.box} index={index} />;
+}
+
+/** A box that is off screen (scrolled away) counts as not measured. */
+function fullyVisible(b: Box): boolean {
+  const { height } = Dimensions.get('window');
+  return b.y >= 0 && b.y + b.height <= height && b.x >= 0;
 }
 
 function Overlay({ box, index }: { box: Box; index: number }) {
@@ -127,8 +141,8 @@ function Overlay({ box, index }: { box: Box; index: number }) {
   const below = H - (hole.y + hole.h);
   const placeAbove = hole.y > below;
   const cardPos = placeAbove
-    ? { left: MARGIN, right: MARGIN, bottom: H - hole.y + GAP }
-    : { left: MARGIN, right: MARGIN, top: hole.y + hole.h + GAP };
+    ? { left: MARGIN, right: MARGIN, bottom: Math.max(MARGIN, H - hole.y + GAP) }
+    : { left: MARGIN, right: MARGIN, top: Math.min(hole.y + hole.h + GAP, H - 200) };
   const shown = TOUR_STEPS.filter((s) => !skipped.has(s.target) || s === step);
   const pos = shown.indexOf(step);
   const swallow = () => {};
@@ -139,6 +153,7 @@ function Overlay({ box, index }: { box: Box; index: number }) {
       <Pressable accessible={false} onPress={swallow} style={[styles.dim, { left: 0, top: hole.y + hole.h, width: W, height: Math.max(0, H - hole.y - hole.h) }]} />
       <Pressable accessible={false} onPress={swallow} style={[styles.dim, { left: 0, top: hole.y, width: hole.x, height: hole.h }]} />
       <Pressable accessible={false} onPress={swallow} style={[styles.dim, { left: hole.x + hole.w, top: hole.y, width: Math.max(0, W - hole.x - hole.w), height: hole.h }]} />
+      <Pressable accessible={false} onPress={swallow} style={{ position: 'absolute', left: hole.x, top: hole.y, width: hole.w, height: hole.h }} />
       <View pointerEvents="none" style={[styles.ring, { left: hole.x, top: hole.y, width: hole.w, height: hole.h }]} />
       <View style={[styles.card, cardPos]} accessibilityViewIsModal>
         <Text style={styles.title} accessibilityRole="header">{step.title}</Text>

@@ -209,7 +209,7 @@ export default function SettingsIndex() {
       <Label>Help</Label>
       <ListGroup>
         <ListRow icon="information-circle-outline" title="How Rotawise works" onPress={() => router.push('/how-it-works')} />
-        <ListRow icon="compass-outline" title="Show me around" onPress={() => { router.navigate('/home'); startTour(); }} />
+        <ListRow icon="compass-outline" title="Show me around" onPress={() => { router.dismissTo('/home'); startTour(); }} />
         <ListRow icon="shield-checkmark-outline" title="Privacy policy" onPress={() => router.push('/privacy')} />
         <ListRow icon="document-text-outline" title="Terms of use" onPress={() => router.push('/terms')} />
         <ListRow icon="bug-outline" title="Report a bug" onPress={() => router.push({ pathname: '/settings/feedback', params: { type: 'bug' } })} />

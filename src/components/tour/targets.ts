@@ -13,6 +13,10 @@ function notify() {
   listeners.forEach((cb) => cb());
 }
 
+export function clearBox(id: string): void {
+  boxes.delete(id);
+}
+
 export function getBox(id: string): Box | undefined {
   return boxes.get(id);
 }
