@@ -67,9 +67,10 @@ export function TourHost() {
   const pathname = usePathname();
   const { running, index, run } = useSyncExternalStore(subscribeState, () => state, () => state);
   useEffect(() => {
+    // A different user (or logout) never inherits a running tour. A remount
+    // with the same user (light/dark switch) carries on from module state.
+    if (currentUid !== uid) stopTour();
     currentUid = uid;
-    // A different user (or logout) never inherits a running tour.
-    return () => { stopTour(); };
   }, [uid]);
 
   // First time on this phone: start from Home after a short pause.
