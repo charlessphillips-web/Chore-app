@@ -1,0 +1,81 @@
+# Rotawise — project memory
+
+> Every new Claude chat reads this file first. Keep it up to date: when something is
+> built, decided or fixed, update the relevant section and push.
+
+## What it is
+Rotawise is a free iPhone app for UK student houses that makes chores fair and stops arguments.
+- "Whose turn?" → flag a chore; whoever has done the least gets the notification.
+- Snap it, they check it → every chore needs a photo; housemates tick it or send it back (auto-passes after 24h).
+- Leaderboard ("Ranks") per period (default every 2 months), optional house stakes (prize/forfeit, voted on).
+- Pay → you can only pay for a chore that's been GIVEN to you: set a price, a housemate does it, you pay them, the points are yours. You can also earn money doing theirs.
+- House life: bin days + bin-night reminders, party clean-up lists, away mode (turns pause), settle-up (who owes who).
+- Supplies rotas ("We're out" → whoever's bought it least buys it, with a photo + optional price):
+  - Toilet roll: inside each bathroom's page; tracked separately per bathroom, only for the people who use that bathroom.
+  - Kitchen supplies section (under Kitchen on Home): washing-up liquid, dishwasher tablets (only if the house has a dishwasher chore) — each a house-wide rota.
+- 7-step walkthrough tour after sign-up (Your chores → Checks → Ranks → Pay → House → Notifications bell → You & Settings). Shows once per person per phone; replay via Settings → "Show me around". Skippable.
+
+## Tech stack
+- Expo SDK 58, React Native, Expo Router (routes in src/app/), TypeScript.
+- Firebase: Auth (email/password; Sign in with Apple on iPhone; Google on web only), Firestore (+ security rules with emulator tests in rules-tests/), Cloud Functions (functions/), Hosting (rotawise.org).
+- EAS Build + auto-submit to TestFlight. Firebase project: choreboard-58094. iOS bundle: com.rotawise.app. Expo slug still "choreboard".
+- Local folder on the owner's Mac: chore-app.
+- Checks: npx tsc --noEmit · npx expo lint · npm test (node --test, 125 tests) · rules tests: cd rules-tests && npm test (50 tests).
+
+## Git branches
+- `claude/serene-franklin-nsrjm1`: the first long chat (8 Nov – 5 Dec 2026) built the app here.
+- `claude/nifty-carson-iko3qn`: continues from it (started 5 Dec 2026). Newer chats may use a new branch:
+  always start from the newest branch with app code, not `main` (main is nearly empty).
+
+## Website (rotawise.org)
+- A scrolling landing page (website/index.html) in the style of the app intro: black + purple glow, peach buttons, sections phase in as you scroll (blur/rise, bars fill, numbers count up, photo stamp, chips pop). Ends with "Get started" → App Store.
+- The old web app still exists behind it: scripts/build-site.mjs renames the exported app to app.html and firebase.json rewrites every other path to /app.html, so /privacy and /terms keep working (Apple needs them).
+- OPEN: that means anyone can still use the full old web app (e.g. rotawise.org/home, /sign-in). The owner wants the website to be ONLY the description + store links, with /privacy and /terms still public. See "Still to do".
+- App Store link is a placeholder: APP_STORE_URL in website/index.html (needs the real App Store ID at launch).
+- Deploy: npm run deploy:web (exports the web app, runs scripts/build-site.mjs, deploys to Firebase Hosting).
+
+## Recently built
+- Hold-to-start button with progress ring + label; postcode box fix (auto-finds after typing, no lock-up if "Create house" pressed first).
+- Back buttons on every pushed screen (top left, iOS convention); Trainline-style solid floating tab bar.
+- Bin days fix; date wheels readable in light mode; house name field pre-fills.
+- Walkthrough tour (reviewed: survives light/dark switch, scrolls Home to the chores on small iPhones, blocks taps mid-tour, large-text safe).
+- Screen-by-screen review of all 37 screens (light/dark, small/large iPhone): nothing major left.
+- Supplies changes + Pay explanation (above).
+
+## Decisions and why
+- Expo Router + EAS (no local Xcode): build in the cloud from a MacBook Air.
+- Back button top left, not top right: iOS convention, users expect it there.
+- Tour visits each real page rather than a slideshow: a non-technical tester didn't know what chore buttons or the Pay page did.
+- Landing page is a separate plain HTML page, not inside the app: loads instantly, Google can read it, and it can be changed without an app update.
+- Toilet roll per bathroom (only its users), kitchen supplies house-wide: fairness, nobody buys for a loo they don't use.
+- No third-party trackers/fonts on the website (self-hosted font): UK GDPR, no cookie banner needed.
+- Security: never commit service-account.json, .env or .firebase/; keep the Apple .p8 key private; never paste secrets in chat; don't run npm audit fix --force. Firebase web config is public by design.
+
+## How the owner runs things
+In VS Code's terminal, or a Terminal tab opened with ⌘T from one already in chore-app:
+```bash
+git pull origin <current branch>
+npx firebase-tools deploy --only firestore --project choreboard-58094   # rules
+npx eas-cli@latest build --platform ios --profile production --auto-submit   # iPhone → TestFlight
+npm run deploy:web   # website
+```
+
+## Still to do before App Store launch
+1. App Store must-haves:
+   - Report/block a housemate (Apple requires it for user content like photos).
+   - Rename leftovers "choreboard" → "rotawise" (Expo slug etc.).
+   - Set version to 1.0.0.
+   - Demo account for App Review (password only goes in Apple's form).
+2. Sign in with Apple fix: Firebase console → Project settings → Add app → iOS → bundle ID com.rotawise.app → Register; check Authentication → Sign-in method → Apple is enabled. (Error was auth/invalid-credential = token audience mismatch.)
+3. Google sign-in on iPhone: not built yet (needs a Google iOS client ID, a native module and a new build). Currently hidden on iPhone.
+4. Put the real App Store link into the website at launch.
+5. Test on a real iPhone: tour, postcode box, toilet roll/kitchen supplies, biggest text size.
+6. Posters: 4 dark posters done; poster B needs a real messy-kitchen photo.
+7. Website: stop the old web app being usable (keep /privacy and /terms; later send phone visitors to the right store).
+
+## Later
+- Android app (then decide whether to keep the web app at all).
+- Small deferred tour items: live re-measure, Android back button, unit tests for the tour overlay.
+
+## How to explain things to the owner
+Use arrows, simple diagrams, short sentences and analogies (sport works well). Keep replies short.
