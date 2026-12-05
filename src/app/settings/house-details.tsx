@@ -13,6 +13,13 @@ import { colors, radius, type, themed } from '../../components/theme';
 
 /** Admin: house name, leaderboard reset and wallpaper. */
 export default function HouseDetails() {
+  const { user, house } = useApp();
+  // Wait for the house before filling the form, so the fields start with its saved values.
+  if (!house || !user) return <Loading />;
+  return <HouseDetailsForm />;
+}
+
+function HouseDetailsForm() {
   const { user, house, isAdmin, wallpaper } = useApp();
   const [name, setName] = useState(house?.name ?? '');
   const [busy, setBusy] = useState<'name' | 'wall' | 'reset' | null>(null);
