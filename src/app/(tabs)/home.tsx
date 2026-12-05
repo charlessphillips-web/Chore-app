@@ -82,7 +82,7 @@ export default function Home() {
       const users = bathroomUsers(c.group, house.chores, members);
       base.push({
         key: `group:${c.group}`, name: c.group, group: c.group,
-        groupSub: users.length === 0 || users.includes(user.uid) ? 'Yours' : 'Not one you use',
+        groupSub: users.includes(user.uid) ? 'Yours' : 'Not one you use',
       });
     }
   }
@@ -115,8 +115,12 @@ export default function Home() {
   const binEve = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getHours() < 12 ? 1 : 0), 18).getTime();
   const binNight = binNightNow(house.bins, now).filter(() => !logs.some((l) => l.choreKey === BIG_BINS_KEY && l.at >= binEve && l.status !== 'rejected'));
   // Each tile: short name, one status line, and whether it's yours (filled in).
-  // Bathrooms you don't use aren't shown at all.
-  const tiles = base.filter((t) => t.groupSub !== 'Not one you use').map((t) => {
+  // Bathrooms you don't use still show (faded, after yours) so you can tap in and join.
+  const notMine = (t: { groupSub?: string }) => t.groupSub === 'Not one you use';
+  const tiles = [...base.filter((t) => !notMine(t)), ...base.filter(notMine)].map((t) => {
+    if (notMine(t)) {
+      return { ...t, label: t.name.replace(/ bathroom$/i, ''), sub: 'Tap to join', warn: false, mine: false, faded: true, room: 'Bathrooms' as Room | typeof SUPPLIES_ROOM };
+    }
     const inTile = (key: string) => (t.group ? chores.some((c) => c.group === t.group && c.key === key) : key === t.key);
     const mine = openRequests.find((r) => r.assignedTo === user.uid && inTile(r.choreKey));
     const waiting = others.find((r) => inTile(r.choreKey));
@@ -138,7 +142,7 @@ export default function Home() {
       if (roll.turnUid === user.uid) { sub = 'Buy toilet roll'; mineNow = true; }
       else { sub = 'Out of toilet roll'; warn = true; }
     }
-    return { ...t, label: t.group ? t.name.replace(/ bathroom$/i, '') : shortName(t), sub, warn, mine: mineNow, room: roomOf(t) as Room | typeof SUPPLIES_ROOM };
+    return { ...t, label: t.group ? t.name.replace(/ bathroom$/i, '') : shortName(t), sub, warn, mine: mineNow, faded: false, room: roomOf(t) as Room | typeof SUPPLIES_ROOM };
   });
   // Supplies with their own tiles: kitchen supplies (whole house), and toilet roll
   // only when the house has no bathrooms set up (otherwise it's inside each bathroom).
@@ -151,7 +155,7 @@ export default function Home() {
         : x.last ? `${x.last.uid === user.uid ? 'You' : x.last.name} · ${agoShort(x.last.at, nowMs)}` : 'Stocked';
       return {
         key: `supply:${x.id}`, name: x.name, label: SHORT_LABEL[x.name] ?? x.name, sub, warn: x.status === 'out' && !myTurn, mine: myTurn,
-        room: (isKitchenSupply(x) ? SUPPLIES_ROOM : 'Bathrooms') as Room | typeof SUPPLIES_ROOM, supplyId: x.id, group: undefined as string | undefined,
+        room: (isKitchenSupply(x) ? SUPPLIES_ROOM : 'Bathrooms') as Room | typeof SUPPLIES_ROOM, supplyId: x.id, group: undefined as string | undefined, faded: false,
       };
     });
   const allTiles = [...tiles.map((t) => ({ ...t, supplyId: undefined as string | undefined })), ...supplyTiles];
@@ -300,7 +304,7 @@ export default function Home() {
                     else if (t.group) router.push({ pathname: '/area/[group]', params: { group: t.group } });
                     else openChore(t.key);
                   }}
-                  style={[styles.tile, first && { width: '100%' }, t.mine && { backgroundColor: colors.you }]}
+                  style={[styles.tile, first && { width: '100%' }, t.mine && { backgroundColor: colors.you }, t.faded && { opacity: 0.55 }]}
                 >
                   <View style={[styles.tileIcon, t.mine && { backgroundColor: isLight ? 'rgba(255,255,255,0.16)' : PURPLE }]}>
                     <ChoreIcon choreKey={t.supplyId ? (t.supplyId.startsWith('toilet roll') ? 'toilet roll' : t.supplyId) : t.group ? 'bathroom' : t.key} size={27} centered color={t.mine ? '#FFFFFF' : undefined} />

@@ -22,8 +22,8 @@ export default function AreaScreen() {
 
   const users = bathroomUsers(group, house.chores, members);
   const names = users.map((u) => (u === user.uid ? 'you' : members.find((m) => m.uid === u)?.username)).filter(Boolean) as string[];
-  const who = users.length === 0 || users.length === members.length ? 'Everyone uses it' : `Used by ${names.join(', ')}`;
-  const iUse = users.length === 0 || users.includes(user.uid);
+  const who = users.length === 0 ? 'Nobody uses it yet' : users.length === members.length ? 'Everyone uses it' : `Used by ${names.join(', ')}`;
+  const iUse = users.includes(user.uid);
   const mine = house.chores.filter((c) => c.group).map((c) => c.group!).filter((g, i, a) => a.indexOf(g) === i)
     .filter((g) => bathroomUsers(g, house.chores, members).includes(user.uid));
   const switchUse = async () => {
@@ -47,7 +47,14 @@ export default function AreaScreen() {
       <Stack.Screen options={{ title: '' }} />
       <Title>{group}</Title>
       <Subtitle>{who}</Subtitle>
-      <View style={styles.card}>
+      {!iUse && (
+        <View style={[styles.card, styles.join]}>
+          <Text style={styles.name}>Not one of yours</Text>
+          <Text style={styles.joinText}>Join if you use it. You’ll share its cleaning and take turns buying its toilet roll.</Text>
+          <Button title="I use this bathroom" onPress={switchUse} />
+        </View>
+      )}
+      <View style={[styles.card, !iUse && { opacity: 0.5 }]}>
         {tasks.map((c, i) => {
           const pts = choreSize(c);
           const waiting = openRequests.find((r) => r.choreKey === c.key);
@@ -56,6 +63,8 @@ export default function AreaScreen() {
               key={c.key}
               accessibilityRole="button"
               accessibilityLabel={taskName(c)}
+              disabled={!iUse}
+              accessibilityState={{ disabled: !iUse }}
               onPress={() => { haptics.tap(); router.push({ pathname: '/chore/[key]', params: { key: c.key } }); }}
               style={({ pressed }) => [styles.row, i > 0 && styles.divider, pressed && { backgroundColor: colors.cardRaised }]}
             >
@@ -67,12 +76,12 @@ export default function AreaScreen() {
                 </Text>
               </View>
               <Text style={[styles.pts, { color: colors.you }]}>+{pts}</Text>
-              <Icon name="chevron-forward" size={18} color={colors.muted} />
+              {iUse && <Icon name="chevron-forward" size={18} color={colors.muted} />}
             </Pressable>
           );
         })}
       </View>
-      {roll && (
+      {roll && iUse && (
         <View style={styles.card}>
           <Pressable
             accessibilityRole="button"
@@ -89,7 +98,7 @@ export default function AreaScreen() {
           </Pressable>
         </View>
       )}
-      <Button title={iUse ? 'I don’t use this bathroom' : 'I use this bathroom'} variant={iUse ? 'ghost' : 'secondary'} onPress={switchUse} />
+      {iUse && <Button title="I don’t use this bathroom" variant="ghost" onPress={switchUse} />}
     </Screen>
   );
 }
@@ -101,4 +110,6 @@ const styles = themed(() => StyleSheet.create({
   name: { fontSize: 17, fontWeight: '600', color: colors.text },
   sub: { fontSize: 13, color: colors.muted, marginTop: 2 },
   pts: { fontSize: 15, fontWeight: '700' },
+  join: { paddingVertical: 16, gap: 8 },
+  joinText: { fontSize: 15, color: colors.muted, lineHeight: 21, marginBottom: 4 },
 }));
