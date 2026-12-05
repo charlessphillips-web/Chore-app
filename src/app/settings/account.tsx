@@ -35,7 +35,7 @@ export default function AccountScreen() {
         <Card>
           <Text style={type.label}>Signed in as</Text>
           <Text style={type.heading}>{loginEmail}</Text>
-          <Text style={type.small}>Use this email and your password to sign in on another phone, or at rotawise.org.</Text>
+          <Text style={type.small}>Use this email and your password to sign in on another phone.</Text>
           <Text style={[type.small, { color: user.emailVerified ? colors.success : colors.warning }]}>
             {user.emailVerified ? '✓ Email confirmed' : 'Email not confirmed yet: check your inbox (see Home).'}
           </Text>
@@ -117,7 +117,7 @@ export default function AccountScreen() {
       sendVerification().catch(() => {});
       haptics.success();
       setSavedAs(u.email);
-      notify('Account saved', 'You can now sign in with this email and password on any phone or at rotawise.org.');
+      notify('Account saved', 'You can now sign in with this email and password on any phone.');
     } catch (e) {
       haptics.warning();
       setError(authError(e));
