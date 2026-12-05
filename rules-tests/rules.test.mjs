@@ -885,6 +885,8 @@ test('bathrooms: you pick your own; toilet roll rota only adds to your own count
   // Kitchen supplies are whole-house only.
   const wul = doc(db('sam'), 'houses', 'h1', 'supplies', 'washing-up liquid');
   await assertFails(setDoc(wul, { ...fresh, name: 'Washing-up liquid', group: 'Top floor bathroom' }));
+  await assertFails(setDoc(doc(db('sam'), 'houses', 'h1', 'supplies', 'toilet roll x'), { ...fresh, name: 'Washing-up liquid' }));
+  await assertFails(setDoc(wul, { ...fresh, name: 'Toilet roll' }));
   await assertSucceeds(setDoc(wul, { ...fresh, name: 'Washing-up liquid' }));
   await assertSucceeds(setDoc(doc(db('sam'), 'houses', 'h1', 'supplies', 'dishwasher tablets'), { ...fresh, name: 'Dishwasher tablets' }));
   await assertSucceeds(setDoc(ref('sam'), fresh));

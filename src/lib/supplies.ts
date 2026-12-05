@@ -44,6 +44,9 @@ const KITCHEN: { id: string; name: string; needs?: RegExp }[] = [
 /** Every supply name the database accepts (the rules check the same list). */
 export const SUPPLY_NAMES = ['Toilet roll', ...KITCHEN.map((k) => k.name)];
 
+/** Where a supply's own page is (notifications and to-do links go straight there). */
+export const supplyUrl = (id: string) => `/supply/${encodeURIComponent(id)}`;
+
 export const isKitchenSupply = (s: Pick<Supply, 'id'>) => KITCHEN.some((k) => k.id === s.id);
 
 /**
@@ -51,11 +54,16 @@ export const isKitchenSupply = (s: Pick<Supply, 'id'>) => KITCHEN.some((k) => k.
  * whole house if there are no bathrooms; then the kitchen supplies.
  */
 export function allSupplies(saved: Supply[], chores: HouseChore[]): Supply[] {
-  const groups = [...new Set(chores.filter((c) => c.group).map((c) => c.group!))];
+  // Bathrooms with chores switched on (same as Home), plus any whose roll is still out (so the turn isn't lost).
+  const groups = [...new Set([
+    ...chores.filter((c) => c.group && c.active).map((c) => c.group!),
+    ...saved.filter((s) => s.status === 'out' && s.group && s.name === 'Toilet roll').map((s) => s.group!),
+  ])];
   const list = groups.length ? groups : [null];
   const rolls = list.map((g) => saved.find((s) => s.id === toiletRollId(g)) ?? blank(toiletRollId(g), 'Toilet roll', g));
   const kitchen = KITCHEN
-    .filter((k) => !k.needs || chores.some((c) => c.active && (k.needs!.test(c.key) || k.needs!.test(c.name))))
+    .filter((k) => !k.needs || chores.some((c) => c.active && (k.needs!.test(c.key) || k.needs!.test(c.name)))
+      || saved.some((s) => s.id === k.id && s.status === 'out'))
     .map((k) => saved.find((s) => s.id === k.id) ?? blank(k.id, k.name, null));
   return [...rolls, ...kitchen];
 }

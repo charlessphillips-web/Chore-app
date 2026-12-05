@@ -1247,7 +1247,7 @@ export async function markSupplyOut(opts: { house: House; me: { uid: string; use
   else await setDoc(ref, { ...newSupplyDoc(supply.name, supply.group), ...out });
   track('supply_out');
   if (buyer.uid !== me.uid) {
-    notifyQuietly(members, [{ to: [buyer.uid], msg: Push.buyTurn({ name: buyer.username, item: supply.name, where: supply.group, by: me.username }) }]);
+    notifyQuietly(members, [{ to: [buyer.uid], msg: Push.buyTurn({ name: buyer.username, item: supply.name, where: supply.group, by: me.username, supplyId: supply.id }) }]);
   }
   return buyer;
 }

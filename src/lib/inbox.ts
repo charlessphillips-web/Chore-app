@@ -3,6 +3,7 @@
  * from what the app already has (your turns, checks, reactions, deals,
  * bonuses), so it works without the server storing every notification.
  */
+import { supplyUrl } from './supplies.ts';
 import { needsCheckBy } from './review.ts';
 import { formatPrice } from './money.ts';
 
@@ -99,7 +100,7 @@ export function inboxItems(o: {
   }
   for (const s of o.supplies ?? []) {
     if (s.status === 'out' && s.turnUid === uid) {
-      out.push({ id: `s${s.id}`, kind: 'buy', at: s.outAt ?? now, title: `Your turn to buy ${lower(s.name)}`, body: [s.group, s.outByName && `${s.outByName} says we're out`].filter(Boolean).join(' · '), url: '/house', action: true });
+      out.push({ id: `s${s.id}`, kind: 'buy', at: s.outAt ?? now, title: `Your turn to buy ${lower(s.name)}`, body: [s.group, s.outByName && `${s.outByName} says we're out`].filter(Boolean).join(' · '), url: supplyUrl(s.id), action: true });
     }
   }
   const since = now - INBOX_DAYS * 86_400_000;

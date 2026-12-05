@@ -127,12 +127,12 @@ export const reacted = (o: { who: string; emoji: string; chore: string }): PushM
   ({ kind: 'reactions', size: 'quiet', title: `${o.who} ${o.emoji} your ${lower(o.chore)}`, url: '/house' });
 
 /** It's your turn to buy toilet roll (or bin bags etc). */
-export const buyTurn = (o: { name: string; item: string; where: string | null; by: string }): PushMessage => ({
+export const buyTurn = (o: { name: string; item: string; where: string | null; by: string; supplyId: string }): PushMessage => ({
   kind: 'turn',
   size: 'normal',
   title: `${o.name}, your turn to buy ${lower(o.item)}`,
   body: `${o.where ? `${o.where}. ` : ''}${o.by} says we're out.`,
-  url: '/house',
+  url: `/supply/${encodeURIComponent(o.supplyId)}`,
 });
 
 // ---------- Money ----------

@@ -4,6 +4,7 @@
  * highest depends on the day (bin night, Sunday, the end of the month) and
  * on you (your turn, money you owe, how close you are to your fair share).
  */
+import { supplyUrl } from './supplies.ts';
 import { binsOn, listNames, type BinSchedule } from './bins.ts';
 import { formatPrice } from './money.ts';
 import { BIG_BINS_KEY, lower } from './pushMessages.ts';
@@ -118,7 +119,7 @@ export function todayItems(o: TodayInput): TodayItem[] {
 
   // Supplies it's your turn to buy (toilet roll etc).
   for (const b of o.buys ?? []) {
-    out.push({ id: `buy-${b.id}`, kind: 'turn', title: `Buy ${lower(b.name)}`, sub: [b.where, b.outByName && `${b.outByName} says we're out`].filter(Boolean).join(' · '), url: '/house', action: 'See', score: 80 });
+    out.push({ id: `buy-${b.id}`, kind: 'turn', title: `Buy ${lower(b.name)}`, sub: [b.where, b.outByName && `${b.outByName} says we're out`].filter(Boolean).join(' · '), url: supplyUrl(b.id), action: 'See', score: 80 });
   }
   // 5. Photos to check: one line. More urgent the older they are (they auto-pass after 24h).
   const checks = o.logs.filter((l) => o.toCheck.includes(l.id));

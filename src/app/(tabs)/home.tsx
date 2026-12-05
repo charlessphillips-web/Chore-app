@@ -134,7 +134,7 @@ export default function Home() {
     // A bathroom's toilet roll lives inside it: the tile says when it's run out.
     const roll = t.group ? supplies.find((x) => x.id === toiletRollId(t.group!)) : undefined;
     let mineNow = !!mine;
-    if (roll?.status === 'out' && !mine) {
+    if (roll?.status === 'out' && !mine && !waiting) {
       if (roll.turnUid === user.uid) { sub = 'Buy toilet roll'; mineNow = true; }
       else { sub = 'Out of toilet roll'; warn = true; }
     }
