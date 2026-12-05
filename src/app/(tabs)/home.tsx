@@ -33,7 +33,10 @@ import { HelpedCard } from '../../components/HelpedCard';
 import { canJoin, partyProgress } from '../../lib/party';
 import { Tap } from '../../components/Tap';
 import { TourTarget } from '../../components/tour/TourTarget';
+import { registerScroller } from '../../components/tour/targets';
 
+
+const registerHomeScroller = (fn: (dy: number) => void) => registerScroller('home', fn);
 
 /** Show last period's Wrapped once, in the first 2 weeks of a new period. */
 function useWrappedOnce(houseId: string | undefined, prevKey: string, show: boolean) {
@@ -147,7 +150,7 @@ export default function Home() {
     : null;
 
   return (
-    <Screen background={wallpaper}>
+    <Screen background={wallpaper} registerScroller={registerHomeScroller}>
       <View style={styles.top}>
         {/* The intro's flying logo lands exactly here. */}
         <View style={styles.brand}>

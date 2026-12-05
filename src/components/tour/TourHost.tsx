@@ -8,7 +8,7 @@ import { useApp } from '../../context/AppContext';
 import { haptics } from '../../lib/haptics';
 import { nextIndex, TOUR_STEPS, tourKey } from '../../lib/tour';
 import { colors, isLight, themed } from '../theme';
-import { clearBox, getBox, requestMeasure, subscribe, type Box } from './targets';
+import { clearBox, getBox, requestMeasure, scrollBy, subscribe, type Box } from './targets';
 
 const DIM = 'rgba(12,8,20,0.66)';
 const PAD = 6;
@@ -48,6 +48,8 @@ function endTour() {
   if (currentUid) AsyncStorage.setItem(tourKey(currentUid), '1').catch(() => {});
   setState({ ...state, running: false, index: 0 });
   router.dismissTo('/home');
+  // Put Home back at the top (the tour may have scrolled it).
+  scrollBy('home', -100000);
 }
 
 function advance() {
@@ -110,9 +112,26 @@ export function TourHost() {
       cleanup();
       setReady({ run, index, box });
     };
-    const check = () => { const b = getBox(step.target); if (b && fullyVisible(b, step.target, insets.top)) finish(b); };
+    let scrolled = false;
+    const check = () => {
+      const b = getBox(step.target);
+      if (!b) return;
+      if (fullyVisible(b, step.target, insets.top)) { finish(b); return; }
+      // On Home, scroll the target into view once, then measure again.
+      if (step.tab === 'home' && !scrolled && !step.target.startsWith('tab-')) {
+        const { height } = Dimensions.get('window');
+        const barTop = getBox('tab-bar')?.y ?? height;
+        const dy = b.y < insets.top ? b.y - (insets.top + 24) : b.y + b.height - (barTop - 24);
+        scrolled = true;
+        clearBox(step.target);
+        scrollBy('home', dy);
+        clearTimeout(giveUp);
+        giveUp = setTimeout(onGiveUp, 2000);
+        remeasure2 = setTimeout(requestMeasure, 400);
+      }
+    };
     const unsub = subscribe(check);
-    const giveUp = setTimeout(() => {
+    const onGiveUp = () => {
       if (done) return;
       done = true;
       cleanup();
@@ -120,8 +139,10 @@ export function TourHost() {
       const next = nextIndex(index, skipped);
       if (next >= TOUR_STEPS.length) endTour();
       else setState({ ...state, running: true, index: next });
-    }, GIVE_UP_MS);
-    const cleanup = () => { unsub(); clearTimeout(giveUp); clearTimeout(remeasure); };
+    };
+    let giveUp = setTimeout(onGiveUp, GIVE_UP_MS);
+    let remeasure2: ReturnType<typeof setTimeout> | undefined;
+    const cleanup = () => { unsub(); clearTimeout(giveUp); clearTimeout(remeasure); clearTimeout(remeasure2); };
     // Re-measure once the tab has switched and settled.
     clearBox(step.target);
     router.navigate(`/${step.tab}`);

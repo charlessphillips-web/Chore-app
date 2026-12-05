@@ -60,3 +60,12 @@ export function useTourTarget(id: string | undefined): { ref: React.RefObject<Vi
   }, [id, measure]);
   return { ref, onLayout: measure };
 }
+
+const scrollers = new Map<string, (dy: number) => void>();
+export function registerScroller(tab: string, fn: (dy: number) => void): () => void {
+  scrollers.set(tab, fn);
+  return () => { if (scrollers.get(tab) === fn) scrollers.delete(tab); };
+}
+export function scrollBy(tab: string, dy: number): void {
+  scrollers.get(tab)?.(dy);
+}

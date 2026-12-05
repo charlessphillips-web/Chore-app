@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator, Alert, Animated, Easing, Image, ImageBackground, Platform, Pressable, StyleSheet, Text, TextInput, View,
   type TextInputProps, type ViewStyle,
@@ -22,14 +22,27 @@ export function Screen({
   children,
   edges = ['top', 'left', 'right'],
   background,
+  registerScroller,
 }: {
   children: React.ReactNode;
   edges?: ('top' | 'left' | 'right' | 'bottom')[];
+  /** Hands the caller a function that scrolls the page by dy points (the home tour uses it). */
+  registerScroller?: (scrollBy: (dy: number) => void) => (() => void) | void;
   /** Optional wallpaper (data URI), shown faintly behind the page. */
   background?: string | null;
 }) {
   // Dark mode: main screens fade from Rotawise purple at the top to black.
   // The fade scrolls away with the page, so long lists stay plain black.
+  const scrollRef = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+  const [offset] = useState({ y: 0 });
+  useEffect(() => {
+    if (!registerScroller) return;
+    return registerScroller((dy) => {
+      const y = Math.max(0, offset.y + dy);
+      scrollRef.current?.scrollTo({ y, animated: true });
+    }) || undefined;
+  }, [registerScroller, offset]);
+  const [trackY] = useState(() => (e: { nativeEvent: { contentOffset: { y: number } } }) => { offset.y = e.nativeEvent.contentOffset.y; });
   const glow = !isLight && !background && edges.includes('top');
   const [scrollY] = useState(() => new Animated.Value(0));
   const [glowY] = useState(() => scrollY.interpolate({ inputRange: [0, 600], outputRange: [0, -600], extrapolate: 'clamp' }));
@@ -37,12 +50,13 @@ export function Screen({
     <SafeAreaView style={styles.screen} edges={edges}>
       <FadeIn>
       <Animated.ScrollView
+        ref={scrollRef}
         contentContainerStyle={styles.screenInner}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         automaticallyAdjustKeyboardInsets
         scrollEventThrottle={16}
-        onScroll={glow ? Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true }) : undefined}
+        onScroll={glow ? Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true, listener: trackY as never }) : trackY}
       >
         {children}
       </Animated.ScrollView>
