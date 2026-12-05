@@ -24,6 +24,8 @@ const KNOWN: Record<string, [MdiName, Hue]> = {
   'cleaning stove': ['pot-steam-outline', 'red'],
   bathroom: ['bathtub-outline', 'sky'],
   'toilet roll': ['paper-roll-outline', 'sky'],
+  'washing-up liquid': ['bottle-tonic-outline', 'green'],
+  'dishwasher tablets': ['dishwasher', 'blue'],
 };
 
 const BATHROOM: Record<string, [MdiName, Hue]> = {

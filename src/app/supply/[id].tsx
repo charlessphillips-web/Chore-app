@@ -13,9 +13,9 @@ import { Button, ErrorText, Loading, notify, Screen, Subtitle, Title } from '../
 import { colors, themed } from '../../components/theme';
 
 /**
- * Toilet roll for one bathroom (tap its tile on Home). "We're out" makes it
- * the turn of whoever's bought it least; "I bought it" needs a photo of it
- * (and the price, if you like), so the turns are fair.
+ * One supply: a bathroom's toilet roll (from the bathroom's page) or a kitchen
+ * supply (its tile on Home). "We're out" makes it the turn of whoever's bought
+ * it least; "I bought it" needs a photo of it (and the price, if you like).
  */
 export default function SupplyScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -41,7 +41,7 @@ export default function SupplyScreen() {
     try {
       const buyer = await markSupplyOut({ house, me, members, supply: s });
       haptics.success();
-      if (buyer.uid !== user.uid) notify(`${buyer.username}'s turn`, 'They’ve been told to buy toilet roll.');
+      if (buyer.uid !== user.uid) notify(`${buyer.username}'s turn`, `They’ve been told to buy ${s.name.toLowerCase()}.`);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -76,8 +76,8 @@ export default function SupplyScreen() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <Title>Toilet roll</Title>
-      {!!s.group && <Subtitle>{s.group}</Subtitle>}
+      <Title>{s.name}</Title>
+      <Subtitle>{s.group ?? 'Shared by the whole house'}</Subtitle>
 
       <View style={styles.card}>
         <Text style={[styles.status, out && { color: myTurn ? colors.you : colors.warning }]}>

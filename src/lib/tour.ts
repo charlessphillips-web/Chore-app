@@ -30,7 +30,7 @@ export const TOUR_STEPS: TourStep[] = [
     target: 'tab-pay',
     tab: 'pay',
     title: 'Pay',
-    text: 'Hate a chore? Set a price and a housemate does it. You pay them, the points are yours. Empty means nothing to pay yet.',
+    text: 'When a chore’s given to you, you can pay a housemate to do it instead. Set a price here, they do it, you pay them, and the points are yours. You can also earn money doing theirs.',
   },
   {
     target: 'tab-house',

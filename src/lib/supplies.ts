@@ -1,8 +1,10 @@
 /**
- * Toilet roll rota: one for each bathroom (or one for the house if there are
- * no bathrooms set up). Someone taps "We're out"; it becomes the turn of
- * whoever (among the people who use it) has bought it the fewest times, then
- * spent the least. They tap "I bought it" (with the price if they like).
+ * Supplies rotas. Toilet roll: one for each bathroom, shared by the people who
+ * use it (or one for the house if there are no bathrooms set up). Kitchen
+ * supplies (washing-up liquid, dishwasher tablets): one each for the whole house.
+ * Someone taps "We're out"; it becomes the turn of whoever (among the people
+ * who share it) has bought it the fewest times, then spent the least. They tap
+ * "I bought it" (with the price if they like).
  */
 import { bathroomUsers, choreKey, type HouseChore } from './chores.ts';
 
@@ -33,11 +35,29 @@ const blank = (id: string, name: string, group: string | null): Supply => ({
   id, name, group, status: 'ok', outAt: null, outByName: null, turnUid: null, turnName: null, buys: {}, spent: {}, last: null,
 });
 
-/** Toilet roll for each bathroom (even before anyone's bought any), or one for the whole house if there are no bathrooms. */
+/** House-wide kitchen supplies (shown under "Kitchen supplies" on Home). Dishwasher tablets only if there's a dishwasher chore. */
+const KITCHEN: { id: string; name: string; needs?: RegExp }[] = [
+  { id: 'washing-up liquid', name: 'Washing-up liquid' },
+  { id: 'dishwasher tablets', name: 'Dishwasher tablets', needs: /dishwasher/i },
+];
+
+/** Every supply name the database accepts (the rules check the same list). */
+export const SUPPLY_NAMES = ['Toilet roll', ...KITCHEN.map((k) => k.name)];
+
+export const isKitchenSupply = (s: Pick<Supply, 'id'>) => KITCHEN.some((k) => k.id === s.id);
+
+/**
+ * Toilet roll for each bathroom (even before anyone's bought any), or one for the
+ * whole house if there are no bathrooms; then the kitchen supplies.
+ */
 export function allSupplies(saved: Supply[], chores: HouseChore[]): Supply[] {
   const groups = [...new Set(chores.filter((c) => c.group).map((c) => c.group!))];
   const list = groups.length ? groups : [null];
-  return list.map((g) => saved.find((s) => s.id === toiletRollId(g)) ?? blank(toiletRollId(g), 'Toilet roll', g));
+  const rolls = list.map((g) => saved.find((s) => s.id === toiletRollId(g)) ?? blank(toiletRollId(g), 'Toilet roll', g));
+  const kitchen = KITCHEN
+    .filter((k) => !k.needs || chores.some((c) => c.active && (k.needs!.test(c.key) || k.needs!.test(c.name))))
+    .map((k) => saved.find((s) => s.id === k.id) ?? blank(k.id, k.name, null));
+  return [...rolls, ...kitchen];
 }
 
 /** Who shares it: that bathroom's users, or everyone. */

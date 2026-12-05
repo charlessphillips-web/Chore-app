@@ -2,6 +2,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { ChoreIcon } from '../../components/ChoreIcon';
 import { useApp } from '../../context/AppContext';
+import { useSupplies } from '../../components/useSupplies';
+import { toiletRollId } from '../../lib/supplies';
 import { bathroomUsers, choreSize, taskName } from '../../lib/chores';
 import { setMyBathrooms } from '../../lib/db';
 import { haptics } from '../../lib/haptics';
@@ -13,6 +15,7 @@ import { colors, themed } from '../../components/theme';
 export default function AreaScreen() {
   const { group } = useLocalSearchParams<{ group: string }>();
   const { user, house, members, openRequests } = useApp();
+  const supplies = useSupplies();
   if (!user || !house) return <Loading />;
   const tasks = house.chores.filter((c) => c.active && c.group === group);
   if (tasks.length === 0) return <Screen edges={['left', 'right']}><Title>Not found</Title></Screen>;
@@ -31,6 +34,13 @@ export default function AreaScreen() {
       notify('Could not save', (e as Error).message);
     }
   };
+
+  // This bathroom's toilet roll: bought in turn by the people who use it.
+  const roll = supplies.find((x) => x.id === toiletRollId(group));
+  const rollMine = roll?.status === 'out' && roll.turnUid === user.uid;
+  const rollSub = !roll ? '' : roll.status === 'out'
+    ? (rollMine ? 'Your turn to buy' : `Out · ${roll.turnName}'s turn to buy`)
+    : 'Stocked · tap if you’ve run out';
 
   return (
     <Screen edges={['left', 'right']}>
@@ -62,6 +72,23 @@ export default function AreaScreen() {
           );
         })}
       </View>
+      {roll && (
+        <View style={styles.card}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Toilet roll, ${rollSub}`}
+            onPress={() => { haptics.tap(); router.push({ pathname: '/supply/[id]', params: { id: roll.id } }); }}
+            style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.cardRaised }]}
+          >
+            <ChoreIcon choreKey="toilet roll" size={34} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.name}>Toilet roll</Text>
+              <Text style={[styles.sub, roll.status === 'out' && { color: rollMine ? colors.you : colors.warning, fontWeight: '600' }]}>{rollSub}</Text>
+            </View>
+            <Icon name="chevron-forward" size={18} color={colors.muted} />
+          </Pressable>
+        </View>
+      )}
       <Button title={iUse ? 'I don’t use this bathroom' : 'I use this bathroom'} variant={iUse ? 'ghost' : 'secondary'} onPress={switchUse} />
     </Screen>
   );

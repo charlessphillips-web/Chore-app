@@ -440,15 +440,17 @@ service cloud.firestore {
           && getAfter(memberPath(houseId, request.resource.data.to)).data.lastBonus == bonusId;
       }
 
-      // Toilet roll rota (one per bathroom). Anyone in the house says "we're
+      // Supplies rotas: toilet roll (one per bathroom) and kitchen supplies. Anyone in the house says "we're
       // out" (picking whose turn it is to buy), or says they bought it, which
       // only adds to their own count.
       match /supplies/{supplyId} {
         allow read: if isMember(houseId);
         allow create: if isMember(houseId)
           && request.resource.data.keys().hasOnly(['name', 'group', 'status', 'outAt', 'outBy', 'outByName', 'turnUid', 'turnName', 'buys', 'spent', 'last', 'createdAt'])
-          && request.resource.data.name == 'Toilet roll'
-          && (request.resource.data.group == null || (request.resource.data.group is string && request.resource.data.group.size() <= 40))
+          // Toilet roll (one per bathroom, or one for the house), or a whole-house kitchen supply.
+          && ((request.resource.data.name == 'Toilet roll'
+                && (request.resource.data.group == null || (request.resource.data.group is string && request.resource.data.group.size() <= 40)))
+              || (request.resource.data.name in ['Washing-up liquid', 'Dishwasher tablets'] && request.resource.data.group == null))
           && request.resource.data.buys == {} && request.resource.data.spent == {} && request.resource.data.last == null
           && (request.resource.data.status == 'ok' || isSupplyOut(houseId))
           && request.resource.data.createdAt == request.time;

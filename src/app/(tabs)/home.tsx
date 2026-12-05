@@ -23,17 +23,21 @@ import { BIG_BINS_KEY } from '../../lib/pushMessages';
 import { haptics } from '../../lib/haptics';
 import { track } from '../../lib/analytics';
 import { colors, fonts, isLight, PURPLE, soft, streakColor, type, themed } from '../../components/theme';
-import { agoShort, isStale, roomOf, ROOM_ORDER, shortName } from '../../lib/rooms';
+import { agoShort, isStale, roomOf, ROOM_ORDER, shortName, type Room } from '../../lib/rooms';
 import { bathroomGroups, bathroomUsers } from '../../lib/chores';
 import { useInbox } from '../../components/useInbox';
 import { useParties } from '../../components/useParties';
 import { useSupplies } from '../../components/useSupplies';
-import { supplyUsers } from '../../lib/supplies';
+import { isKitchenSupply, supplyUsers, toiletRollId } from '../../lib/supplies';
 import { HelpedCard } from '../../components/HelpedCard';
 import { canJoin, partyProgress } from '../../lib/party';
 import { Tap } from '../../components/Tap';
 import { TourTarget } from '../../components/tour/TourTarget';
 import { registerScroller } from '../../components/tour/targets';
+
+const SUPPLIES_ROOM = 'Kitchen supplies' as const;
+/** Fits a half-width tile (they sit under "Kitchen supplies", so the context is clear). */
+const SHORT_LABEL: Record<string, string> = { 'Washing-up liquid': 'Washing-up', 'Dishwasher tablets': 'Dish tablets' };
 
 
 const registerHomeScroller = (fn: (dy: number) => void) => registerScroller('home', fn);
@@ -127,22 +131,33 @@ export default function Home() {
       sub = `${last.userId === user.uid ? 'You' : last.username} · ${agoShort(last.at, nowMs)}`;
       if (isStale(last.at, nowMs)) { sub = agoShort(last.at, nowMs); warn = true; }
     }
-    return { ...t, label: t.group ? t.name.replace(/ bathroom$/i, '') : shortName(t), sub, warn, mine: !!mine, room: roomOf(t) };
+    // A bathroom's toilet roll lives inside it: the tile says when it's run out.
+    const roll = t.group ? supplies.find((x) => x.id === toiletRollId(t.group!)) : undefined;
+    let mineNow = !!mine;
+    if (roll?.status === 'out' && !mine) {
+      if (roll.turnUid === user.uid) { sub = 'Buy toilet roll'; mineNow = true; }
+      else { sub = 'Out of toilet roll'; warn = true; }
+    }
+    return { ...t, label: t.group ? t.name.replace(/ bathroom$/i, '') : shortName(t), sub, warn, mine: mineNow, room: roomOf(t) as Room | typeof SUPPLIES_ROOM };
   });
-  // Toilet roll sits with the bathrooms (one per bathroom you use, or one for the house).
-  const rolls = supplies.filter((x) => supplyUsers(x, house.chores, members).includes(user.uid)).map((x) => {
-    const myTurn = x.status === 'out' && x.turnUid === user.uid;
-    const sub = x.status === 'out'
-      ? (myTurn ? 'Your turn to buy' : `${x.turnName}'s turn to buy`)
-      : x.last ? `${x.last.uid === user.uid ? 'You' : x.last.name} · ${agoShort(x.last.at, nowMs)}` : 'Stocked';
-    return {
-      key: `roll:${x.id}`, name: 'Toilet roll', label: 'Toilet roll',
-      // Only say which bathroom when you use more than one.
-      sub: x.group && supplies.filter((y) => y.group && supplyUsers(y, house.chores, members).includes(user.uid)).length > 1 ? `${x.group.replace(/ bathroom$/i, '')} · ${sub}` : sub, warn: x.status === 'out' && !myTurn, mine: myTurn, room: 'Bathrooms' as const, supplyId: x.id, group: undefined as string | undefined,
-    };
-  });
-  const allTiles = [...tiles.map((t) => ({ ...t, supplyId: undefined as string | undefined })), ...rolls];
-  const rooms = ROOM_ORDER.map((room) => ({ room, list: allTiles.filter((t) => t.room === room) })).filter((r) => r.list.length > 0);
+  // Supplies with their own tiles: kitchen supplies (whole house), and toilet roll
+  // only when the house has no bathrooms set up (otherwise it's inside each bathroom).
+  const supplyTiles = supplies
+    .filter((x) => isKitchenSupply(x) || (!x.group && supplyUsers(x, house.chores, members).includes(user.uid)))
+    .map((x) => {
+      const myTurn = x.status === 'out' && x.turnUid === user.uid;
+      const sub = x.status === 'out'
+        ? (myTurn ? 'Your turn to buy' : `${x.turnName}'s turn to buy`)
+        : x.last ? `${x.last.uid === user.uid ? 'You' : x.last.name} · ${agoShort(x.last.at, nowMs)}` : 'Stocked';
+      return {
+        key: `supply:${x.id}`, name: x.name, label: SHORT_LABEL[x.name] ?? x.name, sub, warn: x.status === 'out' && !myTurn, mine: myTurn,
+        room: (isKitchenSupply(x) ? SUPPLIES_ROOM : 'Bathrooms') as Room | typeof SUPPLIES_ROOM, supplyId: x.id, group: undefined as string | undefined,
+      };
+    });
+  const allTiles = [...tiles.map((t) => ({ ...t, supplyId: undefined as string | undefined })), ...supplyTiles];
+  // "Kitchen supplies" sits straight under Kitchen.
+  const order = ROOM_ORDER.flatMap((r) => (r === 'Kitchen' ? [r, SUPPLIES_ROOM] : [r]));
+  const rooms = order.map((room) => ({ room, list: allTiles.filter((t) => t.room === room) })).filter((r) => r.list.length > 0);
   // First week of a new period: show how last period's house stakes ended.
   const prev = previousPeriodKey(now, house.reset);
   const stakesNews = house.stakes && now.getTime() - periodStart(now, house.reset).getTime() < 7 * 24 * 3_600_000
@@ -288,7 +303,7 @@ export default function Home() {
                   style={[styles.tile, first && { width: '100%' }, t.mine && { backgroundColor: colors.you }]}
                 >
                   <View style={[styles.tileIcon, t.mine && { backgroundColor: isLight ? 'rgba(255,255,255,0.16)' : PURPLE }]}>
-                    <ChoreIcon choreKey={t.supplyId ? 'toilet roll' : t.group ? 'bathroom' : t.key} size={27} centered color={t.mine ? '#FFFFFF' : undefined} />
+                    <ChoreIcon choreKey={t.supplyId ? (t.supplyId.startsWith('toilet roll') ? 'toilet roll' : t.supplyId) : t.group ? 'bathroom' : t.key} size={27} centered color={t.mine ? '#FFFFFF' : undefined} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.tileText, t.mine && { color: colors.inverse }]} numberOfLines={1}>{t.label}</Text>

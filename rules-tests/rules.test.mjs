@@ -882,6 +882,11 @@ test('bathrooms: you pick your own; toilet roll rota only adds to your own count
   await assertFails(setDoc(ref('sam'), { ...fresh, buys: { sam: 5 } }));
   await assertFails(setDoc(doc(db('sam'), 'houses', 'h1', 'supplies', 'bin bags'), { ...fresh, name: 'Bin bags' }));
   await assertFails(setDoc(doc(db('stranger'), 'houses', 'h1', 'supplies', 'x'), fresh));
+  // Kitchen supplies are whole-house only.
+  const wul = doc(db('sam'), 'houses', 'h1', 'supplies', 'washing-up liquid');
+  await assertFails(setDoc(wul, { ...fresh, name: 'Washing-up liquid', group: 'Top floor bathroom' }));
+  await assertSucceeds(setDoc(wul, { ...fresh, name: 'Washing-up liquid' }));
+  await assertSucceeds(setDoc(doc(db('sam'), 'houses', 'h1', 'supplies', 'dishwasher tablets'), { ...fresh, name: 'Dishwasher tablets' }));
   await assertSucceeds(setDoc(ref('sam'), fresh));
 
   const out = (by, turn) => ({ status: 'out', outAt: serverTimestamp(), outBy: by, outByName: by, turnUid: turn, turnName: turn });

@@ -172,7 +172,7 @@ export default function Pay() {
           <View style={styles.emptyIcon}><Icon name="cash-outline" size={28} color={colors.brand} /></View>
           <Text style={styles.emptyTitle}>Hate a chore? Pay someone.</Text>
           <Text style={[styles.sub, { textAlign: 'center', lineHeight: 18 }]}>
-            When it&apos;s your turn, set a price. A housemate does it, and once you&apos;ve paid them, the points are yours.
+            This fills up when a chore&apos;s given to you: set a price and a housemate does it. Once you&apos;ve paid them, the points are yours. Housemates&apos; offers show up here too.
           </Text>
           <View style={styles.steps}>
             {['Set price', 'They do it', 'You pay'].map((s, i) => (
