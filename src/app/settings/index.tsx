@@ -5,6 +5,7 @@ import { useApp } from '../../context/AppContext';
 import { deleteAccount, isAppOwner, leaveHouse } from '../../lib/db';
 import { signOutUser } from '../../lib/account';
 import { BackLink, confirm, Icon, Label, ListGroup, ListRow, Loading, notify, Screen, PageTitle, Toggle } from '../../components/ui';
+import { startTour } from '../../components/tour/TourHost';
 import { Tip } from '../../components/Tip';
 import { AppVersion } from '../../components/AppVersion';
 import { Avatar } from '../../components/Avatar';
@@ -208,6 +209,7 @@ export default function SettingsIndex() {
       <Label>Help</Label>
       <ListGroup>
         <ListRow icon="information-circle-outline" title="How Rotawise works" onPress={() => router.push('/how-it-works')} />
+        <ListRow icon="compass-outline" title="Show me around" onPress={() => { router.navigate('/home'); startTour(); }} />
         <ListRow icon="shield-checkmark-outline" title="Privacy policy" onPress={() => router.push('/privacy')} />
         <ListRow icon="document-text-outline" title="Terms of use" onPress={() => router.push('/terms')} />
         <ListRow icon="bug-outline" title="Report a bug" onPress={() => router.push({ pathname: '/settings/feedback', params: { type: 'bug' } })} />

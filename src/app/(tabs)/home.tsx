@@ -32,6 +32,7 @@ import { supplyUsers } from '../../lib/supplies';
 import { HelpedCard } from '../../components/HelpedCard';
 import { canJoin, partyProgress } from '../../lib/party';
 import { Tap } from '../../components/Tap';
+import { TourTarget } from '../../components/tour/TourTarget';
 
 
 /** Show last period's Wrapped once, in the first 2 weeks of a new period. */
@@ -156,6 +157,7 @@ export default function Home() {
           <Text style={styles.wordmark} accessibilityRole="header">ROTAWISE</Text>
         </View>
         <View style={styles.pill}>
+          <TourTarget id="bell">
           <Tap
             scaleTo={0.9}
             accessibilityRole="button"
@@ -167,6 +169,8 @@ export default function Home() {
             <Icon name={unseen ? 'notifications' : 'notifications-outline'} size={18} color={colors.text} />
             {unseen > 0 && <View style={styles.bellDot} />}
           </Tap>
+          </TourTarget>
+          <TourTarget id="avatar">
           <Tap
             scaleTo={0.9}
             accessibilityRole="button"
@@ -176,6 +180,7 @@ export default function Home() {
           >
             <Avatar avatar={me?.avatar} name={profile?.username ?? '?'} size={32} />
           </Tap>
+          </TourTarget>
         </View>
       </View>
       <View style={styles.dateRow}>
@@ -257,15 +262,17 @@ export default function Home() {
       <GettingStarted />
       <NotificationCard />
 
-      {tiles.length > 0 ? rooms.map(({ room, list }) => {
+      {tiles.length > 0 ? rooms.map(({ room, list }, roomIdx) => {
         const forYou = list.filter((t) => t.mine).length;
         return (
           <View key={room}>
             <Section right={forYou > 0 ? <Text style={styles.roomNote}>{forYou} for you</Text> : undefined}>{room}</Section>
             <View style={styles.grid}>
-              {list.map((t) => (
+              {list.map((t, tileIdx) => {
+                const first = roomIdx === 0 && tileIdx === 0;
+                return (
+                <TourTarget key={t.key} id={first ? 'chore-tile' : undefined} style={{ width: '48.8%' }}>
                 <Tap
-                  key={t.key}
                   scaleTo={0.96}
                   accessibilityRole="button"
                   accessibilityLabel={`${t.name}${t.sub ? `, ${t.sub}` : ''}`}
@@ -275,7 +282,7 @@ export default function Home() {
                     else if (t.group) router.push({ pathname: '/area/[group]', params: { group: t.group } });
                     else openChore(t.key);
                   }}
-                  style={[styles.tile, t.mine && { backgroundColor: colors.you }]}
+                  style={[styles.tile, first && { width: '100%' }, t.mine && { backgroundColor: colors.you }]}
                 >
                   <View style={[styles.tileIcon, t.mine && { backgroundColor: isLight ? 'rgba(255,255,255,0.16)' : PURPLE }]}>
                     <ChoreIcon choreKey={t.supplyId ? 'toilet roll' : t.group ? 'bathroom' : t.key} size={27} centered color={t.mine ? '#FFFFFF' : undefined} />
@@ -292,7 +299,9 @@ export default function Home() {
                     )}
                   </View>
                 </Tap>
-              ))}
+                </TourTarget>
+                );
+              })}
             </View>
           </View>
         );

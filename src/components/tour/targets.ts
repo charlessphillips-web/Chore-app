@@ -1,0 +1,55 @@
+import { useCallback, useEffect, useRef } from 'react';
+import type { View } from 'react-native';
+
+type ViewRef = React.ComponentRef<typeof View>;
+
+export type Box = { x: number; y: number; width: number; height: number };
+
+const boxes = new Map<string, Box>();
+const listeners = new Set<() => void>();
+const measurers = new Set<() => void>();
+
+function notify() {
+  listeners.forEach((cb) => cb());
+}
+
+export function getBox(id: string): Box | undefined {
+  return boxes.get(id);
+}
+
+/** Every mounted target measures itself again. */
+export function requestMeasure(): void {
+  measurers.forEach((m) => m());
+}
+
+export function subscribe(cb: () => void): () => void {
+  listeners.add(cb);
+  return () => { listeners.delete(cb); };
+}
+
+/**
+ * Registers a view as a tour target. Put `ref` and `onLayout` on a plain View
+ * (with collapsable={false}). Pass undefined to opt out.
+ */
+export function useTourTarget(id: string | undefined): { ref: React.RefObject<ViewRef | null>; onLayout: () => void } {
+  const ref = useRef<ViewRef | null>(null);
+  const measure = useCallback(() => {
+    if (!id) return;
+    ref.current?.measureInWindow((x, y, width, height) => {
+      if (!width || !height) return;
+      const old = boxes.get(id);
+      if (old && old.x === x && old.y === y && old.width === width && old.height === height) return;
+      boxes.set(id, { x, y, width, height });
+      notify();
+    });
+  }, [id]);
+  useEffect(() => {
+    if (!id) return;
+    measurers.add(measure);
+    return () => {
+      measurers.delete(measure);
+      boxes.delete(id);
+    };
+  }, [id, measure]);
+  return { ref, onLayout: measure };
+}

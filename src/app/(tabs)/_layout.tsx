@@ -6,6 +6,8 @@ import { useTabsState } from '../../components/tabBadges';
 import { colors, isLight, themed } from '../../components/theme';
 import { haptics } from '../../lib/haptics';
 import { track, type EventName } from '../../lib/analytics';
+import { useTourTarget } from '../../components/tour/targets';
+import { TourHost } from '../../components/tour/TourHost';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
@@ -17,6 +19,33 @@ const TABS: Record<string, { label: string; icon: IconName; iconOn: IconName }> 
   pay: { label: 'Pay', icon: 'wallet-outline', iconOn: 'wallet' },
   house: { label: 'House', icon: 'people-outline', iconOn: 'people' },
 };
+
+/** One tab. Its own component so each tab registers as a tour target (a hook per tab). */
+function TabItem({ name, t, focused, n, onPress }: { name: string; t: (typeof TABS)[string]; focused: boolean; n: number; onPress: () => void }) {
+  const { ref, onLayout } = useTourTarget('tab-' + name);
+  const tint = focused ? colors.text : colors.muted;
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected: focused }}
+      accessibilityLabel={n > 0 ? `${t.label}, ${n} waiting` : t.label}
+      onPress={onPress}
+      style={styles.tab}
+    >
+      <View ref={ref} onLayout={onLayout} collapsable={false} style={[styles.pill, focused && styles.pillOn]}>
+        <View>
+          <Ionicons name={focused ? t.iconOn : t.icon} size={23} color={tint} />
+          {n > 0 && (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{n > 9 ? '9+' : n}</Text>
+            </View>
+          )}
+        </View>
+        <Text style={[styles.label, { color: tint, fontWeight: focused ? '700' : '500' }]} numberOfLines={1}>{t.label}</Text>
+      </View>
+    </Pressable>
+  );
+}
 
 /**
  * The tab bar (iPhone, Android and website): a floating rounded bar with a
@@ -33,33 +62,18 @@ function TabBar({ state, emitter, navigateToTab, badges }: TabBarProps & { badge
         {state.routes.map((route, index) => {
           const t = TABS[route.name];
           if (!t) return null;
-          const focused = state.index === index;
-          const n = badges[route.name] ?? 0;
-          const tint = focused ? colors.text : colors.muted;
           return (
-            <Pressable
+            <TabItem
               key={route.key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: focused }}
-              accessibilityLabel={n > 0 ? `${t.label}, ${n} waiting` : t.label}
+              name={route.name}
+              t={t}
+              focused={state.index === index}
+              n={badges[route.name] ?? 0}
               onPress={() => {
                 const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-                if (!focused && !e.defaultPrevented) navigateToTab(route.key);
+                if (state.index !== index && !e.defaultPrevented) navigateToTab(route.key);
               }}
-              style={styles.tab}
-            >
-              <View style={[styles.pill, focused && styles.pillOn]}>
-                <View>
-                  <Ionicons name={focused ? t.iconOn : t.icon} size={23} color={tint} />
-                  {n > 0 && (
-                    <View style={styles.badge}>
-                      <Text style={styles.badgeText}>{n > 9 ? '9+' : n}</Text>
-                    </View>
-                  )}
-                </View>
-                <Text style={[styles.label, { color: tint, fontWeight: focused ? '700' : '500' }]} numberOfLines={1}>{t.label}</Text>
-              </View>
-            </Pressable>
+            />
           );
         })}
       </View>
@@ -72,6 +86,7 @@ export default function TabsLayout() {
   if (redirect) return <Redirect href={redirect} />;
   const badges = { checks: toCheck, pay: payToDo };
   return (
+    <View style={{ flex: 1 }}>
     <Tabs
       tabBar={(props) => <TabBar {...props} badges={badges} />}
       screenOptions={{ headerShown: false, animation: 'fade', sceneStyle: { backgroundColor: colors.bg } }}
@@ -88,6 +103,8 @@ export default function TabsLayout() {
       <Tabs.Screen name="pay" options={{ title: 'Pay' }} />
       <Tabs.Screen name="house" options={{ title: 'House' }} />
     </Tabs>
+    <TourHost />
+    </View>
   );
 }
 
