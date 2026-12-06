@@ -3,7 +3,7 @@ import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native
 import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useApp } from '../context/AppContext';
-import { WEB_URL } from '../lib/legal';
+import { inviteMessage } from '../lib/invite';
 import { haptics } from '../lib/haptics';
 import { Icon, Section } from './ui';
 import { colors, themed } from './theme';
@@ -30,7 +30,7 @@ export function GettingStarted() {
   // After two weeks in the house it's not "getting started" any more.
   if (me && new Date().getTime() - me.joinedAt > 14 * 24 * 3_600_000) return null;
   const firstChore = house.chores.find((c) => c.active)?.key;
-  const share = () => Share.share({ message: `Join our house "${house.name}" on Rotawise with code: ${house.code}\n${WEB_URL}` });
+  const share = () => Share.share({ message: inviteMessage(house.name, house.code) }).catch(() => {});
   const steps: Step[] = [
     { key: 'pic', title: 'Add a profile picture', desc: 'A photo or a character, so housemates know who did what.', done: !!me?.avatar,
       action: () => router.push('/settings/avatar'), actionLabel: 'Add' },

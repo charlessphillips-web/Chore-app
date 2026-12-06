@@ -4,6 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { BONUS_MAX, giveBonus, makeAdmin, removeMember } from '../../lib/db';
 import { haptics } from '../../lib/haptics';
 import type { Member } from '../../lib/types';
+import { InviteCard } from '../../components/InviteCard';
 import { Button, Card, Chip, ChipRow, confirm, ErrorText, Input, Loading, notify, Screen, Subtitle } from '../../components/ui';
 import { colors, space, type, themed } from '../../components/theme';
 
@@ -35,10 +36,8 @@ export default function Housemates() {
 
   return (
     <Screen edges={['left', 'right']}>
-      {others.length === 0 ? (
-        <Subtitle>Nobody else has joined yet. Share your house code from the House tab.</Subtitle>
-      ) : (
-        others.map((m) => (
+      <InviteCard />
+      {others.map((m) => (
           <Card key={m.uid}>
             <Text style={type.heading}>{m.username}</Text>
             {isLikelyDuplicate(m, members) && (
@@ -58,8 +57,7 @@ export default function Housemates() {
               <Button title="Remove" variant="danger" style={{ flex: 1 }} onPress={() => remove(m.uid, m.username)} />
             </View>
           </Card>
-        ))
-      )}
+        ))}
     </Screen>
   );
 }

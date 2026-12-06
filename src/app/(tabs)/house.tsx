@@ -1,11 +1,10 @@
-import { Share, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useApp } from '../../context/AppContext';
 import { Feed } from '../../components/Feed';
 import { YourHouseToday } from '../../components/YourHouseToday';
 import { awayDaysBetween, tillLabel } from '../../lib/away';
 import { currentStreak, seedStreak } from '../../lib/streak';
-import { WEB_URL } from '../../lib/legal';
 import { nextCollections, scheduleLabel } from '../../lib/bins';
 import { haptics } from '../../lib/haptics';
 import { useDebts } from '../../components/useDebts';
@@ -14,7 +13,8 @@ import { formatPrice } from '../../lib/money';
 import { Icon, Loading, Screen, Section, PageTitle } from '../../components/ui';
 import { Avatar } from '../../components/Avatar';
 import { Tap } from '../../components/Tap';
-import { colors, fonts, soft, themed } from '../../components/theme';
+import { InviteCard } from '../../components/InviteCard';
+import { colors, soft, themed } from '../../components/theme';
 
 /** House: what needs doing today, who's in the house (ranked), bin days, then the activity feed. */
 export default function HouseTab() {
@@ -22,10 +22,6 @@ export default function HouseTab() {
   const debts = useDebts();
   if (!user || !house) return <Loading />;
 
-  const share = () => {
-    haptics.tap();
-    Share.share({ message: `Join our house "${house.name}" on Rotawise with code: ${house.code}\n${WEB_URL}` });
-  };
   const now = new Date().getTime();
   const pts = (m: (typeof members)[number]) => m.points ?? m.totalCompleted;
   const ranked = [...members].sort((a, b) => pts(b) - pts(a));
@@ -35,14 +31,7 @@ export default function HouseTab() {
   return (
     <Screen>
       <PageTitle>House</PageTitle>
-      <View style={styles.codeRow}>
-        <Text style={styles.codeLabel}>
-          House code <Text style={styles.code} selectable>{house.code}</Text>
-        </Text>
-        <Tap scaleTo={0.94} onPress={share} accessibilityRole="button" accessibilityLabel="Share the house code" hitSlop={8}>
-          <Text style={styles.link}>Share</Text>
-        </Tap>
-      </View>
+      <InviteCard compact={members.length > 1} />
 
       <YourHouseToday />
 
@@ -135,9 +124,6 @@ export default function HouseTab() {
 }
 
 const styles = themed(() => StyleSheet.create({
-  codeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  codeLabel: { fontSize: 14, fontWeight: '500', color: colors.muted },
-  code: { fontFamily: fonts.mono, letterSpacing: 2, color: colors.text },
   link: { fontSize: 15, color: colors.brand },
   group: { backgroundColor: colors.card, borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden', marginTop: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, paddingHorizontal: 14 },
