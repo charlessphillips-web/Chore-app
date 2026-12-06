@@ -3,8 +3,8 @@
  * set-up screen, and the confirm-your-email gate before joining or making a
  * house (real emails only), with a "wrong email? start again" escape.
  */
-import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AppState, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useApp } from '../context/AppContext';
 import { authError, isEmailVerified, sendVerification, signOutUser } from '../lib/account';
@@ -44,6 +44,34 @@ export function ConfirmEmailGate({ onVerified }: { onVerified: () => void }) {
   const [busy, setBusy] = useState<'check' | 'resend' | 'restart' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const onVerifiedRef = useRef(onVerified);
+  useEffect(() => { onVerifiedRef.current = onVerified; });
+
+  // Checks by itself every 4 s and whenever the app comes back to the front (the link was tapped in Mail).
+  // Stops when the screen unmounts; a check still in flight then is ignored.
+  useEffect(() => {
+    let alive = true;
+    let checking = false;
+    let done = false;
+    const check = async () => {
+      if (checking || done) return;
+      checking = true;
+      const ok = await isEmailVerified().catch(() => false);
+      checking = false;
+      if (!alive || done || !ok) return;
+      done = true;
+      haptics.success();
+      onVerifiedRef.current();
+    };
+    const timer = setInterval(check, 4000);
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') check(); });
+    return () => {
+      alive = false;
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, []);
+
   if (!user?.email) return null;
 
   return (
