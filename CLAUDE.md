@@ -44,6 +44,7 @@ Rotawise is a free iPhone app for UK student houses that makes chores fair and s
 - Screen-by-screen review of all 37 screens (light/dark, small/large iPhone): nothing major left.
 - Supplies changes + Pay explanation (above).
 - TestFlight fixes batch 1 (6 Dec): sign-up errors per question, size labels "Quick 1pt", friendly sign-in errors, chore page "Before and after" + Cancel + step-back Back + Open Settings for camera, Back button pill in dark mode, intro replay "Done", owner phone alert for new bug reports/ideas.
+- TestFlight fixes batch 2 (6 Dec): InviteCard (big house code + "Invite housemates" share button) on House tab (shrinks to one line once people join) and Settings → Housemates; invite message in src/lib/invite.ts (no link until launch).
 
 ## Decisions and why
 - Expo Router + EAS (no local Xcode): build in the cloud from a MacBook Air.
@@ -75,7 +76,7 @@ npm run deploy:web   # website
 5. Test on a real iPhone: tour, postcode box, toilet roll/kitchen supplies, biggest text size.
 6. Posters: 4 dark posters done; poster B needs a real messy-kitchen photo.
 7. Website: lock is BUILT (owner area at rotawise.org/owner) but NOT DEPLOYED yet: owner runs `npm run deploy:web`. Later: send phone visitors to the right store.
-8. TestFlight feedback fixes agreed on 6 Dec: docs/feedback/2026-12-06-testflight-fixes.md. Batch 1 BUILT (fixes 1, 2, 4, 12, 17, 19, 20, 21, 26, 27); owner must run `npm run deploy:server` for the bug-report alert, on-phone checks happen in the TestFlight build after batch 2. Batches 2–5 (inviting, setting up, home, email) not built yet: plan in docs/superpowers/plans/2026-12-06-testflight-fixes.md.
+8. TestFlight feedback fixes agreed on 6 Dec: docs/feedback/2026-12-06-testflight-fixes.md. Batch 1 BUILT (fixes 1, 2, 4, 12, 17, 19, 20, 21, 26, 27; bug alert deployed). Batch 2 BUILT (14, 22+24: invite card + message, no link until launch). Next: TestFlight build + on-phone checks, then batches 3–5 (setting up, home, email): plan in docs/superpowers/plans/2026-12-06-testflight-fixes.md.
 9. ICO registration self-assessment before launch (~£50/yr if it applies). No company needed for launch; set one up if it grows.
 
 ## Later
