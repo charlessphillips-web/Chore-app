@@ -7,7 +7,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { haptics } from '../lib/haptics';
 import { track } from '../lib/analytics';
-import { Icon, Logo } from './ui';
+import { Button, Icon, Logo } from './ui';
 import { fonts, TOP_GLOW } from './theme';
 
 /**
@@ -26,13 +26,15 @@ const native = Platform.OS !== 'web';
 const SLIDES = 5;
 type Mdi = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
-export function StoryIntro({ onFinish, onClose, finishLabel = 'Hold to\nget started', showWelcome = true }: {
+export function StoryIntro({ onFinish, onClose, finishLabel = 'Hold to\nget started', showWelcome = true, finish: finishMode = 'hold' }: {
   onFinish: () => void;
   /** Shows a close (X) at the top left, e.g. when re-reading it from Settings. */
   onClose?: () => void;
   finishLabel?: string;
   /** First slide is the ROTAWISE welcome (off when re-reading it from Settings). */
   showWelcome?: boolean;
+  /** 'hold': the last slide is the hold-to-start button (first run). 'tap': a normal "Done" button (replay). */
+  finish?: 'hold' | 'tap';
 }) {
   const first = showWelcome ? 0 : 1;
   const [i, setI] = useState(first);
@@ -128,7 +130,11 @@ export function StoryIntro({ onFinish, onClose, finishLabel = 'Hold to\nget star
             <View key={n} style={[s.dot, n + first === i && s.dotOn]} />
           ))}
         </View>
-        {last ? (
+        {last && finishMode === 'tap' ? (
+          <View style={s.footer}>
+            <Button title="Done" onPress={onFinish} />
+          </View>
+        ) : last ? (
           <>
             <HoldButton label={finishLabel} grow={grow} onCentre={setCentre} onDone={finish} />
             {showWelcome && (
