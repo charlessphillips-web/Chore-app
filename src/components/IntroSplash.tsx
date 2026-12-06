@@ -5,7 +5,7 @@
  * About 3 seconds; much shorter if the phone is set to reduce motion.
  */
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Image, StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Image, Platform, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts, themed } from './theme';
@@ -20,7 +20,8 @@ let target: { x: number; y: number; size: number } | null = null;
 export function setIntroTarget(t: { x: number; y: number; size: number }) { target = t; }
 
 // Plays once per app launch (not again when the screens repaint for light/dark).
-let played = false;
+// Never on the website (it's only the legal pages and the owner's area there).
+let played = Platform.OS === 'web';
 const introListeners = new Set<() => void>();
 /** For things that must wait until the intro has finished (e.g. the tour). */
 export function introDone(): boolean { return played; }

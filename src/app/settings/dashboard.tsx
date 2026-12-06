@@ -6,11 +6,12 @@ import { EVENTS } from '../../lib/analytics';
 import { formatPrice } from '../../lib/money';
 import { Button, ErrorText, Label, Loading, Screen } from '../../components/ui';
 import { colors, type, themed } from '../../components/theme';
+import { OwnerOnly } from '../../components/OwnerOnly';
 
 const DAY = 86_400_000;
 
 /** Owner-only: who's using the app, and how. Anonymous totals, no names. */
-export default function Dashboard() {
+function DashboardBody() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -179,3 +180,7 @@ const styles = themed(() => StyleSheet.create({
   fill: { height: '100%', backgroundColor: colors.text, borderRadius: 3, borderCurve: 'continuous' },
   num: { fontSize: 11, color: colors.muted },
 }));
+
+export default function Dashboard() {
+  return <OwnerOnly><DashboardBody /></OwnerOnly>;
+}

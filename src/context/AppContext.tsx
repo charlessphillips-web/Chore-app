@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { AppState as RNAppState } from 'react-native';
+import { Platform, AppState as RNAppState } from 'react-native';
 import { onAuthStateChanged, signInAnonymously, type User } from 'firebase/auth';
 import type { FirestoreError } from 'firebase/firestore';
 import { auth, isFirebaseConfigured } from '../lib/firebase';
@@ -108,12 +108,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     isFirebaseConfigured ? null : 'Firebase is not configured. Copy .env.example to .env.local and fill it in.',
   );
 
+  const [authChecked, setAuthChecked] = useState(false);
+
   // 1. Sign in silently. Each phone gets an anonymous account, kept between launches.
   useEffect(() => {
     if (!isFirebaseConfigured) return;
     return onAuthStateChanged(auth, (u) => {
       setUser(u);
-      if (!u) signInAnonymously(auth).catch((e) => setError(`Sign-in failed: ${e.message}`));
+      setAuthChecked(true);
+      // The website is only the legal pages and the owner's area: no silent accounts there.
+      if (!u && Platform.OS !== 'web') signInAnonymously(auth).catch((e) => setError(`Sign-in failed: ${e.message}`));
     });
   }, []);
 
@@ -334,7 +338,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const membersIn = useCallback((p: string) => (rawMembers ?? []).map((m) => toMember(m.id, m.data, p)), [rawMembers]);
   const clearNotice = useCallback(() => setNotice(null), []);
   const value: AppState = useMemo(() => ({
-    ready: profileReady,
+    // On the website nobody is signed in until the owner signs in, and that's "ready" too.
+    ready: profileReady || (Platform.OS === 'web' && authChecked && !user),
     error,
     notice,
     clearNotice,
@@ -354,6 +359,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     enableNotifications,
     youColor,
     setYouColor,
-  }), [profileReady, error, notice, clearNotice, user, profile, house, uid, members, current, stakes, membersIn, notifStatus, enableNotifications, youColor, setYouColor]);
+  }), [profileReady, authChecked, error, notice, clearNotice, user, profile, house, uid, members, current, stakes, membersIn, notifStatus, enableNotifications, youColor, setYouColor]);
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

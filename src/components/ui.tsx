@@ -86,9 +86,15 @@ export function Screen({
 }
 
 /** "‹ Back" for page headers. Goes back, or to Home when there's nothing to go back to. */
+/** Nothing to go back to: Home on a phone, the landing page on the website. */
+function leaveToStart() {
+  if (Platform.OS === 'web') window.location.assign('/');
+  else router.replace('/home');
+}
+
 export function HeaderBack() {
   return (
-    <Pressable onPress={() => { haptics.tap(); if (router.canGoBack()) router.back(); else router.replace('/home'); }}
+    <Pressable onPress={() => { haptics.tap(); if (router.canGoBack()) router.back(); else leaveToStart(); }}
       accessibilityRole="button" accessibilityLabel="Back" hitSlop={12}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 2, paddingRight: 8 }}>
       <Ionicons name="chevron-back" size={24} color={colors.text} />
@@ -105,7 +111,7 @@ export function BackLink({ label = 'Back', onPress }: { label?: string; onPress?
         haptics.tap();
         if (onPress) onPress();
         else if (router.canGoBack()) router.back();
-        else router.replace('/home');
+        else leaveToStart();
       }}
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', marginLeft: -6 }, pressed && { opacity: 0.6 }]}>
       <Ionicons name="chevron-back" size={24} color={colors.text} />

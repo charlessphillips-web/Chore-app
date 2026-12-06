@@ -4,11 +4,12 @@ import { setFeedbackDone, watchFeedback, type FeedbackItem } from '../../lib/db'
 import { jpegUri } from '../../lib/photos';
 import { Button, Card, Chip, ChipRow, Empty, ErrorText, Icon, Loading, notify, Screen, timeAgo } from '../../components/ui';
 import { colors, radius, type, themed } from '../../components/theme';
+import { OwnerOnly } from '../../components/OwnerOnly';
 
 type Filter = 'new' | 'done' | 'all';
 
 /** Bug reports and suggestions. Only visible to app owners (see firestore.rules). */
-export default function Inbox() {
+function InboxBody() {
   const [items, setItems] = useState<FeedbackItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('new');
@@ -94,3 +95,7 @@ const styles = themed(() => StyleSheet.create({
   tagText: { fontSize: 12, fontWeight: '600' },
   shot: { aspectRatio: 9 / 16, borderRadius: radius, borderCurve: 'continuous' as const, overflow: 'hidden', backgroundColor: colors.cardRaised },
 }));
+
+export default function Inbox() {
+  return <OwnerOnly><InboxBody /></OwnerOnly>;
+}
