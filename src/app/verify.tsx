@@ -13,12 +13,20 @@ const TEXT = '#F1EDF7';
 const MUTED = '#9C93AB';
 const PEACH = '#FFB38A';
 const EXPIRED = 'This link has expired or was already used.';
+const OFFLINE = "Couldn't connect. Check your internet and reload this page.";
+
+const offline = (e: unknown) => (e as { code?: string })?.code === 'auth/network-request-failed';
 
 // A link's code works once, and this page can mount twice (the app re-mounts its screens
 // after fonts load): so each code is only ever sent to Firebase once, and both mounts share the answer.
+// No connection isn't an answer: that attempt is forgotten, so reloading the page tries again.
 const attempts = new Map<string, Promise<unknown>>();
 function once(key: string, run: () => Promise<unknown>) {
-  if (!attempts.has(key)) attempts.set(key, run());
+  if (!attempts.has(key)) {
+    const p = run();
+    attempts.set(key, p);
+    p.catch((e) => { if (offline(e) && attempts.get(key) === p) attempts.delete(key); });
+  }
   return attempts.get(key)!;
 }
 
@@ -46,7 +54,7 @@ export default function Verify() {
     if (!mode || !oob) return;
     let live = true;
     const show = (v: View_) => { if (live) setView(v); };
-    const expired = () => show({ s: 'failed', message: EXPIRED });
+    const expired = (e: unknown) => show({ s: 'failed', message: offline(e) ? OFFLINE : EXPIRED });
     if (mode === 'resetPassword') {
       once(`check:${oob}`, () => verifyPasswordResetCode(auth, oob)).then(() => show({ s: 'newPassword' }), expired);
     } else {

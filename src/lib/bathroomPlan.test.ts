@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeBathroom, makeChore } from './chores.ts';
 import {
   applyBathroomPlan, bathroomChores, bathroomNames, bathroomNudge, draftsFromChores, newDraft,
-  bathroomChanges, bathroomPicksAfter, nextBathroomStep, pickedIndices, prevBathroomStep, resizeDrafts, roomOk,
+  bathroomChanges, bathroomPicksAfter, bathroomsChanged, everyBathroom, nextBathroomStep, savedPicks, pickedIndices, prevBathroomStep, resizeDrafts, roomOk,
   type BathroomDraft, type BathroomStep,
 } from './bathroomPlan.ts';
 
@@ -160,4 +160,53 @@ test('a bathroom step can continue with a name and at least one thing to clean',
   assert.equal(roomOk(d('Main')), true);
   assert.equal(roomOk(d(' ')), false);
   assert.equal(roomOk(d('Main', { toilet: false, shower: false, sink: false })), false);
+});
+
+test('older houses: someone on the admin\'s old "who uses it" list counts as having picked those bathrooms', () => {
+  // Old lists: only a and b use the top floor; nobody listed on the ground floor (= everyone).
+  const chores = [...makeBathroom('Top floor', ['a', 'b']), ...makeBathroom('Ground floor', []), ...makeBathroom('Attic', ['a'])];
+  const drafts = draftsFromChores(chores);
+  const members = [{ uid: 'a', bathrooms: null }, { uid: 'b', bathrooms: null }, { uid: 'c', bathrooms: null }, { uid: 'd', bathrooms: ['Attic bathroom'] }];
+  // Shown ticked in step 3: the bathrooms they used under the old lists.
+  assert.deepEqual(savedPicks(members[0], chores), ['Top floor bathroom', 'Ground floor bathroom', 'Attic bathroom']);
+  assert.deepEqual(pickedIndices(savedPicks(members[1], chores), drafts), [0, 1]);
+  assert.equal(savedPicks(members[2], chores), null); // on no list: not picked, uses all
+  assert.deepEqual(savedPicks(members[3], chores), ['Attic bathroom']); // own picks win
+  // Saving clears the old lists, so their lists become their own picks.
+  assert.deepEqual(bathroomPicksAfter(members, drafts, {}, chores), {
+    a: ['Top floor bathroom', 'Ground floor bathroom', 'Attic bathroom'],
+    b: ['Top floor bathroom', 'Ground floor bathroom'],
+  });
+  // Step 3 edits still win.
+  assert.deepEqual(bathroomPicksAfter(members, drafts, { a: [1] }, chores), { a: ['Ground floor bathroom'], b: ['Top floor bathroom', 'Ground floor bathroom'] });
+});
+
+test('older houses: a renamed bathroom maps the old list to its new name; a removed one drops off', () => {
+  const chores = [...makeBathroom('Top floor', ['a']), ...makeBathroom('Ground floor', ['a', 'b'])];
+  const drafts = draftsFromChores(chores);
+  const plan = [{ ...drafts[0], name: 'Loft' }]; // top floor renamed, ground floor removed
+  const members = [{ uid: 'a', bathrooms: null }, { uid: 'b', bathrooms: null }];
+  assert.deepEqual(bathroomPicksAfter(members, plan, {}, chores), { a: ['Loft bathroom'] }); // b: nothing left → stays null
+});
+
+test('"Uses all" picks every bathroom, which clears the nudge; never-touched people stay null', () => {
+  const chores = [...makeBathroom('A', []), ...makeBathroom('B', [])];
+  const drafts = draftsFromChores(chores);
+  assert.deepEqual(everyBathroom(drafts.length), [0, 1]);
+  const members = [{ uid: 'me', username: 'Admin', bathrooms: ['A bathroom'] }, { uid: 's', username: 'Sam', bathrooms: null }, { uid: 'k', username: 'Kit', bathrooms: null }];
+  const picks: Record<string, string[] | null> = bathroomPicksAfter(members, drafts, { s: everyBathroom(drafts.length) }, chores);
+  assert.deepEqual({ ...picks }, { s: ['A bathroom', 'B bathroom'] });
+  const after = members.map((m) => (m.uid in picks ? { ...m, bathrooms: picks[m.uid] } : m));
+  assert.equal(bathroomNudge(after, 'me', 2), 'Kit joined. Which bathroom do they use?');
+  assert.equal(bathroomNudge(after.filter((m) => m.uid !== 'k'), 'me', 2), null);
+});
+
+test('unsaved bathroom answers: anything typed or picked counts as a change', () => {
+  assert.equal(bathroomsChanged([], [], {}), false);
+  assert.equal(bathroomsChanged([], [newDraft()], {}), true);
+  const chores = [...makeBathroom('A', [])];
+  const drafts = draftsFromChores(chores);
+  assert.equal(bathroomsChanged(chores, drafts, {}), false);
+  assert.equal(bathroomsChanged(chores, [{ ...drafts[0], shower: false }], {}), true);
+  assert.equal(bathroomsChanged(chores, drafts, { a: [0] }), true);
 });

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useApp } from '../context/AppContext';
 import { updateHouse } from '../lib/db';
@@ -18,11 +18,22 @@ export default function HouseStart() {
   const [error, setError] = useState<string | null>(null);
   // Bathroom steps: open to start with if there are none yet.
   const [bathroomOpen, setBathroomOpen] = useState<boolean | null>(null);
+  // Bathroom answers not saved yet, and the steps' own save (so Done doesn't lose them).
+  const [bathroomDirty, setBathroomDirty] = useState(false);
+  const saveBathroomsRef = useRef<(() => Promise<boolean>) | null>(null);
   if (!user || !house) return <Loading />;
   const save = (patch: { chores?: HouseChore[]; stakes?: boolean }) => {
     haptics.tap();
     setError(null);
     updateHouse(house.id, patch).catch((e) => setError((e as Error).message));
+  };
+  const done = async () => {
+    if (isAdmin && bathroomDirty && saveBathroomsRef.current) {
+      if (await askSaveBathrooms()) {
+        if (!(await saveBathroomsRef.current())) return; // not finished or not saved: the steps show why
+      }
+    }
+    router.replace('/home');
   };
   const setChore = (key: string, change: Partial<HouseChore>) =>
     save({ chores: house.chores.map((c) => (c.key === key ? { ...c, ...change } : c)) });
@@ -77,7 +88,8 @@ export default function HouseStart() {
 
       <Label>3 · Bathrooms</Label>
       {isAdmin && (bathroomOpen ?? bathroomGroups(house.chores).length === 0) ? (
-        <BathroomWizard houseId={house.id} chores={house.chores} members={members} withPeople={false} onClose={() => setBathroomOpen(false)} />
+        <BathroomWizard houseId={house.id} chores={house.chores} members={members} withPeople={false}
+          saveLabel="Save bathrooms" onDirtyChange={setBathroomDirty} saveRef={saveBathroomsRef} onClose={() => setBathroomOpen(false)} />
       ) : (
         <Card style={{ gap: 10 }}>
           <Text style={type.small}>
@@ -104,8 +116,20 @@ export default function HouseStart() {
 
       {isAdmin && <Text style={type.small}>You can change all of this later in Settings.</Text>}
       <ErrorText>{error}</ErrorText>
-      <Button title={isAdmin ? 'Done, take me to my house' : 'Got it'} onPress={() => router.replace('/home')} />
+      <Button title={isAdmin ? 'Done, take me to my house' : 'Got it'} onPress={done} />
     </Screen>
+  );
+}
+
+/** Done with bathroom answers not saved: Save (true) or Skip (false). */
+function askSaveBathrooms(): Promise<boolean> {
+  const message = 'You haven’t saved your bathrooms yet.';
+  if (Platform.OS === 'web') return Promise.resolve(window.confirm(`Save your bathrooms first?\n\n${message}`));
+  return new Promise((resolve) =>
+    Alert.alert('Save your bathrooms first?', message, [
+      { text: 'Skip', style: 'cancel', onPress: () => resolve(false) },
+      { text: 'Save', onPress: () => resolve(true) },
+    ]),
   );
 }
 

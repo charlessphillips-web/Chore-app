@@ -1,4 +1,4 @@
-import { BATHROOM_TASKS, bathroomName, choreKey, makeChore, type HouseChore } from './chores.ts';
+import { BATHROOM_TASKS, bathroomName, bathroomUsers, choreKey, makeChore, type HouseChore } from './chores.ts';
 
 /**
  * Bathrooms are set up in steps (house setup and Settings → Bathrooms):
@@ -129,19 +129,42 @@ export function pickedIndices(bathrooms: string[] | null | undefined, drafts: Ba
 }
 
 /**
+ * Someone's bathrooms as saved (bathroom names; null = not picked, uses all).
+ * Older houses: someone on the admin's old "who uses it" list (`users` on a
+ * bathroom's chores) has picked the bathrooms they use under those lists:
+ * the ones listing them, plus any with no list (everyone).
+ */
+export function savedPicks(m: { uid: string; bathrooms?: string[] | null }, chores: HouseChore[]): string[] | null {
+  if (Array.isArray(m.bathrooms)) return m.bathrooms;
+  if (!chores.some((c) => c.group && (c.users ?? []).includes(m.uid))) return null;
+  const groups = [...new Set(chores.filter((c) => c.group).map((c) => c.group!))];
+  return groups.filter((g) => bathroomUsers(g, chores, [{ uid: m.uid, bathrooms: null }]).includes(m.uid));
+}
+
+/** Step 3's "Uses all": every bathroom, by position. */
+export const everyBathroom = (count: number) => Array.from({ length: count }, (_, i) => i);
+
+/** Anything in the steps not saved yet: bathrooms changed, or someone's picks (step 3). */
+export function bathroomsChanged(chores: HouseChore[], drafts: BathroomDraft[], edits: Record<string, number[] | null>): boolean {
+  return Object.keys(edits).length > 0 || JSON.stringify(drafts) !== JSON.stringify(draftsFromChores(chores));
+}
+
+/**
  * Everyone's bathrooms after saving, for the people whose picks change only:
  * renamed bathrooms follow their new name, removed ones drop off, and `edits`
  * (step 3, by position) replace what someone had. Nothing left → null (uses all).
+ * Saving clears the old admin lists, so those on one get it written as their picks.
  */
 export function bathroomPicksAfter(
   members: { uid: string; bathrooms?: string[] | null }[],
   drafts: BathroomDraft[],
   edits: Record<string, number[] | null> = {},
+  chores: HouseChore[] = [],
 ): Record<string, string[] | null> {
   const names = bathroomNames(drafts);
   const out: Record<string, string[] | null> = {};
   for (const m of members) {
-    const picked = (m.uid in edits ? edits[m.uid] : pickedIndices(m.bathrooms, drafts))?.filter((i) => i < names.length);
+    const picked = (m.uid in edits ? edits[m.uid] : pickedIndices(savedPicks(m, chores), drafts))?.filter((i) => i < names.length);
     const next = picked && picked.length ? picked.map((i) => names[i]) : null;
     const was = Array.isArray(m.bathrooms) ? m.bathrooms : null;
     const same = next === was || (!!next && !!was && next.length === was.length && next.every((g) => was.includes(g)));
