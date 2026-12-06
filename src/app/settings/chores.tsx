@@ -1,21 +1,16 @@
-import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useApp } from '../../context/AppContext';
 import { updateHouse } from '../../lib/db';
-import { addChore, choreSize, DEFAULT_CHORES, sizeLabel, type ChoreSize, type HouseChore } from '../../lib/chores';
-import { Button, Card, Chip, ChipRow, confirm, ErrorText, Icon, Input, Label, Loading, notify, Screen, Subtitle, Toggle } from '../../components/ui';
+import { groupByRoom } from '../../lib/choreGroups';
+import { choreSize, DEFAULT_CHORES, sizeLabel, type ChoreSize, type HouseChore } from '../../lib/chores';
+import { Button, Card, Chip, confirm, Icon, Loading, notify, Screen, Section, Subtitle, Toggle } from '../../components/ui';
 import { colors, space, type, themed } from '../../components/theme';
 
 /** Admin: switch chores on/off and add new ones. */
 export default function ChoresSettings() {
   const { house, isAdmin } = useApp();
   const list = house?.chores.filter((c) => !c.group) ?? [];
-  const [name, setName] = useState('');
-  const [needs, setNeeds] = useState('');
-  const [size, setSize] = useState<ChoreSize>(2);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
   if (!house) return <Loading />;
   if (!isAdmin) return <Screen edges={['left', 'right']}><Subtitle>Only the house admin can change chores.</Subtitle></Screen>;
 
@@ -37,52 +32,38 @@ export default function ChoresSettings() {
     }
   };
 
-  async function add() {
-    const result = addChore(house!.chores, name, needs, size);
-    if (typeof result === 'string') return setError(result);
-    setError(null);
-    setSaving(true);
-    await save(result);
-    setName('');
-    setNeeds('');
-    setSaving(false);
-  }
-
   return (
     <Screen edges={['left', 'right']}>
-      <Card style={{ paddingVertical: space.xs }}>
-        {list.map((c, i) => (
-          <View key={c.key} style={[styles.row, i < list.length - 1 && styles.divider, !c.active && { opacity: 0.5 }]}>
-            <View style={{ flex: 1 }}>
-              <Text style={[type.body, !c.active && { color: colors.muted }]}>{c.name}</Text>
-              <Text style={type.small}>&quot;{c.needs}&quot; · {sizeLabel(choreSize(c))}</Text>
-              {c.active && (
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
-                  {([1, 2, 3] as ChoreSize[]).map((z) => (
-                    <Chip key={z} label={sizeLabel(z)} selected={choreSize(c) === z} onPress={() => resize(c.key, z)} />
-                  ))}
+      <Button title="+ Add a new chore" onPress={() => router.push('/add-chore')} />
+      {groupByRoom(list).map((g) => (
+        <View key={g.room}>
+          <Section>{g.room}</Section>
+          <Card style={{ paddingVertical: space.xs }}>
+            {g.list.map((c, i) => (
+              <View key={c.key} style={[styles.row, i < g.list.length - 1 && styles.divider, !c.active && { opacity: 0.5 }]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={[type.body, !c.active && { color: colors.muted }]}>{c.name}</Text>
+                  <Text style={type.small}>&quot;{c.needs}&quot; · {sizeLabel(choreSize(c))}</Text>
+                  {c.active && (
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+                      {([1, 2, 3] as ChoreSize[]).map((z) => (
+                        <Chip key={z} label={sizeLabel(z)} selected={choreSize(c) === z} onPress={() => resize(c.key, z)} />
+                      ))}
+                    </View>
+                  )}
                 </View>
-              )}
-            </View>
-            {!isDefault(c.key) && (
-              <Text accessibilityRole="button" accessibilityLabel={`Delete ${c.name}`} onPress={() => remove(c)} style={{ padding: 6 }}>
-                <Icon name="trash-outline" size={18} color={colors.muted} />
-              </Text>
-            )}
-            <Toggle value={c.active} onValueChange={(v) => toggle(c.key, v)} accessibilityLabel={`${c.name} on or off`} />
-          </View>
-        ))}
-      </Card>
+                {!isDefault(c.key) && (
+                  <Text accessibilityRole="button" accessibilityLabel={`Delete ${c.name}`} onPress={() => remove(c)} style={{ padding: 6 }}>
+                    <Icon name="trash-outline" size={18} color={colors.muted} />
+                  </Text>
+                )}
+                <Toggle value={c.active} onValueChange={(v) => toggle(c.key, v)} accessibilityLabel={`${c.name} on or off`} />
+              </View>
+            ))}
+          </Card>
+        </View>
+      ))}
       <Button title="Bathrooms (per floor, who uses which)" icon="water-outline" variant="secondary" onPress={() => router.push('/settings/bathrooms')} />
-
-      <Label>Add a new chore</Label>
-      <Input value={name} onChangeText={setName} placeholder="Chore, e.g. Recycling" maxLength={40} />
-      <Input value={needs} onChangeText={setNeeds} placeholder='When it needs doing, e.g. "Recycling is full"' maxLength={60} />
-      <ChipRow>
-        {([1, 2, 3] as ChoreSize[]).map((z) => <Chip key={z} label={sizeLabel(z)} selected={size === z} onPress={() => setSize(z)} />)}
-      </ChipRow>
-      <ErrorText>{error}</ErrorText>
-      <Button title="Add chore" icon="add" onPress={add} loading={saving} />
     </Screen>
   );
 }

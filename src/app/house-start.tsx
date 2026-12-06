@@ -70,6 +70,7 @@ export default function HouseStart() {
           </View>
         ))}
       </View>
+      {isAdmin && <Button title="+ Add your own chore" variant="secondary" onPress={() => router.push('/add-chore')} />}
 
       <Label>3 · Bathrooms</Label>
       <Card style={{ gap: 10 }}>
