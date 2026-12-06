@@ -20,7 +20,7 @@
 | 4 · Home | 18, 25 | big room cards + room pages (mock-up docs/feedback/home-options.png B), ✈️ away card (away-options.png B) |
 | 5 · Email | 3a, 3b | rotawise.org/verify page + Firebase action URL, auto-detect confirmation |
 
-Batches 2–5 get their own plan when we reach them (each needs a fresh look at its screens).
+Batches 3–5 were merged into one plan (owner, 6 Dec): docs/superpowers/plans/2026-12-06-testflight-rest.md.
 After batch 5 (owner: Expo builds are limited, so one build for everything): one TestFlight build + `npm run deploy:server` + `npm run deploy:web` (website lock).
 
 ## Global Constraints
