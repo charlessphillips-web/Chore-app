@@ -131,9 +131,6 @@ export const isToiletOnly = (name: string) => /\b(loo|toilet|wc|cloakroom)\b/i.t
 /** The chores a bathroom (or toilet-only room) gets. */
 export const tasksFor = (name: string) => (isToiletOnly(name) ? LOO_TASKS : BATHROOM_TASKS);
 
-/** One-tap names for setting up bathrooms. */
-export const QUICK_BATHROOMS = ['Top floor', 'First floor', 'Ground floor', 'Ground floor toilet', 'Shared bathroom'];
-
 /** "Top floor" → "Top floor bathroom" (left alone if it already says bathroom, en-suite, loo...). */
 export function bathroomName(input: string): string {
   const clean = cleanChoreName(input);

@@ -3,7 +3,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useApp } from '../context/AppContext';
 import { updateHouse } from '../lib/db';
-import { addBathroom, bathroomGroups, bathroomName, choreSize, QUICK_BATHROOMS, removeBathroom, sizeLabel, type ChoreSize, type HouseChore } from '../lib/chores';
+import { bathroomGroups, choreSize, sizeLabel, type ChoreSize, type HouseChore } from '../lib/chores';
+import { BathroomWizard } from '../components/BathroomWizard';
 import { haptics } from '../lib/haptics';
 import { Button, Card, Chip, ErrorText, Label, Loading, Screen, Subtitle, Title, Toggle } from '../components/ui';
 import { colors, type, themed } from '../components/theme';
@@ -15,6 +16,8 @@ import { colors, type, themed } from '../components/theme';
 export default function HouseStart() {
   const { user, house, members, isAdmin } = useApp();
   const [error, setError] = useState<string | null>(null);
+  // Bathroom steps: open to start with if there are none yet.
+  const [bathroomOpen, setBathroomOpen] = useState<boolean | null>(null);
   if (!user || !house) return <Loading />;
   const save = (patch: { chores?: HouseChore[]; stakes?: boolean }) => {
     haptics.tap();
@@ -73,28 +76,19 @@ export default function HouseStart() {
       {isAdmin && <Button title="+ Add your own chore" variant="secondary" onPress={() => router.push('/add-chore')} />}
 
       <Label>3 · Bathrooms</Label>
-      <Card style={{ gap: 10 }}>
-        <Text style={type.small}>
-          Tap each shared bathroom you have. Each gets Toilet, Shower and Sink (1 point each) or Whole bathroom (3). A toilet-only room just gets Toilet and Sink.
-          {isAdmin ? ' Once people join, pick who uses which in Settings → Bathrooms.' : ''}
-        </Text>
-        {isAdmin ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {QUICK_BATHROOMS.map((n) => {
-              const on = bathroomGroups(house.chores).includes(bathroomName(n));
-              return (
-                <Chip key={n} label={on ? `✓ ${n}` : n} selected={on}
-                  onPress={() => {
-                    const next = on ? removeBathroom(house.chores, bathroomName(n)) : addBathroom(house.chores, n, []);
-                    if (typeof next !== 'string') save({ chores: next });
-                  }} />
-              );
-            })}
-          </View>
-        ) : (
-          <Text style={type.small}>{bathroomGroups(house.chores).length ? `Set up: ${bathroomGroups(house.chores).join(', ')}` : 'None set up yet.'}</Text>
-        )}
-      </Card>
+      {isAdmin && (bathroomOpen ?? bathroomGroups(house.chores).length === 0) ? (
+        <BathroomWizard houseId={house.id} chores={house.chores} members={members} withPeople={false} onClose={() => setBathroomOpen(false)} />
+      ) : (
+        <Card style={{ gap: 10 }}>
+          <Text style={type.small}>
+            {bathroomGroups(house.chores).length ? `Set up: ${bathroomGroups(house.chores).join(', ')}` : 'None set up yet.'}
+            {isAdmin ? ' Each one gets a chore for its toilet, shower and sink (whichever it has). Once people join, pick who uses which in Settings → Bathrooms.' : ''}
+          </Text>
+          {isAdmin && (
+            <Button title={bathroomGroups(house.chores).length ? 'Change bathrooms' : 'Set up bathrooms'} variant="secondary" onPress={() => setBathroomOpen(true)} />
+          )}
+        </Card>
+      )}
 
       <Label>4 · House stakes (optional)</Label>
       <Card>

@@ -326,7 +326,7 @@ service cloud.firestore {
               && request.resource.data.streak.weeks <= resource.data.get('streak', {}).get('weeks', 1) + 1
               && request.resource.data.streak.lastWeek is string && request.resource.data.streak.lastWeek.size() == 10))
           && (!('aways' in request.resource.data) || (request.resource.data.aways is list && request.resource.data.aways.size() <= 20))
-          && (!('bathrooms' in request.resource.data) || (request.resource.data.bathrooms is list && request.resource.data.bathrooms.size() <= 20))
+          && validBathrooms()
           && (!('notifPrefs' in request.resource.data) || (request.resource.data.notifPrefs is map
               && request.resource.data.notifPrefs.keys().hasOnly(['turn', 'nudge', 'check', 'redo', 'reactions', 'offers', 'payments', 'bins', 'reset', 'weekly'])))
           && (!('lastSeenAt' in request.resource.data) || request.resource.data.lastSeenAt == request.time
@@ -338,6 +338,10 @@ service cloud.firestore {
         // The admin gives someone bonus points (1-20, e.g. for chores before Rotawise),
         // only alongside a bonus record everyone can see in the feed.
         allow update: if isAdmin(houseId) && me() != uid && isBonus(houseId, uid);
+        // The admin says who uses which bathroom (Settings → Bathrooms). null = not picked (uses all).
+        allow update: if isAdmin(houseId) && me() != uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bathrooms'])
+          && validBathrooms();
         // Paying for a chore deal moves its points from whoever did it to the payer.
         allow update: if isMember(houseId) && me() != uid && isPaidTransfer(houseId, uid);
         // Leave yourself, or be removed by the admin.
@@ -634,6 +638,11 @@ service cloud.firestore {
     }
 
     // Profile picture: a small photo, or a drawn character (numbers pick each part).
+    // Bathrooms someone uses: a short list, or null = not picked yet (uses all).
+    function validBathrooms() {
+      return request.resource.data.get('bathrooms', null) == null
+        || (request.resource.data.bathrooms is list && request.resource.data.bathrooms.size() <= 20);
+    }
     function validAvatar(a) {
       return a == null
         || (a is map && a.kind == 'photo' && a.keys().hasOnly(['kind', 'data']) && a.data is string && a.data.size() < 60000)

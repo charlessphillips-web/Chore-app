@@ -933,6 +933,30 @@ test('bathrooms: you pick your own; toilet roll rota only adds to your own count
   await assertFails(deleteDoc(ref('alice')));
 });
 
+test('bathrooms: the admin sets who uses which, only the bathrooms field', async () => {
+  await createHouse('alice');
+  await joinHouse('sam');
+  await joinHouse('kit');
+  const m = (by, u) => doc(db(by), 'houses', 'h1', 'members', u);
+  await assertSucceeds(updateDoc(m('alice', 'sam'), { bathrooms: ['Main bathroom'] }));
+  await assertSucceeds(updateDoc(m('alice', 'sam'), { bathrooms: null })); // back to "uses all"
+  await assertFails(updateDoc(m('alice', 'sam'), { bathrooms: 'Main bathroom' }));
+  await assertFails(updateDoc(m('alice', 'sam'), { bathrooms: Array.from({ length: 21 }, (_, i) => `B${i}`) }));
+  await assertFails(updateDoc(m('alice', 'sam'), { bathrooms: ['Main bathroom'], username: 'Hacked' }));
+  await assertFails(updateDoc(m('alice', 'sam'), { username: 'Hacked' }));
+  await assertFails(updateDoc(m('kit', 'sam'), { bathrooms: ['Main bathroom'] })); // not the admin
+  // Your own picks can be cleared too (when your only bathroom is removed).
+  await assertSucceeds(updateDoc(m('sam', 'sam'), { bathrooms: null }));
+  await assertSucceeds(updateDoc(m('alice', 'alice'), { bathrooms: null }));
+  // Mirrors saveBathrooms() in db.ts: chores and everyone's picks in one go.
+  const f = db('alice');
+  const b = writeBatch(f);
+  b.update(doc(f, 'houses', 'h1'), { chores: [...CHORES, { key: 'main bathroom toilet', name: 'Main bathroom: Toilet', needs: 'x', active: true, size: 1, group: 'Main bathroom', users: [] }] });
+  b.update(doc(f, 'houses', 'h1', 'members', 'sam'), { bathrooms: ['Main bathroom'] });
+  b.update(doc(f, 'houses', 'h1', 'members', 'alice'), { bathrooms: null });
+  await assertSucceeds(b.commit());
+});
+
 test('did it together: points shared in halves, each helper claims their own share once', async () => {
   await createHouse('alice');
   await joinHouse('sam');

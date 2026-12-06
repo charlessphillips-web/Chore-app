@@ -425,6 +425,19 @@ export async function setMyBathrooms(houseId: string, uid: string, groups: strin
   track('bathrooms_set');
 }
 
+/**
+ * Admin: the house's bathrooms (as chores) and who uses which, saved together.
+ * `picks` holds only the people whose bathrooms change; null = not picked (uses all).
+ */
+export async function saveBathrooms(houseId: string, chores: HouseChore[], picks: Record<string, string[] | null>) {
+  const b = writeBatch(db);
+  b.update(houseRef(houseId), { chores });
+  for (const [uid, groups] of Object.entries(picks)) {
+    b.update(memberRef(houseId, uid), { bathrooms: groups ? groups.slice(0, 20) : null });
+  }
+  await b.commit();
+}
+
 export async function setAvatar(houseId: string, uid: string, avatar: Avatar | null) {
   await updateDoc(memberRef(houseId, uid), { avatar });
   if (avatar) track('avatar_set');

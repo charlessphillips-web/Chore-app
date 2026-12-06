@@ -25,6 +25,7 @@ import { track } from '../../lib/analytics';
 import { colors, fonts, isLight, PURPLE, soft, streakColor, type, themed } from '../../components/theme';
 import { agoShort, isStale, roomOf, ROOM_ORDER, shortName, type Room } from '../../lib/rooms';
 import { bathroomGroups, bathroomUsers, isToiletOnly } from '../../lib/chores';
+import { bathroomNudge } from '../../lib/bathroomPlan';
 import { useInbox } from '../../components/useInbox';
 import { useParties } from '../../components/useParties';
 import { useSupplies } from '../../components/useSupplies';
@@ -280,6 +281,10 @@ export default function Home() {
       {me && me.bathrooms === null && bathroomGroups(house.chores).length > 0 && (
         <RowButton icon="water-outline" highlight title="Which bathrooms do you use?" onPress={() => router.push('/settings/my-bathrooms')} />
       )}
+      {isAdmin && me && (() => {
+        const title = bathroomNudge(members, me.uid, bathroomGroups(house.chores).length);
+        return title ? <RowButton icon="water-outline" highlight title={title} onPress={() => router.push('/settings/bathrooms?step=people')} /> : null;
+      })()}
       <HelpedCard />
       <VerifyEmailBanner />
       <GettingStarted />
