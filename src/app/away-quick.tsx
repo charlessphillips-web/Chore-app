@@ -7,7 +7,7 @@ import { setAways } from '../lib/db';
 import { addAway, makeAway } from '../lib/away';
 import { toDobString } from '../lib/dob';
 import { haptics } from '../lib/haptics';
-import { ErrorText, Loading, Screen, Title } from '../components/ui';
+import { Button, ErrorText, Loading, Screen, Title } from '../components/ui';
 import { colors, themed } from '../components/theme';
 
 /** The Away toggle on Home: "When are you back?" in one tap. */
@@ -15,6 +15,7 @@ export default function AwayQuick() {
   const { user, house, members } = useApp();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [chosen, setChosen] = useState(0);
   if (!user || !house) return <Loading />;
 
   const today = new Date();
@@ -28,7 +29,8 @@ export default function AwayQuick() {
     { label: 'Two weeks', sub: `Till ${day(plus(13))}`, last: plus(13) },
   ];
 
-  async function pick(last: Date) {
+  async function pause() {
+    const last = options[chosen].last;
     const a = makeAway(toDobString(today), toDobString(last), new Date().getTime());
     if (typeof a === 'string') return setError(a);
     setBusy(true);
@@ -47,15 +49,28 @@ export default function AwayQuick() {
     <Screen edges={['left', 'right', 'bottom']}>
       <Stack.Screen options={{ title: '' }} />
       <Title>Going away?</Title>
+      <Text style={styles.explain}>
+        While you&apos;re away you won&apos;t be asked to do any chores, and your fair share of the points shrinks for the days you&apos;re gone, so nobody holds it against you. You can come back early any time.
+      </Text>
+      <View style={styles.dates}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.sub}>From</Text>
+          <Text style={styles.label}>Today</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.sub}>To</Text>
+          <Text style={styles.label}>{day(options[chosen].last)}</Text>
+        </View>
+      </View>
       <View style={styles.card}>
         {options.map((o, i) => (
-          <Pressable key={o.label} disabled={busy} onPress={() => pick(o.last)} accessibilityRole="button" accessibilityLabel={o.label}
+          <Pressable key={o.label} disabled={busy} onPress={() => setChosen(i)} accessibilityRole="radio" accessibilityState={{ selected: chosen === i }} accessibilityLabel={o.label}
             style={({ pressed }) => [styles.row, i > 0 && styles.divider, pressed && { backgroundColor: colors.cardRaised }]}>
             <View style={{ flex: 1 }}>
               <Text style={styles.label}>{o.label}</Text>
               <Text style={styles.sub}>{o.sub}</Text>
             </View>
-            <Text style={styles.go}>›</Text>
+            <Text style={[styles.go, chosen !== i && { opacity: 0 }]}>✓</Text>
           </Pressable>
         ))}
         <Pressable onPress={() => router.replace('/settings/away')} accessibilityRole="button" accessibilityLabel="Pick dates"
@@ -68,6 +83,7 @@ export default function AwayQuick() {
         </Pressable>
       </View>
       <ErrorText>{error}</ErrorText>
+      <Button title="Pause my turns" onPress={pause} loading={busy} />
     </Screen>
   );
 }
@@ -78,5 +94,7 @@ const styles = themed(() => StyleSheet.create({
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   label: { fontSize: 17, fontWeight: '600', color: colors.text },
   sub: { fontSize: 13, color: colors.muted, marginTop: 2 },
+  explain: { fontSize: 15, lineHeight: 21, color: colors.muted, marginBottom: 12 },
+  dates: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: 18, borderCurve: 'continuous' as const, padding: 16, marginBottom: 12 },
   go: { fontSize: 24, color: colors.muted },
 }));

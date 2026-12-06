@@ -14,6 +14,7 @@ import { lastResult } from '../../lib/stakes';
 import { needsStakeVote } from '../../components/StakesCard';
 import { standing } from '../../lib/standing';
 import { awayDaysBetween, awayLabel, currentOrNextAway, endAway } from '../../lib/away';
+import { awayCardText } from '../../lib/awayCard';
 import { setAways } from '../../lib/db';
 import { currentStreak, doneThisWeek, seedStreak } from '../../lib/streak';
 import { Button, confirm, HouseName, Icon, Loading, Logo, notify, RowButton, Screen, Section } from '../../components/ui';
@@ -143,19 +144,26 @@ export default function Home() {
       </View>
       <View style={styles.dateRow}>
         <Text style={styles.date} numberOfLines={1}>{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
-        <Tap
-          scaleTo={0.94}
-          accessibilityRole="switch"
-          accessibilityLabel="Away"
-          accessibilityState={{ checked: awayNow }}
-          onPress={toggleAway}
-          style={[styles.awayPill, awayNow && { backgroundColor: colors.you }]}
-        >
-          <Icon name="airplane" size={12} color={awayNow ? colors.inverse : colors.muted} />
-          <Text style={[styles.awayText, awayNow && { color: colors.inverse }]}>{awayNow ? 'Away' : 'Away?'}</Text>
-        </Tap>
       </View>
       <HouseName name={house.name} />
+      {!(awayNow && myTrip && !peek) && (() => {
+        const t = awayCardText(myTrip, nowMs);
+        return (
+          <Tap
+            scaleTo={0.98}
+            accessibilityRole="button"
+            accessibilityLabel={`${t.title}. ${t.sub}`}
+            onPress={() => router.push(myTrip ? '/settings/away' : '/away-quick')}
+            style={[styles.awayBanner, t.on && { backgroundColor: colors.you }]}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.awayBannerTitle, t.on && { color: colors.inverse }]}>{t.title}</Text>
+              <Text style={[styles.awayBannerSub, t.on && { color: colors.inverse }]}>{t.sub}</Text>
+            </View>
+            <Text style={[styles.awayBannerGo, t.on && { color: colors.inverse }]}>›</Text>
+          </Tap>
+        );
+      })()}
 
       {awayNow && myTrip && !peek ? (
         <View style={styles.awayCard}>
@@ -202,15 +210,6 @@ export default function Home() {
       )}
       {needsVote && (
         <RowButton icon="trophy-outline" highlight title="Vote on this period's stakes" onPress={() => router.push('/stakes')} />
-      )}
-      {myTrip && (
-        <RowButton
-          icon="airplane-outline"
-          highlight={myTrip.from <= new Date().getTime()}
-          title={myTrip.from <= new Date().getTime() ? `You're away till ${awayLabel(myTrip)}` : `Going away ${awayLabel({ from: myTrip.from, until: myTrip.from + 1 })}`}
-          subtitle={undefined}
-          onPress={() => router.push('/settings/away')}
-        />
       )}
       {me && me.bathrooms === null && bathroomGroups(house.chores).length > 0 && (
         <RowButton icon="water-outline" highlight title="Which bathrooms do you use?" onPress={() => router.push('/settings/my-bathrooms')} />
@@ -370,8 +369,10 @@ const styles = themed(() => StyleSheet.create({
   bar: { height: 6, backgroundColor: colors.line, borderRadius: 3, borderCurve: 'continuous' as const, overflow: 'hidden' },
   fairWrap: { justifyContent: 'center', marginVertical: 2 },
   fairMark: { position: 'absolute', width: 2, height: 14, marginLeft: -1, backgroundColor: colors.text, borderRadius: 1, borderCurve: 'continuous' },
-  awayPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: isLight ? colors.card : 'rgba(255,255,255,0.1)', borderRadius: 999, borderCurve: 'continuous' as const, paddingVertical: 5, paddingHorizontal: 10 },
-  awayText: { fontSize: 12, fontWeight: '600', color: colors.muted },
+  awayBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: 18, borderCurve: 'continuous' as const, paddingVertical: 14, paddingHorizontal: 16, marginTop: 8 },
+  awayBannerTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
+  awayBannerSub: { fontSize: 13, color: colors.muted, marginTop: 2 },
+  awayBannerGo: { fontSize: 24, color: colors.muted },
   awayCard: { backgroundColor: colors.card, borderRadius: 22, borderCurve: 'continuous' as const, padding: 24, alignItems: 'center', gap: 6, marginTop: 8 },
   awayIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: soft(colors.you), alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   awayTitle: { fontSize: 30, fontWeight: '700', letterSpacing: -1, color: colors.text },
