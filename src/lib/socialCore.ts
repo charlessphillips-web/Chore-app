@@ -1,6 +1,7 @@
 /** Shared bits for "Continue with Apple / Google" (see socialSignIn.ts / .web.ts). */
 import { linkWithCredential, signInWithCredential, type AuthCredential } from 'firebase/auth';
 import { auth } from './firebase';
+import { fallbackError } from './errors';
 
 export type Provider = 'apple' | 'google';
 export const PROVIDER_IDS: Record<Provider, string> = { apple: 'apple.com', google: 'google.com' };
@@ -47,7 +48,6 @@ export function socialError(e: unknown, provider: Provider): string | null {
   if (code === 'auth/invalid-credential' && provider === 'apple') {
     return 'Apple sign-in isn’t finished setting up yet. Use your email for now. (auth/invalid-credential)';
   }
-  // Anything else: a plain sentence plus the code, so a screenshot says exactly what went wrong.
-  const msg = ((e as Error)?.message ?? '').replace(/^Firebase:\s*/, '').replace(/\s*\(auth\/[^)]+\)\.?$/, '');
-  return `${msg || 'Something went wrong. Try again.'}${code ? ` (${code})` : ''}`;
+  // Anything else: friendly words, never the raw Firebase message.
+  return fallbackError(`connect ${name}`, code);
 }

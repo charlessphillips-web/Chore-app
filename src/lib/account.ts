@@ -9,6 +9,7 @@ import {
 } from 'firebase/auth';
 import { auth } from './firebase';
 import { cleanEmail, emailProblem } from './emailCheck';
+import { fallbackError } from './errors';
 
 export const MIN_PASSWORD = 8;
 
@@ -27,7 +28,7 @@ export function authError(e: unknown): string {
     case 'auth/network-request-failed': return 'No connection. Check your internet and try again.';
     case 'auth/requires-recent-login': return 'For safety, sign out and back in, then try again.';
     case 'auth/operation-not-allowed': return 'Email login isn’t switched on yet (Firebase → Authentication → Sign-in method → Email/Password).';
-    default: return (e as Error)?.message ?? 'Something went wrong.';
+    default: return fallbackError('do that', code);
   }
 }
 
