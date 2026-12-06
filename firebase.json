@@ -25,7 +25,23 @@
     ],
     "rewrites": [
       {
-        "source": "**",
+        "source": "/privacy",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/terms",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/owner",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/settings/dashboard",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/settings/inbox",
         "destination": "/app.html"
       }
     ],
