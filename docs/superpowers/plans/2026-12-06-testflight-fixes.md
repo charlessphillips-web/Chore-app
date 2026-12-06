@@ -21,7 +21,7 @@
 | 5 · Email | 3a, 3b | rotawise.org/verify page + Firebase action URL, auto-detect confirmation |
 
 Batches 2–5 get their own plan when we reach them (each needs a fresh look at its screens).
-After batch 2: one TestFlight build + `npm run deploy:server` + `npm run deploy:web` (website lock).
+After batch 5 (owner: Expo builds are limited, so one build for everything): one TestFlight build + `npm run deploy:server` + `npm run deploy:web` (website lock).
 
 ## Global Constraints
 - Phone behaviour only changes where a fix says so; the website lock (src/lib/website.ts, webGate.ts) stays.

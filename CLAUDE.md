@@ -77,7 +77,7 @@ npm run deploy:web   # website
 5. Test on a real iPhone: tour, postcode box, toilet roll/kitchen supplies, biggest text size.
 6. Posters: 4 dark posters done; poster B needs a real messy-kitchen photo.
 7. Website: lock is BUILT (owner area at rotawise.org/owner) but NOT DEPLOYED yet: owner runs `npm run deploy:web`. Later: send phone visitors to the right store.
-8. TestFlight feedback fixes agreed on 6 Dec: docs/feedback/2026-12-06-testflight-fixes.md. Batch 1 BUILT (fixes 1, 2, 4, 12, 17, 19, 20, 21, 26, 27). Bug alert is sent from the reporter's phone (ownerPush/ in Firestore), not the server: needs the rules deployed + owner opens the new build once. Batch 2 BUILT (14, 22+24: invite card + message, no link until launch). Next: TestFlight build + on-phone checks, then batches 3–5 (setting up, home, email): plan in docs/superpowers/plans/2026-12-06-testflight-fixes.md.
+8. TestFlight feedback fixes agreed on 6 Dec: docs/feedback/2026-12-06-testflight-fixes.md. Batch 1 BUILT (fixes 1, 2, 4, 12, 17, 19, 20, 21, 26, 27). Bug alert is sent from the reporter's phone (ownerPush/ in Firestore), not the server: needs the rules deployed + owner opens the new build once. Batch 2 BUILT (14, 22+24: invite card + message, no link until launch). Next: batches 3–5 (setting up, home, email), THEN one TestFlight build for everything (Expo build uploads are limited, owner 6 Dec): plan in docs/superpowers/plans/2026-12-06-testflight-fixes.md.
 9. ICO registration self-assessment before launch (~£50/yr if it applies). No company needed for launch; set one up if it grows.
 
 ## Later
