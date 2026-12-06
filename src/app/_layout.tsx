@@ -42,15 +42,16 @@ function useThemeVersion() {
 
 export default function RootLayout() {
   const v = useThemeVersion();
-  // Fonts load in a moment; until then the system font is used.
-  useFonts({ SpaceMono_400Regular, SpaceMono_700Bold, BarlowCondensed_700Bold });
+  // Fonts load in a moment; until then the system font is used. The intro waits
+  // for them, so "ROTAWISE" never shows in the wrong font first and then jumps.
+  const [fontsLoaded, fontError] = useFonts({ SpaceMono_400Regular, SpaceMono_700Bold, BarlowCondensed_700Bold });
   return (
     <SafeAreaProvider style={{ backgroundColor: colors.bg }}>
       <AppProvider>
         {/* Remounted (key) when the colours change, so every screen repaints. Navigation is kept. */}
         <SignUpDark />
         <Screens key={v} fade={v > 0} />
-        <IntroSplash />
+        <IntroSplash ready={fontsLoaded || !!fontError} />
       </AppProvider>
     </SafeAreaProvider>
   );

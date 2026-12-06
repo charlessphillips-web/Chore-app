@@ -29,7 +29,7 @@ export function subscribeIntro(cb: () => void): () => void {
   return () => { introListeners.delete(cb); };
 }
 
-export function IntroSplash() {
+export function IntroSplash({ ready }: { ready: boolean }) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [done, setDoneState] = useState(played);
@@ -41,8 +41,13 @@ export function IntroSplash() {
     bg: new Animated.Value(1),
   }));
   const [end, setEnd] = useState({ x: 16, y: insets.top + 12, size: 26 });
+  // Wait for the ROTAWISE font (at most 2s, so a slow phone never gets stuck on black).
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setTimedOut(true), 2000); return () => clearTimeout(t); }, []);
+  const go = ready || timedOut;
 
   useEffect(() => {
+    if (!go || played) return;
     let cancelled = false;
     const timing = (v: Animated.Value, toValue: number, duration: number, delay = 0, easing = Easing.out(Easing.cubic)) =>
       Animated.timing(v, { toValue, duration, delay, easing, useNativeDriver: true });
@@ -67,9 +72,11 @@ export function IntroSplash() {
       });
     }).catch(() => setDone(true));
     return () => { cancelled = true; };
-  }, [a]);
+  }, [a, go]);
 
   if (done) return null;
+  // The iPhone launch screen (logo on black) stays up until the font is in.
+  if (!go) return null;
   const cx = (width - START) / 2;
   const cy = (height - START) / 2;
   const scale = end.size / START;

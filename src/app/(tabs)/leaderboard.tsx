@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useApp } from '../../context/AppContext';
 import { openTaskCounts, pickAssignee } from '../../lib/assign';
@@ -7,6 +8,9 @@ import { StakesCard } from '../../components/StakesCard';
 import { Loading, RowButton, Screen, Section, PageTitle } from '../../components/ui';
 import { router } from 'expo-router';
 import { track } from '../../lib/analytics';
+import { watchLogsSince } from '../../lib/db';
+import { roundupLine, weekCounts, weekStart } from '../../lib/weekly';
+import type { ChoreLog } from '../../lib/types';
 import { Avatar } from '../../components/Avatar';
 import { colors, radius, themed } from '../../components/theme';
 
@@ -15,6 +19,11 @@ const DAY = 24 * 60 * 60 * 1000;
 /** A league table: position, name, chores this period. */
 export default function Leaderboard() {
   const { user, house, members, membersIn, openRequests, isAdmin } = useApp();
+  // This week's chores (Monday on), for the Sunday round-up card.
+  const since = weekStart(new Date()).getTime();
+  const [weekLogs, setWeekLogs] = useState<ChoreLog[]>([]);
+  const houseId = house?.id;
+  useEffect(() => (houseId ? watchLogsSince(houseId, since, setWeekLogs, () => {}) : undefined), [houseId, since]);
   if (!user || !house) return <Loading />;
 
   const rule = house.reset;
@@ -78,6 +87,16 @@ export default function Leaderboard() {
         })}
       </View>
 
+      {members.length > 1 && (
+        <>
+          <Section>This week</Section>
+          <View style={styles.week}>
+            <Text style={styles.weekLine}>{roundupLine(weekCounts(weekLogs, members, since), user.uid)}</Text>
+            <Text style={styles.weekSub}>Chores done since Monday</Text>
+          </View>
+        </>
+      )}
+
       {(freshPeriod || house.stakes || isAdmin) && <Section>This period</Section>}
       {freshPeriod && (
         <RowButton
@@ -94,6 +113,9 @@ export default function Leaderboard() {
 
 const styles = themed(() => StyleSheet.create({
   periodLine: { fontSize: 14, fontWeight: '500', color: colors.muted },
+  week: { backgroundColor: colors.card, borderRadius: radius, borderCurve: 'continuous' as const, padding: 16, gap: 4 },
+  weekLine: { fontSize: 17, fontWeight: '600', color: colors.text },
+  weekSub: { fontSize: 13, color: colors.muted },
   periodTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   periodName: { fontSize: 17, fontWeight: '600', color: colors.text },
   track: { height: 3, marginBottom: 4, borderRadius: 1, borderCurve: 'continuous' as const, backgroundColor: colors.line, overflow: 'hidden' },

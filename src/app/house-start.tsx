@@ -70,7 +70,7 @@ export default function HouseStart() {
       <Label>3 · Bathrooms</Label>
       <Card style={{ gap: 10 }}>
         <Text style={type.small}>
-          Tap each shared bathroom you have. Each gets Toilet, Shower and Sink (1 point each) or Whole bathroom (3).
+          Tap each shared bathroom you have. Each gets Toilet, Shower and Sink (1 point each) or Whole bathroom (3). A toilet-only room just gets Toilet and Sink.
           {isAdmin ? ' Once people join, pick who uses which in Settings → Bathrooms.' : ''}
         </Text>
         {isAdmin ? (

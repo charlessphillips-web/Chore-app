@@ -23,9 +23,12 @@ const KNOWN: Record<string, [MdiName, Hue]> = {
   'cleaning oven': ['stove', 'gold'],
   'cleaning stove': ['pot-steam-outline', 'red'],
   bathroom: ['bathtub-outline', 'sky'],
+  loo: ['toilet', 'sky'],
   'toilet roll': ['paper-roll-outline', 'sky'],
   'washing-up liquid': ['bottle-tonic-outline', 'green'],
   'dishwasher tablets': ['dishwasher', 'blue'],
+  'hand soap': ['hand-wash-outline', 'teal'],
+  'bin bags': ['sack', 'orange'],
 };
 
 const BATHROOM: Record<string, [MdiName, Hue]> = {

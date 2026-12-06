@@ -172,11 +172,12 @@ export function oweReminder(o: { names: string[]; total: number; days: number })
 
 // ---------- Weekly ----------
 
-export function weekly(o: { top: string[]; me: boolean }): PushMessage {
+export function weekly(o: { top: string[]; me: boolean; line?: string }): PushMessage {
   const title = o.top.length === 0 ? 'Quiet week. New week, fresh start'
     : o.me && o.top.length === 1 ? 'You topped the house this week'
       : `${listNames(o.top)} topped the house this week`;
-  return { kind: 'weekly', size: 'quiet', title, url: '/leaderboard' };
+  // The Sunday round-up: "This week: You 3 · Fabio 1 · Fillip 0".
+  return { kind: 'weekly', size: 'quiet', title, ...(o.line ? { body: `This week: ${o.line}` } : {}), url: '/leaderboard' };
 }
 
 // ---------- Sending ----------

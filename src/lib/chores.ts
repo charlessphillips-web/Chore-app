@@ -113,8 +113,21 @@ export const BATHROOM_TASKS: { key: string; name: string; needs: string; size: C
   { key: 'whole', name: 'Whole bathroom', needs: 'needs a full clean', size: 3, icon: 'home-outline' },
 ];
 
+/** A toilet-only room (downstairs loo, WC): no shower, so just the toilet and sink. */
+export const LOO_TASKS: typeof BATHROOM_TASKS = [
+  BATHROOM_TASKS[0],
+  BATHROOM_TASKS[2],
+  { key: 'whole', name: 'Whole loo', needs: 'needs a full clean', size: 2, icon: 'home-outline' },
+];
+
+/** "Ground floor toilet", "Downstairs loo", "WC" → toilet-only room. */
+export const isToiletOnly = (name: string) => /\b(loo|toilet|wc|cloakroom)\b/i.test(name);
+
+/** The chores a bathroom (or toilet-only room) gets. */
+export const tasksFor = (name: string) => (isToiletOnly(name) ? LOO_TASKS : BATHROOM_TASKS);
+
 /** One-tap names for setting up bathrooms. */
-export const QUICK_BATHROOMS = ['Top floor', 'First floor', 'Ground floor', 'Downstairs loo', 'Shared bathroom'];
+export const QUICK_BATHROOMS = ['Top floor', 'First floor', 'Ground floor', 'Ground floor toilet', 'Shared bathroom'];
 
 /** "Top floor" → "Top floor bathroom" (left alone if it already says bathroom, en-suite, loo...). */
 export function bathroomName(input: string): string {
@@ -126,7 +139,7 @@ export function bathroomName(input: string): string {
 /** The chores for one bathroom. */
 export function makeBathroom(name: string, users: string[]): HouseChore[] {
   const group = bathroomName(name);
-  return BATHROOM_TASKS.map((t) => ({
+  return tasksFor(group).map((t) => ({
     ...makeChore(`${group} ${t.key}`, `${group}: ${t.needs}`, t.size),
     name: `${group}: ${t.name}`,
     group,

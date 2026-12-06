@@ -2,6 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addBathroom, bathroomGroups, bathroomName, choreIcon, choreSize, removeBathroom, setBathroomUsers, taskName } from './chores.ts';
 
+test('toilet-only rooms: toilet and sink, no shower', () => {
+  const list = addBathroom([], 'Ground floor toilet', []);
+  assert.ok(Array.isArray(list));
+  if (!Array.isArray(list)) return;
+  assert.deepEqual(list.map((c) => c.name), ['Ground floor toilet: Toilet', 'Ground floor toilet: Sink & mirror', 'Ground floor toilet: Whole loo']);
+  assert.equal(choreSize(list[2]), 2);
+  assert.equal(bathroomName('Downstairs loo'), 'Downstairs loo');
+  const full = addBathroom([], 'Ground floor', []);
+  assert.ok(Array.isArray(full) && full.some((c) => c.key.endsWith(' shower')));
+});
+
 test('bathrooms: add, names, users, remove', () => {
   const list = addBathroom([], 'Top floor', ['a', 'b']);
   assert.ok(Array.isArray(list));
