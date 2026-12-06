@@ -20,7 +20,7 @@ Rotawise is a free iPhone app for UK student houses that makes chores fair and s
 - Firebase: Auth (email/password; Sign in with Apple on iPhone; Google on web only), Firestore (+ security rules with emulator tests in rules-tests/), Cloud Functions (functions/), Hosting (rotawise.org).
 - EAS Build + auto-submit to TestFlight. Firebase project: choreboard-58094. iOS bundle: com.rotawise.app. Expo slug still "choreboard".
 - Local folder on the owner's Mac: chore-app.
-- Checks: npx tsc --noEmit · npx expo lint · npm test (node --test, 125 tests) · rules tests: cd rules-tests && npm test (50 tests).
+- Checks: npx tsc --noEmit · npx expo lint · npm test (node --test, 155 tests) · rules tests: cd rules-tests && npm test (51 tests).
 
 ## Git branches
 - `claude/serene-franklin-nsrjm1`: the first long chat (8 Nov – 5 Dec 2026) built the app here.
@@ -53,6 +53,7 @@ Rotawise is a free iPhone app for UK student houses that makes chores fair and s
 - Landing page is a separate plain HTML page, not inside the app: loads instantly, Google can read it, and it can be changed without an app update.
 - Toilet roll per bathroom (only its users), kitchen supplies house-wide: fairness, nobody buys for a loo they don't use.
 - No third-party trackers/fonts on the website (self-hosted font): UK GDPR, no cookie banner needed.
+- Firebase stays on the free Spark plan (no Cloud Functions deploy; deploy:server fails asking for Blaze). All notifications are sent phone-to-phone or scheduled on the phone (reminders.ts); functions/ is ready for if we ever switch to Blaze.
 - Security: never commit service-account.json, .env or .firebase/; keep the Apple .p8 key private; never paste secrets in chat; don't run npm audit fix --force. Firebase web config is public by design.
 
 ## How the owner runs things
@@ -76,7 +77,7 @@ npm run deploy:web   # website
 5. Test on a real iPhone: tour, postcode box, toilet roll/kitchen supplies, biggest text size.
 6. Posters: 4 dark posters done; poster B needs a real messy-kitchen photo.
 7. Website: lock is BUILT (owner area at rotawise.org/owner) but NOT DEPLOYED yet: owner runs `npm run deploy:web`. Later: send phone visitors to the right store.
-8. TestFlight feedback fixes agreed on 6 Dec: docs/feedback/2026-12-06-testflight-fixes.md. Batch 1 BUILT (fixes 1, 2, 4, 12, 17, 19, 20, 21, 26, 27; bug alert deployed). Batch 2 BUILT (14, 22+24: invite card + message, no link until launch). Next: TestFlight build + on-phone checks, then batches 3–5 (setting up, home, email): plan in docs/superpowers/plans/2026-12-06-testflight-fixes.md.
+8. TestFlight feedback fixes agreed on 6 Dec: docs/feedback/2026-12-06-testflight-fixes.md. Batch 1 BUILT (fixes 1, 2, 4, 12, 17, 19, 20, 21, 26, 27). Bug alert is sent from the reporter's phone (ownerPush/ in Firestore), not the server: needs the rules deployed + owner opens the new build once. Batch 2 BUILT (14, 22+24: invite card + message, no link until launch). Next: TestFlight build + on-phone checks, then batches 3–5 (setting up, home, email): plan in docs/superpowers/plans/2026-12-06-testflight-fixes.md.
 9. ICO registration self-assessment before launch (~£50/yr if it applies). No company needed for launch; set one up if it grows.
 
 ## Later
