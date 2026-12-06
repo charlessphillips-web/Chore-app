@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Animated, Easing, Image, ImageBackground, Platform, Pressable, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, Alert, Animated, Easing, Image, ImageBackground, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View,
   type TextInputProps, type ViewStyle,
 } from 'react-native';
 import { isLockedWebsite } from '../lib/website';
@@ -93,11 +93,11 @@ function leaveToStart() {
   else router.replace('/home');
 }
 
-export function HeaderBack() {
+export function HeaderBack({ onPress }: { onPress?: () => void } = {}) {
   return (
-    <Pressable onPress={() => { haptics.tap(); if (router.canGoBack()) router.back(); else leaveToStart(); }}
+    <Pressable onPress={() => { haptics.tap(); if (onPress) onPress(); else if (router.canGoBack()) router.back(); else leaveToStart(); }}
       accessibilityRole="button" accessibilityLabel="Back" hitSlop={12}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 2, paddingRight: 8 }}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44, minWidth: 44, paddingHorizontal: 8, justifyContent: 'center' }}>
       <Ionicons name="chevron-back" size={24} color={colors.text} />
       <Text style={{ color: colors.text, fontSize: 16 }}>Back</Text>
     </Pressable>
@@ -353,9 +353,15 @@ export function ChipRow({ children }: { children: React.ReactNode }) {
   return <View style={styles.chipRow}>{children}</View>;
 }
 
-export function ErrorText({ children }: { children: React.ReactNode }) {
+/** Red error text. With `settings`, also shows "Open Settings" (for a switched-off permission like the camera). */
+export function ErrorText({ children, settings }: { children: React.ReactNode; settings?: boolean }) {
   if (!children) return null;
-  return <Text style={styles.error}>{children}</Text>;
+  return (
+    <View>
+      <Text style={styles.error}>{children}</Text>
+      {settings && <Button title="Open Settings" variant="ghost" onPress={() => { Linking.openSettings().catch(() => {}); }} />}
+    </View>
+  );
 }
 
 export function Empty({ icon, children }: { icon: IconName; children: React.ReactNode }) {

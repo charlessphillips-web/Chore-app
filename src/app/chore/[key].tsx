@@ -16,8 +16,9 @@ import { useParty } from '../../components/useParties';
 import { celebrate, toast } from '../../components/Celebration';
 import { openTaskCounts, pickAssignee } from '../../lib/assign';
 import { jpegUri, takeBeforePhoto, takeChorePhoto, type ChorePhoto } from '../../lib/photos';
+import { isPermissionError } from '../../lib/permissionError';
 import { formatPrice } from '../../lib/money';
-import { Button, Card, Chip, ChipRow, confirm, ErrorText, Icon, Input, Loading, notify, Screen, Subtitle, timeAgo, Title } from '../../components/ui';
+import { Button, Card, Chip, ChipRow, confirm, ErrorText, HeaderBack, Icon, Input, Loading, notify, Screen, Subtitle, timeAgo, Title } from '../../components/ui';
 import { MAX_HELPERS, pointsLabel, shareOf } from '../../lib/together';
 import { colors, radius, space, type, themed } from '../../components/theme';
 
@@ -33,7 +34,10 @@ export default function ChoreScreen() {
   const [step, setStep] = useState<Step>(requestId || partyId ? 'done' : 'choose');
   const [photo, setPhoto] = useState<ChorePhoto | null>(null);
   const [busy, setBusy] = useState<'photo' | 'save' | 'nudge' | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ text: string; settings: boolean } | null>(null);
+  const fail = (e: unknown) => setError({ text: (e as Error).message, settings: isPermissionError(e) });
+  /** Moving to another step also clears any error left over from the last one. */
+  const go = (next: Step) => { setError(null); setStep(next); };
   const [note, setNote] = useState('');
   // "Did it with…": housemates who helped (points are shared).
   const [helpers, setHelpers] = useState<string[]>([]);
@@ -61,7 +65,7 @@ export default function ChoreScreen() {
       haptics.success();
       return true;
     } catch (e) {
-      setError((e as Error).message);
+      fail(e);
     }
   };
   const dropBefore = () => { setBefore(null); AsyncStorage.removeItem(beforeKey).catch(() => {}); };
@@ -99,7 +103,7 @@ export default function ChoreScreen() {
       const p = await takeChorePhoto();
       if (p) setPhoto(p);
     } catch (e) {
-      setError((e as Error).message);
+      fail(e);
     } finally {
       setBusy(null);
     }
@@ -154,14 +158,14 @@ export default function ChoreScreen() {
       );
       goBackOrHome();
     } catch (e) {
-      setError((e as Error).message);
+      fail(e);
       setBusy(null);
     }
   }
 
   return (
     <Screen edges={['left', 'right']}>
-      <Stack.Screen options={{ title: '' }} />
+      <Stack.Screen options={{ title: '', headerLeft: () => <HeaderBack onPress={step !== 'choose' && !requestId && !partyId ? () => go('choose') : undefined} /> }} />
       <Title>{chore.name}</Title>
 
       {step === 'choose' && (
@@ -169,7 +173,7 @@ export default function ChoreScreen() {
           <Choice
             icon="checkmark-circle-outline"
             title="I've done it"
-            onPress={() => setStep('done')}
+            onPress={() => go('done')}
           />
           {before ? (
             <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -182,7 +186,7 @@ export default function ChoreScreen() {
           ) : (
             <Choice
               icon="images-outline"
-              title="Take a before photo"
+              title="Before and after"
               onPress={() => { saveBefore(false).then((ok) => ok && notify('Before photo saved', 'Do the chore, then tap it again and choose "I\'ve done it".')); }}
             />
           )}
@@ -196,7 +200,7 @@ export default function ChoreScreen() {
                   ? `We'll ask ${assignee.username}`
                   : members.length > 1 ? 'Nobody else can be asked right now (away, or don’t use it)' : 'Nobody else in the house yet'
             }
-            onPress={() => setStep('needs')}
+            onPress={() => go('needs')}
           />
           {request && request.assignedTo !== user.uid && (
             <NudgeCard
@@ -211,7 +215,7 @@ export default function ChoreScreen() {
                   haptics.success();
                   notify('Nudged', `${request.assignedToName} has been reminded it's their turn.`);
                 } catch (e) {
-                  setError((e as Error).message);
+                  fail(e);
                 } finally {
                   setBusy(null);
                 }
@@ -224,12 +228,12 @@ export default function ChoreScreen() {
               variant="ghost"
               onPress={async () => {
                 if (await confirm('Cancel it?', `${request.assignedToName} won't need to do it any more.`, 'Cancel it')) {
-                  await cancelRequest(house.id, request.id, user.uid, members).then(() => goBackOrHome()).catch((e) => setError((e as Error).message));
+                  await cancelRequest(house.id, request.id, user.uid, members).then(() => goBackOrHome()).catch((e) => fail(e));
                 }
               }}
             />
           )}
-          <ErrorText>{error}</ErrorText>
+          <ErrorText settings={error?.settings}>{error?.text}</ErrorText>
         </>
       )}
 
@@ -263,7 +267,7 @@ export default function ChoreScreen() {
                 variant="ghost"
                 onPress={async () => {
                   if (await confirm('Dismiss this redo?', 'Use this if it was a mistake, e.g. the chore was logged twice. The sent-back chore still won’t count.', 'Dismiss')) {
-                    await cancelRequest(house.id, request.id, user.uid, members).then(() => goBackOrHome()).catch((e) => setError((e as Error).message));
+                    await cancelRequest(house.id, request.id, user.uid, members).then(() => goBackOrHome()).catch((e) => fail(e));
                   }
                 }}
               />
@@ -329,7 +333,7 @@ export default function ChoreScreen() {
             maxLength={NOTE_MAX}
             accessibilityLabel="Note"
           />
-          <ErrorText>{error}</ErrorText>
+          <ErrorText settings={error?.settings}>{error?.text}</ErrorText>
           <Button title="Log chore" onPress={saveDone} loading={busy === 'save'} disabled={!photo || busy === 'photo'} />
           {canOffer && (
             <Button
@@ -339,7 +343,7 @@ export default function ChoreScreen() {
               onPress={() => router.replace({ pathname: '/offer/[id]', params: { id: request!.id } })}
             />
           )}
-          {!requestId && !partyId && <Button title="Back" variant="ghost" onPress={() => setStep('choose')} />}
+          {!requestId && !partyId && <Button title="Cancel" variant="ghost" onPress={() => go('choose')} />}
         </>
       )}
 
@@ -354,9 +358,9 @@ export default function ChoreScreen() {
                 : 'Share your house code from the House tab first.'}
             </Text>
           </Card>
-          <ErrorText>{error}</ErrorText>
+          <ErrorText settings={error?.settings}>{error?.text}</ErrorText>
           <Button title={`Send: "${chore.needs}"`} onPress={sendNeeds} loading={busy === 'save'} disabled={!assignee} />
-          <Button title="Back" variant="ghost" onPress={() => setStep('choose')} />
+          <Button title="Cancel" variant="ghost" onPress={() => go('choose')} />
         </>
       )}
     </Screen>

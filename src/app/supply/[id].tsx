@@ -9,6 +9,7 @@ import { formatPrice } from '../../lib/money';
 import { jpegUri, takeBeforePhoto } from '../../lib/photos';
 import { agoShort } from '../../lib/rooms';
 import { haptics } from '../../lib/haptics';
+import { isPermissionError } from '../../lib/permissionError';
 import { Button, ErrorText, Loading, notify, Screen, Subtitle, Title } from '../../components/ui';
 import { colors, themed } from '../../components/theme';
 
@@ -24,7 +25,8 @@ export default function SupplyScreen() {
   const [photo, setPhoto] = useState<string | null>(null);
   const [price, setPrice] = useState('');
   const [busy, setBusy] = useState<'out' | 'photo' | 'save' | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ text: string; settings: boolean } | null>(null);
+  const fail = (e: unknown) => setError({ text: (e as Error).message, settings: isPermissionError(e) });
   const s = supplies.find((x) => x.id === id);
   if (!user || !house || !s) return <Loading />;
 
@@ -43,7 +45,7 @@ export default function SupplyScreen() {
       haptics.success();
       if (buyer.uid !== user.uid) notify(`${buyer.username}'s turn`, `They’ve been told to buy ${s.name.toLowerCase()}.`);
     } catch (e) {
-      setError((e as Error).message);
+      fail(e);
     }
     setBusy(null);
   };
@@ -54,14 +56,14 @@ export default function SupplyScreen() {
       const p = await takeBeforePhoto(false);
       if (p) setPhoto(p);
     } catch (e) {
-      setError((e as Error).message);
+      fail(e);
     }
     setBusy(null);
   };
   const save = async () => {
     if (!photo) return;
     let p: number | null;
-    try { p = parsePrice(price); } catch (e) { return setError((e as Error).message); }
+    try { p = parsePrice(price); } catch (e) { return fail(e); }
     setError(null);
     setBusy('save');
     try {
@@ -69,7 +71,7 @@ export default function SupplyScreen() {
       haptics.success();
       router.back();
     } catch (e) {
-      setError((e as Error).message);
+      fail(e);
       setBusy(null);
     }
   };
@@ -107,7 +109,7 @@ export default function SupplyScreen() {
           )}
         </>
       )}
-      <ErrorText>{error}</ErrorText>
+      <ErrorText settings={error?.settings}>{error?.text}</ErrorText>
 
       {s.last && (
         <View style={styles.card}>

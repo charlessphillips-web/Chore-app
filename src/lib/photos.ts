@@ -1,6 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { Platform } from 'react-native';
+import { PermissionError } from './permissionError';
 
 /**
  * Photos are stored inside Firestore as compressed JPEG data, so no paid
@@ -33,7 +34,7 @@ export async function takeChorePhoto(): Promise<ChorePhoto | null> {
   if (Platform.OS !== 'web') {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) {
-      throw new Error('Camera access is needed to prove the chore is done. You can turn it on in Settings.');
+      throw new PermissionError('Camera access is needed for chore photos.');
     }
   }
   const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8 });
@@ -68,7 +69,7 @@ async function smallJpeg(uri: string): Promise<string> {
 export async function takeBeforePhoto(fromLibrary = false): Promise<string | null> {
   if (!fromLibrary && Platform.OS !== 'web') {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) throw new Error('Camera access is needed. You can turn it on in Settings.');
+    if (!perm.granted) throw new PermissionError('Camera access is needed for chore photos.');
   }
   const result = fromLibrary
     ? await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 })
