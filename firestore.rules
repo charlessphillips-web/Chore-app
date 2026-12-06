@@ -447,13 +447,13 @@ service cloud.firestore {
         allow read: if isMember(houseId);
         allow create: if isMember(houseId)
           && request.resource.data.keys().hasOnly(['name', 'group', 'status', 'outAt', 'outBy', 'outByName', 'turnUid', 'turnName', 'buys', 'spent', 'last', 'createdAt'])
-          // Toilet roll (one per bathroom, or one for the house), or a whole-house kitchen supply.
+          // Toilet roll / hand soap (one per bathroom, or one for the house), or a whole-house kitchen supply.
           // The id matches the item, so one can't stand in for another.
-          && ((request.resource.data.name == 'Toilet roll'
-                && ((request.resource.data.group == null && supplyId == 'toilet roll')
-                  || (request.resource.data.group is string && request.resource.data.group.size() <= 40 && supplyId.matches('toilet roll .+'))))
+          && ((request.resource.data.name == 'Toilet roll' && isBathroomSupply(supplyId, 'toilet roll'))
+              || (request.resource.data.name == 'Hand soap' && isBathroomSupply(supplyId, 'hand soap'))
               || (request.resource.data.name == 'Washing-up liquid' && supplyId == 'washing-up liquid' && request.resource.data.group == null)
-              || (request.resource.data.name == 'Dishwasher tablets' && supplyId == 'dishwasher tablets' && request.resource.data.group == null))
+              || (request.resource.data.name == 'Dishwasher tablets' && supplyId == 'dishwasher tablets' && request.resource.data.group == null)
+              || (request.resource.data.name == 'Bin bags' && supplyId == 'bin bags' && request.resource.data.group == null))
           && request.resource.data.buys == {} && request.resource.data.spent == {} && request.resource.data.last == null
           && (request.resource.data.status == 'ok' || isSupplyOut(houseId))
           && request.resource.data.createdAt == request.time;
@@ -475,6 +475,10 @@ service cloud.firestore {
           // A photo of what you bought (small JPEG).
           && request.resource.data.last.get('photo', '') is string && request.resource.data.last.get('photo', '').size() < 100000;
         allow delete: if false;
+      }
+      function isBathroomSupply(supplyId, base) {
+        return (request.resource.data.group == null && supplyId == base)
+          || (request.resource.data.group is string && request.resource.data.group.size() <= 40 && supplyId.matches(base + ' .+'));
       }
       function isSupplyOut(houseId) {
         return request.resource.data.status == 'out'
@@ -586,7 +590,7 @@ service cloud.firestore {
           && request.resource.data.completedBy == me()
           && (me() == resource.data.requestedBy || isAdmin(houseId)
               || (resource.data.get('kind', 'needs') == 'redo' && me() == resource.data.assignedTo));
-        // Any housemate can nudge whoever's turn it is, at most once an hour.
+        // Any housemate can nudge whoever's turn it is, every 30 minutes at most.
         allow update: if isMember(houseId)
           && resource.data.status == 'open'
           && resource.data.assignedTo != me()
@@ -594,7 +598,7 @@ service cloud.firestore {
           && request.resource.data.lastNudgedBy == me()
           && request.resource.data.lastNudgedAt == request.time
           && (resource.data.get('lastNudgedAt', null) == null
-              || request.time > resource.data.lastNudgedAt + duration.value(1, 'h'));
+              || request.time > resource.data.lastNudgedAt + duration.value(30, 'm'));
         allow delete: if false;
       }
     }

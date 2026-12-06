@@ -77,7 +77,7 @@ export async function scheduleReminders(opts: {
   if (wants(opts.prefs, 'weekly')) {
     await Notifications.scheduleNotificationAsync({
       identifier: `${PREFIX}weekly`,
-      content: { title: 'Who topped the house this week?', data: { url: '/leaderboard', size: 'quiet' }, interruptionLevel: 'passive' },
+      content: { title: 'Sunday round-up', body: 'See who did what in the house this week', data: { url: '/leaderboard', size: 'quiet' }, interruptionLevel: 'passive' },
       // Sunday (1) at 6pm, every week.
       trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 1, hour: 18, minute: 0 },
     });

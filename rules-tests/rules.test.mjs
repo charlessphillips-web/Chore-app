@@ -569,7 +569,7 @@ test('university must be a real one from the list', async () => {
   await assertFails(updateDoc(doc(db('old'), 'users', 'old'), { university: 'still made up' }));
 });
 
-test('nudge: housemates can remind whoever it is, at most once an hour', async () => {
+test('nudge: housemates can remind whoever it is, every 30 minutes at most', async () => {
   await createHouse('alice');
   await joinHouse('sam');
   await joinHouse('jo');
@@ -580,9 +580,9 @@ test('nudge: housemates can remind whoever it is, at most once an hour', async (
   await assertFails(updateDoc(r('jo'), { lastNudgedAt: serverTimestamp(), lastNudgedBy: 'jo', assignedTo: 'jo' }));
   await assertSucceeds(updateDoc(r('jo'), { lastNudgedAt: serverTimestamp(), lastNudgedBy: 'jo' }));
   await assertFails(updateDoc(r('sam'), { lastNudgedAt: serverTimestamp(), lastNudgedBy: 'sam' })); // too soon
-  await env.withSecurityRulesDisabled((c) => updateDoc(doc(c.firestore(), 'houses', 'h1', 'requests', 'n1'), { lastNudgedAt: Timestamp.fromMillis(Date.now() - 50 * 60_000) }));
-  await assertFails(updateDoc(r('sam'), { lastNudgedAt: serverTimestamp(), lastNudgedBy: 'sam' })); // 50 mins: still too soon
-  await env.withSecurityRulesDisabled((c) => updateDoc(doc(c.firestore(), 'houses', 'h1', 'requests', 'n1'), { lastNudgedAt: Timestamp.fromMillis(Date.now() - 61 * 60_000) }));
+  await env.withSecurityRulesDisabled((c) => updateDoc(doc(c.firestore(), 'houses', 'h1', 'requests', 'n1'), { lastNudgedAt: Timestamp.fromMillis(Date.now() - 25 * 60_000) }));
+  await assertFails(updateDoc(r('sam'), { lastNudgedAt: serverTimestamp(), lastNudgedBy: 'sam' })); // 25 mins: still too soon
+  await env.withSecurityRulesDisabled((c) => updateDoc(doc(c.firestore(), 'houses', 'h1', 'requests', 'n1'), { lastNudgedAt: Timestamp.fromMillis(Date.now() - 31 * 60_000) }));
   await assertSucceeds(updateDoc(r('sam'), { lastNudgedAt: serverTimestamp(), lastNudgedBy: 'sam' }));
 });
 
@@ -880,7 +880,7 @@ test('bathrooms: you pick your own; toilet roll rota only adds to your own count
   const ref = (u) => doc(db(u), 'houses', 'h1', 'supplies', 'toilet roll');
   const fresh = { name: 'Toilet roll', group: null, status: 'ok', outAt: null, outBy: null, outByName: null, turnUid: null, turnName: null, buys: {}, spent: {}, last: null, createdAt: serverTimestamp() };
   await assertFails(setDoc(ref('sam'), { ...fresh, buys: { sam: 5 } }));
-  await assertFails(setDoc(doc(db('sam'), 'houses', 'h1', 'supplies', 'bin bags'), { ...fresh, name: 'Bin bags' }));
+  await assertFails(setDoc(doc(db('sam'), 'houses', 'h1', 'supplies', 'milk'), { ...fresh, name: 'Milk' }));
   await assertFails(setDoc(doc(db('stranger'), 'houses', 'h1', 'supplies', 'x'), fresh));
   // Kitchen supplies are whole-house only.
   const wul = doc(db('sam'), 'houses', 'h1', 'supplies', 'washing-up liquid');
@@ -889,6 +889,10 @@ test('bathrooms: you pick your own; toilet roll rota only adds to your own count
   await assertFails(setDoc(wul, { ...fresh, name: 'Toilet roll' }));
   await assertSucceeds(setDoc(wul, { ...fresh, name: 'Washing-up liquid' }));
   await assertSucceeds(setDoc(doc(db('sam'), 'houses', 'h1', 'supplies', 'dishwasher tablets'), { ...fresh, name: 'Dishwasher tablets' }));
+  await assertSucceeds(setDoc(doc(db('sam'), 'houses', 'h1', 'supplies', 'bin bags'), { ...fresh, name: 'Bin bags' }));
+  await assertSucceeds(setDoc(doc(db('sam'), 'houses', 'h1', 'supplies', 'hand soap top floor bathroom'), { ...fresh, name: 'Hand soap', group: 'Top floor bathroom' }));
+  await assertFails(setDoc(doc(db('sam'), 'houses', 'h1', 'supplies', 'toilet roll y'), { ...fresh, name: 'Hand soap', group: 'Y' }));
+  await assertFails(setDoc(doc(db('sam'), 'houses', 'h1', 'supplies', 'bin bags x'), { ...fresh, name: 'Bin bags' }));
   await assertSucceeds(setDoc(ref('sam'), fresh));
 
   const out = (by, turn) => ({ status: 'out', outAt: serverTimestamp(), outBy: by, outByName: by, turnUid: turn, turnName: turn });

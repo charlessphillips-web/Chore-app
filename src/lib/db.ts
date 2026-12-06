@@ -345,6 +345,12 @@ export function watchRecentLogs(houseId: string, cb: (l: ChoreLog[]) => void, on
   return onSnapshot(q, (snap) => cb(snap.docs.map((s) => toLog(s.id, s.data()))), onError);
 }
 
+/** Every chore logged since a time (for "This week" on Ranks). */
+export function watchLogsSince(houseId: string, since: number, cb: (l: ChoreLog[]) => void, onError?: OnError) {
+  const q = query(collection(db, 'houses', houseId, 'logs'), where('at', '>=', Timestamp.fromMillis(since)), orderBy('at', 'desc'), limit(500));
+  return onSnapshot(q, (snap) => cb(snap.docs.map((s) => toLog(s.id, s.data()))), onError);
+}
+
 /**
  * Everything one housemate has done (newest first): chores they logged, and
  * ones they did with someone else ("Did it with…"). For their page on House.
@@ -689,9 +695,9 @@ async function reviewChore(
   });
 }
 
-export const NUDGE_EVERY_MS = 60 * 60 * 1000;
+export { NUDGE_EVERY_MS } from './nudge';
 
-/** Reminds whoever's turn it is (at most once an hour per chore). */
+/** Reminds whoever's turn it is (every 30 minutes at most, never overnight). */
 export async function nudgeChore(houseId: string, request: ChoreRequest, from: { uid: string; username: string }, members: Member[]) {
   await updateDoc(doc(db, 'houses', houseId, 'requests', request.id), { lastNudgedAt: serverTimestamp(), lastNudgedBy: from.uid });
   track('chore_nudge');

@@ -12,6 +12,7 @@ import { wants } from '../../src/lib/notifyPrefs.ts';
 import { isAway } from '../../src/lib/away.ts';
 import { toExpo, weekly, BIG_BINS_KEY, type BinRound, type PushMessage } from '../../src/lib/pushMessages.ts';
 import * as E from '../../src/lib/pushEvents.ts';
+import { roundupLine, weekCounts, weekStart } from '../../src/lib/weekly.ts';
 
 initializeApp();
 const db = getFirestore();
@@ -173,8 +174,11 @@ export async function weeklyRound(now = new Date()) {
       const mem = await membersOf(h.id);
       if (mem.length < 2) continue;
       const logs = await h.ref.collection('logs').where('at', '>=', since).get();
-      const top = E.weeklyTop(logs.docs.map((d) => d.data()).filter((l) => l.status !== 'rejected') as never);
-      const sends: E.Send[] = mem.map((m) => ({ to: [m.uid], msg: weekly({ top: top.names, me: top.uids.includes(m.uid) }) as PushMessage }));
+      const done = logs.docs.map((d) => d.data()).filter((l) => l.status !== 'rejected');
+      const top = E.weeklyTop(done as never);
+      // Chores since Monday per person, everyone listed: "You 3 · Fabio 1 · Fillip 0".
+      const counts = weekCounts(done.map((l) => ({ userId: l.userId, at: (l.at as Timestamp).toMillis() })), mem, weekStart(now).getTime());
+      const sends: E.Send[] = mem.map((m) => ({ to: [m.uid], msg: weekly({ top: top.names, me: top.uids.includes(m.uid), line: roundupLine(counts, m.uid) }) as PushMessage }));
       await deliver(h.id, sends, mem);
     } catch (e) {
       functions.logger.error('weekly failed', h.id, e);

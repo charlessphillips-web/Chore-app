@@ -4,7 +4,8 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { goBackOrHome } from '../../lib/nav';
 import { useApp } from '../../context/AppContext';
-import { cancelRequest, logChore, NOTE_MAX, streakAfterLog, nudgeChore, NUDGE_EVERY_MS, requestChore } from '../../lib/db';
+import { cancelRequest, logChore, NOTE_MAX, streakAfterLog, nudgeChore, requestChore } from '../../lib/db';
+import { nudgeState } from '../../lib/nudge';
 import { haptics } from '../../lib/haptics';
 import { celebration } from '../../lib/celebrate';
 import { fairShareOf } from '../../lib/away';
@@ -32,7 +33,6 @@ export default function ChoreScreen() {
   const [step, setStep] = useState<Step>(requestId || partyId ? 'done' : 'choose');
   const [photo, setPhoto] = useState<ChorePhoto | null>(null);
   const [busy, setBusy] = useState<'photo' | 'save' | 'nudge' | null>(null);
-  const [now] = useState(() => Date.now());
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState('');
   // "Did it with…": housemates who helped (points are shared).
@@ -203,7 +203,6 @@ export default function ChoreScreen() {
               name={request.assignedToName}
               flaggedAt={request.createdAt}
               lastNudgedAt={request.lastNudgedAt}
-              now={now}
               busy={busy === 'nudge'}
               onNudge={async () => {
                 setBusy('nudge');
@@ -364,20 +363,24 @@ export default function ChoreScreen() {
   );
 }
 
-/** "Waiting on Alice · flagged 3h ago [Nudge Alice]", at most once an hour. */
-function NudgeCard({ name, flaggedAt, lastNudgedAt, now, busy, onNudge }: {
-  name: string; flaggedAt: number; lastNudgedAt: number | null; now: number; busy: boolean; onNudge: () => void;
+/** "Waiting on Alice · flagged 3h ago [Nudge Alice]": every 30 minutes at most, never overnight. */
+function NudgeCard({ name, flaggedAt, lastNudgedAt, busy, onNudge }: {
+  name: string; flaggedAt: number; lastNudgedAt: number | null; busy: boolean; onNudge: () => void;
 }) {
-  const wait = lastNudgedAt ? lastNudgedAt + NUDGE_EVERY_MS - now : 0;
-  const mins = Math.max(1, Math.ceil(wait / 60_000));
+  // Ticks, so the countdown goes down and the button comes back by itself.
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 15_000); return () => clearInterval(t); }, []);
+  const state = nudgeState(lastNudgedAt, now);
   return (
     <Card>
       <Text style={type.body}>Waiting on {name}</Text>
       <Text style={type.small}>
         Flagged {timeAgo(flaggedAt)}{lastNudgedAt ? ` · last nudged ${timeAgo(lastNudgedAt)}` : ''}
       </Text>
-      {wait > 0 ? (
-        <Text style={type.small}>You can nudge again in {mins >= 60 ? '1 hour' : `${mins} min${mins === 1 ? '' : 's'}`}.</Text>
+      {state.kind === 'quiet' ? (
+        <Text style={type.small}>Nudges are off overnight. Try again after 8am.</Text>
+      ) : state.kind === 'wait' ? (
+        <Text style={type.small}>You can nudge again in {state.mins} min{state.mins === 1 ? '' : 's'}.</Text>
       ) : (
         <Button title={`Nudge ${name}`} icon="hand-left-outline" variant="secondary" onPress={onNudge} loading={busy} />
       )}

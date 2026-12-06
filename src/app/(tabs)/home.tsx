@@ -24,11 +24,11 @@ import { haptics } from '../../lib/haptics';
 import { track } from '../../lib/analytics';
 import { colors, fonts, isLight, PURPLE, soft, streakColor, type, themed } from '../../components/theme';
 import { agoShort, isStale, roomOf, ROOM_ORDER, shortName, type Room } from '../../lib/rooms';
-import { bathroomGroups, bathroomUsers } from '../../lib/chores';
+import { bathroomGroups, bathroomUsers, isToiletOnly } from '../../lib/chores';
 import { useInbox } from '../../components/useInbox';
 import { useParties } from '../../components/useParties';
 import { useSupplies } from '../../components/useSupplies';
-import { isKitchenSupply, supplyUsers, toiletRollId } from '../../lib/supplies';
+import { isKitchenSupply, supplyIcon, supplyUsers } from '../../lib/supplies';
 import { HelpedCard } from '../../components/HelpedCard';
 import { canJoin, partyProgress } from '../../lib/party';
 import { Tap } from '../../components/Tap';
@@ -135,12 +135,13 @@ export default function Home() {
       sub = `${last.userId === user.uid ? 'You' : last.username} · ${agoShort(last.at, nowMs)}`;
       if (isStale(last.at, nowMs)) { sub = agoShort(last.at, nowMs); warn = true; }
     }
-    // A bathroom's toilet roll lives inside it: the tile says when it's run out.
-    const roll = t.group ? supplies.find((x) => x.id === toiletRollId(t.group!)) : undefined;
+    // A bathroom's toilet roll and hand soap live inside it: the tile says when one's run out (yours to buy first).
+    const outs = t.group ? supplies.filter((x) => x.group === t.group && x.status === 'out') : [];
+    const out = outs.find((x) => x.turnUid === user.uid) ?? outs[0];
     let mineNow = !!mine;
-    if (roll?.status === 'out' && !mine && !waiting) {
-      if (roll.turnUid === user.uid) { sub = 'Buy toilet roll'; mineNow = true; }
-      else { sub = 'Out of toilet roll'; warn = true; }
+    if (out && !mine && !waiting) {
+      if (out.turnUid === user.uid) { sub = `Buy ${out.name.toLowerCase()}`; mineNow = true; }
+      else { sub = `Out of ${out.name.toLowerCase()}`; warn = true; }
     }
     return { ...t, label: t.group ? t.name.replace(/ bathroom$/i, '') : shortName(t), sub, warn, mine: mineNow, faded: false, room: roomOf(t) as Room | typeof SUPPLIES_ROOM };
   });
@@ -307,10 +308,10 @@ export default function Home() {
                   style={[styles.tile, first && { width: '100%' }, t.mine && { backgroundColor: colors.you }, t.faded && { opacity: 0.55 }]}
                 >
                   <View style={[styles.tileIcon, t.mine && { backgroundColor: isLight ? 'rgba(255,255,255,0.16)' : PURPLE }]}>
-                    <ChoreIcon choreKey={t.supplyId ? (t.supplyId.startsWith('toilet roll') ? 'toilet roll' : t.supplyId) : t.group ? 'bathroom' : t.key} size={27} centered color={t.mine ? '#FFFFFF' : undefined} />
+                    <ChoreIcon choreKey={t.supplyId ? supplyIcon(t.supplyId) : t.group ? (isToiletOnly(t.group) ? 'loo' : 'bathroom') : t.key} size={27} centered color={t.mine ? '#FFFFFF' : undefined} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.tileText, t.mine && { color: colors.inverse }]} numberOfLines={1}>{t.label}</Text>
+                    <Text style={[styles.tileText, t.mine && { color: colors.inverse }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t.label}</Text>
                     {!!t.sub && (
                       <Text
                         style={[styles.tileSub, t.warn && styles.tileWarn, t.mine && { color: colors.inverse, opacity: 0.75 }]}

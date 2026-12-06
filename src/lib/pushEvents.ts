@@ -6,12 +6,12 @@
 import * as M from './pushMessages.ts';
 import { needsRedo } from './review.ts';
 import { binsOn } from './bins.ts';
+import { NUDGE_EVERY_MS, nudgeQuiet } from './nudge.ts';
 import type { PushMessage } from './pushMessages.ts';
 
 type Doc = Record<string, any>;
 export interface Send { to: string[]; msg: PushMessage }
 
-const HOUR = 3_600_000;
 const ms = (t: unknown): number | null => {
   if (!t) return null;
   if (typeof t === 'number') return t;
@@ -66,12 +66,13 @@ export function requestCreated(r: Doc): Send[] {
   return [{ to: [r.assignedTo], msg: M.yourTurn({ name: r.assignedToName, needs: r.needs, choreKey: r.choreKey }) }];
 }
 
-/** Someone nudged (at most once an hour, also enforced by the rules). */
+/** Someone nudged (every 30 minutes at most, also enforced by the rules; not overnight). */
 export function requestUpdated(before: Doc, after: Doc, names: Record<string, string>): Send[] {
   const a = ms(after.lastNudgedAt);
   const b = ms(before.lastNudgedAt);
   if (!a || a === b || after.status !== 'open' || !after.assignedTo) return [];
-  if (b && a - b < HOUR) return [];
+  if (b && a - b < NUDGE_EVERY_MS) return [];
+  if (nudgeQuiet(new Date(a))) return [];
   return [{ to: [after.assignedTo], msg: M.nudge({ from: names[after.lastNudgedBy] ?? 'A housemate', needs: after.needs, choreKey: after.choreKey }) }];
 }
 

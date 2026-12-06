@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { ChoreIcon } from '../../components/ChoreIcon';
 import { useApp } from '../../context/AppContext';
 import { useSupplies } from '../../components/useSupplies';
-import { toiletRollId } from '../../lib/supplies';
+import { supplyIcon } from '../../lib/supplies';
 import { bathroomUsers, choreSize, taskName } from '../../lib/chores';
 import { setMyBathrooms } from '../../lib/db';
 import { haptics } from '../../lib/haptics';
@@ -35,11 +35,10 @@ export default function AreaScreen() {
     }
   };
 
-  // This bathroom's toilet roll: bought in turn by the people who use it.
-  const roll = supplies.find((x) => x.id === toiletRollId(group));
-  const rollMine = roll?.status === 'out' && roll.turnUid === user.uid;
-  const rollSub = !roll ? '' : roll.status === 'out'
-    ? (rollMine ? 'Your turn to buy' : `Out · ${roll.turnName}'s turn to buy`)
+  // This bathroom's toilet roll and hand soap: bought in turn by the people who use it.
+  const items = supplies.filter((x) => x.group === group);
+  const itemSub = (x: (typeof items)[number]) => x.status === 'out'
+    ? (x.turnUid === user.uid ? 'Your turn to buy' : `Out · ${x.turnName}'s turn to buy`)
     : 'Stocked · tap if you’ve run out';
 
   return (
@@ -72,7 +71,7 @@ export default function AreaScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.name}>{taskName(c)}</Text>
                 <Text style={styles.sub}>
-                  {waiting ? `Waiting on ${waiting.assignedToName}` : c.key.endsWith(' whole') ? 'Toilet, shower and sink in one go' : `${pts} point${pts > 1 ? 's' : ''}`}
+                  {waiting ? `Waiting on ${waiting.assignedToName}` : c.key.endsWith(' whole') ? (tasks.some((t) => t.key.endsWith(' shower')) ? 'Toilet, shower and sink in one go' : 'Toilet and sink in one go') : `${pts} point${pts > 1 ? 's' : ''}`}
                 </Text>
               </View>
               <Text style={[styles.pts, { color: colors.you }]}>+{pts}</Text>
@@ -81,21 +80,27 @@ export default function AreaScreen() {
           );
         })}
       </View>
-      {roll && iUse && (
+      {items.length > 0 && iUse && (
         <View style={styles.card}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Toilet roll, ${rollSub}`}
-            onPress={() => { haptics.tap(); router.push({ pathname: '/supply/[id]', params: { id: roll.id } }); }}
-            style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.cardRaised }]}
-          >
-            <ChoreIcon choreKey="toilet roll" size={34} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.name}>Toilet roll</Text>
-              <Text style={[styles.sub, roll.status === 'out' && { color: rollMine ? colors.you : colors.warning, fontWeight: '600' }]}>{rollSub}</Text>
-            </View>
-            <Icon name="chevron-forward" size={18} color={colors.muted} />
-          </Pressable>
+          {items.map((x, i) => {
+            const mineOut = x.status === 'out' && x.turnUid === user.uid;
+            return (
+              <Pressable
+                key={x.id}
+                accessibilityRole="button"
+                accessibilityLabel={`${x.name}, ${itemSub(x)}`}
+                onPress={() => { haptics.tap(); router.push({ pathname: '/supply/[id]', params: { id: x.id } }); }}
+                style={({ pressed }) => [styles.row, i > 0 && styles.divider, pressed && { backgroundColor: colors.cardRaised }]}
+              >
+                <ChoreIcon choreKey={supplyIcon(x.id)} size={34} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.name}>{x.name}</Text>
+                  <Text style={[styles.sub, x.status === 'out' && { color: mineOut ? colors.you : colors.warning, fontWeight: '600' }]}>{itemSub(x)}</Text>
+                </View>
+                <Icon name="chevron-forward" size={18} color={colors.muted} />
+              </Pressable>
+            );
+          })}
         </View>
       )}
       {iUse && <Button title="I don’t use this bathroom" variant="ghost" onPress={switchUse} />}

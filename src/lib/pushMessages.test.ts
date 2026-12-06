@@ -88,12 +88,14 @@ test('log updates: send back, duplicate, reactions, check reminder', () => {
   assert.deepEqual(cr[0].to, ['c']);
 });
 
-test('nudges: only real ones, at most once an hour', () => {
-  const t = (h: number) => ({ toMillis: () => h * 3600000 });
+test('nudges: only real ones, every 30 minutes at most, not overnight', () => {
+  const day = new Date(2026, 11, 6).getTime();
+  const t = (h: number) => ({ toMillis: () => day + h * 3600000 });
   const base = { status: 'open', assignedTo: 'b', needs: 'Bins are full', choreKey: 'bins', lastNudgedBy: 'a' };
   assert.equal(E.requestUpdated({ ...base }, { ...base, lastNudgedAt: t(10) }, { a: 'Fabio' }).length, 1);
-  assert.equal(E.requestUpdated({ ...base, lastNudgedAt: t(10) }, { ...base, lastNudgedAt: t(10.5) }, { a: 'Fabio' }).length, 0);
-  assert.equal(E.requestUpdated({ ...base, lastNudgedAt: t(10) }, { ...base, lastNudgedAt: t(11) }, { a: 'Fabio' }).length, 1);
+  assert.equal(E.requestUpdated({ ...base, lastNudgedAt: t(10) }, { ...base, lastNudgedAt: t(10.25) }, { a: 'Fabio' }).length, 0);
+  assert.equal(E.requestUpdated({ ...base, lastNudgedAt: t(10) }, { ...base, lastNudgedAt: t(10.5) }, { a: 'Fabio' }).length, 1);
+  assert.equal(E.requestUpdated({ ...base }, { ...base, lastNudgedAt: t(23.5) }, { a: 'Fabio' }).length, 0);
   assert.equal(E.requestCreated({ kind: 'redo', status: 'open', assignedTo: 'b' }).length, 0);
 });
 
@@ -115,6 +117,7 @@ test('weekly top', () => {
   const top = E.weeklyTop([{ userId: 'a', username: 'Fabio', points: 3 }, { userId: 'b', username: 'Sam', points: 2 }, { userId: 'b', username: 'Sam', points: 1 }]);
   assert.deepEqual(top.names, ['Fabio', 'Sam']);
   assert.equal(M.weekly({ top: ['Fabio'], me: false }).title, 'Fabio topped the house this week');
+  assert.equal(M.weekly({ top: ['Fabio'], me: false, line: 'Fabio 3 · You 1' }).body, 'This week: Fabio 3 · You 1');
 });
 
 test('phone bin night plan: 8pm, 10pm, 7am; skips done nights; whose turn only for the coming night', async () => {

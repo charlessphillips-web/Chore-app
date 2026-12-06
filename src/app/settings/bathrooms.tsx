@@ -55,6 +55,7 @@ export default function BathroomsSettings() {
             {t.name} <Text style={type.small}>· {t.size} pt{t.size > 1 ? 's' : ''}{t.key === 'whole' ? ' (all three)' : ''}</Text>
           </Text>
         ))}
+        <Text style={type.small}>A toilet-only room (name it “toilet”, “loo” or “WC”) gets just Toilet, Sink and Whole loo (2 pts).</Text>
       </Card>
 
       {groups.map((g) => (
