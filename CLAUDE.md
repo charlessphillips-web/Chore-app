@@ -72,6 +72,9 @@ npm run deploy:web   # website
 5. Test on a real iPhone: tour, postcode box, toilet roll/kitchen supplies, biggest text size.
 6. Posters: 4 dark posters done; poster B needs a real messy-kitchen photo.
 7. Website: stop the old web app being usable (keep /privacy and /terms; later send phone visitors to the right store).
+   Proposed (awaiting owner yes/no): only owners can use the web app, at rotawise.org/owner (dashboard, inbox, CSV); everyone else → landing page.
+8. TestFlight feedback fixes agreed on 6 Dec: docs/feedback/2026-12-06-testflight-fixes.md (not built yet).
+9. ICO registration self-assessment before launch (~£50/yr if it applies). No company needed for launch; set one up if it grows.
 
 ## Later
 - Android app (then decide whether to keep the web app at all).
