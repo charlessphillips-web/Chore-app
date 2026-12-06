@@ -29,10 +29,11 @@ Rotawise is a free iPhone app for UK student houses that makes chores fair and s
 
 ## Website (rotawise.org)
 - A scrolling landing page (website/index.html) in the style of the app intro: black + purple glow, peach buttons, sections phase in as you scroll (blur/rise, bars fill, numbers count up, photo stamp, chips pop). Ends with "Get started" → App Store.
-- The old web app is LOCKED (6 Dec 2026): firebase.json rewrites only /privacy, /terms, /owner, /settings/dashboard and /settings/inbox to app.html (the exported app, renamed by scripts/build-site.mjs). Any other path gets website/404.html, which sends the browser to /. Inside the app, src/lib/webGate.ts lists the same paths and the root layout's WebGate sends anything else to /.
+- The old web app is LOCKED (6 Dec 2026): firebase.json rewrites only /privacy, /terms, /verify, /owner, /settings/dashboard and /settings/inbox to app.html (the exported app, renamed by scripts/build-site.mjs). Any other path gets website/404.html, which sends the browser to /. Inside the app, src/lib/webGate.ts lists the same paths and the root layout's WebGate sends anything else to /.
 - Owner area: rotawise.org/owner → sign in with email + password → Dashboard / Feedback inbox (accounts listed in Firestore "owners" only; others see "This page is for the Rotawise team"). No anonymous accounts and no intro animation on the website.
 - To test the WHOLE app in a browser, start/build it with EXPO_PUBLIC_WEB_FULL_APP=1 (src/lib/website.ts). Without it the web build is the locked website.
-- Future public pages (/verify for fix 3a) must be added to BOTH firebase.json rewrites and webGate.ts (or be plain HTML in website/).
+- /verify (BUILT, fix 3a): our own page for the links in Firebase emails (confirm email, reset password, undo email change); dark, "Back to Rotawise" opens choreboard://. Needs the Firebase console action URL set to https://rotawise.org/verify (Authentication → Templates → customise action URL) and `npm run deploy:web`.
+- Future public pages must be added to BOTH firebase.json rewrites and webGate.ts (or be plain HTML in website/).
 - App Store link is a placeholder: APP_STORE_URL in website/index.html (needs the real App Store ID at launch).
 - Deploy: npm run deploy:web (exports the web app, runs scripts/build-site.mjs, deploys to Firebase Hosting).
 

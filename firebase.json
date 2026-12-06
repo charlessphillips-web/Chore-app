@@ -33,6 +33,10 @@
         "destination": "/app.html"
       },
       {
+        "source": "/verify",
+        "destination": "/app.html"
+      },
+      {
         "source": "/owner",
         "destination": "/app.html"
       },

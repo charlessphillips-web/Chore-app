@@ -1,9 +1,9 @@
 /**
  * rotawise.org is the landing page. Only these app pages still work in a browser:
- * the public legal pages (Apple needs them) and the owner's area. Anything else
+ * the public legal pages (Apple needs them), the email-action page (/verify) and the owner's area. Anything else
  * goes to the landing page. Keep in step with the rewrites in firebase.json.
  */
-export const PUBLIC_WEB_PATHS = ['/privacy', '/terms'];
+export const PUBLIC_WEB_PATHS = ['/privacy', '/terms', '/verify'];
 export const OWNER_WEB_PATHS = ['/owner', '/settings/dashboard', '/settings/inbox'];
 
 /** "/owner/?a=1#b" → "/owner". */

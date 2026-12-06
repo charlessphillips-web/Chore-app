@@ -74,7 +74,7 @@ function WebGate() {
 }
 
 /** Everything before you're in a house (intro, account, joining) is dark, like the intro. */
-const SIGN_UP_SCREENS = ['/', '/welcome', '/create-account', '/sign-in', '/consent', '/onboarding', '/house-setup', '/house-start'];
+const SIGN_UP_SCREENS = ['/', '/welcome', '/create-account', '/sign-in', '/consent', '/onboarding', '/house-setup', '/house-start', '/verify'];
 function SignUpDark() {
   const { ready, user, profile } = useApp();
   const path = usePathname();
@@ -107,6 +107,7 @@ function Screens({ fade }: { fade: boolean }) {
         <Stack.Screen name="privacy" options={{ ...modal(), title: 'Privacy' }} />
         <Stack.Screen name="terms" options={{ ...modal(), title: 'Terms' }} />
         <Stack.Screen name="sign-in" options={{ ...modal(), title: 'Sign in' }} />
+        <Stack.Screen name="verify" options={{ headerShown: false }} />
         <Stack.Screen name="owner" options={{ title: 'Rotawise owner' }} />
         <Stack.Screen name="settle-up" options={{ ...modal(), title: '' }} />
         <Stack.Screen name="notifications" options={{ ...modal(), title: '' }} />
