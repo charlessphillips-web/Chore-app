@@ -18,6 +18,11 @@ export interface HouseChore {
 export type ChoreSize = 1 | 2 | 3;
 export const SIZE_NAMES: Record<ChoreSize, string> = { 1: 'Quick', 2: 'Medium', 3: 'Big' };
 
+/** What a size chip says, e.g. "Quick 1pt", "Medium 2pts", "Big 3pts". */
+export function sizeLabel(z: ChoreSize): string {
+  return `${SIZE_NAMES[z]} ${z}pt${z > 1 ? 's' : ''}`;
+}
+
 /** Default sizes for the built-in chores; anything else is Medium. */
 const DEFAULT_SIZES: Record<string, ChoreSize> = {
   bins: 1, 'emptying dishwasher': 1, 'tidying sitting room': 1,

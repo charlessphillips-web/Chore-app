@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addBathroom, bathroomGroups, bathroomName, choreIcon, choreSize, removeBathroom, setBathroomUsers, taskName } from './chores.ts';
+import { addBathroom, bathroomGroups, bathroomName, choreIcon, choreSize, removeBathroom, setBathroomUsers, sizeLabel, taskName } from './chores.ts';
 
 test('toilet-only rooms: toilet and sink, no shower', () => {
   const list = addBathroom([], 'Ground floor toilet', []);
@@ -39,4 +39,10 @@ test('withBigBins adds or switches on the big bins chore once', async () => {
   assert.equal(withBigBins(added), added);
   const off = added.map((c) => (c.key === key ? { ...c, active: false } : c));
   assert.equal(withBigBins(off).find((c) => c.key === key)?.active, true);
+});
+
+test('size labels: name and points together, as the chips show them', () => {
+  assert.equal(sizeLabel(1), 'Quick 1pt');
+  assert.equal(sizeLabel(2), 'Medium 2pts');
+  assert.equal(sizeLabel(3), 'Big 3pts');
 });

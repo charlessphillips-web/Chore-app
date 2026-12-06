@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useApp } from '../../context/AppContext';
 import { updateHouse } from '../../lib/db';
-import { addChore, choreSize, DEFAULT_CHORES, SIZE_NAMES, type ChoreSize, type HouseChore } from '../../lib/chores';
+import { addChore, choreSize, DEFAULT_CHORES, sizeLabel, type ChoreSize, type HouseChore } from '../../lib/chores';
 import { Button, Card, Chip, ChipRow, confirm, ErrorText, Icon, Input, Label, Loading, notify, Screen, Subtitle, Toggle } from '../../components/ui';
 import { colors, space, type, themed } from '../../components/theme';
 
@@ -52,14 +52,14 @@ export default function ChoresSettings() {
     <Screen edges={['left', 'right']}>
       <Card style={{ paddingVertical: space.xs }}>
         {list.map((c, i) => (
-          <View key={c.key} style={[styles.row, i < list.length - 1 && styles.divider]}>
+          <View key={c.key} style={[styles.row, i < list.length - 1 && styles.divider, !c.active && { opacity: 0.5 }]}>
             <View style={{ flex: 1 }}>
               <Text style={[type.body, !c.active && { color: colors.muted }]}>{c.name}</Text>
-              <Text style={type.small}>&quot;{c.needs}&quot; · {SIZE_NAMES[choreSize(c)]} ({choreSize(c)} pt{choreSize(c) > 1 ? 's' : ''})</Text>
+              <Text style={type.small}>&quot;{c.needs}&quot; · {sizeLabel(choreSize(c))}</Text>
               {c.active && (
                 <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>
                   {([1, 2, 3] as ChoreSize[]).map((z) => (
-                    <Chip key={z} label={SIZE_NAMES[z]} selected={choreSize(c) === z} onPress={() => resize(c.key, z)} />
+                    <Chip key={z} label={sizeLabel(z)} selected={choreSize(c) === z} onPress={() => resize(c.key, z)} />
                   ))}
                 </View>
               )}
@@ -79,7 +79,7 @@ export default function ChoresSettings() {
       <Input value={name} onChangeText={setName} placeholder="Chore, e.g. Recycling" maxLength={40} />
       <Input value={needs} onChangeText={setNeeds} placeholder='When it needs doing, e.g. "Recycling is full"' maxLength={60} />
       <ChipRow>
-        {([1, 2, 3] as ChoreSize[]).map((z) => <Chip key={z} label={`${SIZE_NAMES[z]} · ${z} pt${z > 1 ? 's' : ''}`} selected={size === z} onPress={() => setSize(z)} />)}
+        {([1, 2, 3] as ChoreSize[]).map((z) => <Chip key={z} label={sizeLabel(z)} selected={size === z} onPress={() => setSize(z)} />)}
       </ChipRow>
       <ErrorText>{error}</ErrorText>
       <Button title="Add chore" icon="add" onPress={add} loading={saving} />

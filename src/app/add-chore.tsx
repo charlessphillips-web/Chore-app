@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { goBackOrHome } from '../lib/nav';
 import { useApp } from '../context/AppContext';
 import { updateHouse } from '../lib/db';
-import { addChore, SIZE_NAMES, type ChoreSize } from '../lib/chores';
+import { addChore, sizeLabel, type ChoreSize } from '../lib/chores';
 import { haptics } from '../lib/haptics';
 import { Button, Chip, ChipRow, ErrorText, Input, Label, Loading, Screen, Subtitle, Title } from '../components/ui';
 import { type } from '../components/theme';
@@ -47,7 +47,7 @@ export default function AddChore() {
       <Text style={type.small}>This is what people tap to ask someone to do it. Leave it blank for &quot;{name.trim() || 'Chore'} needs doing&quot;.</Text>
       <Label>How big a job?</Label>
       <ChipRow>
-        {([1, 2, 3] as ChoreSize[]).map((z) => <Chip key={z} label={`${SIZE_NAMES[z]} · ${z} pt${z > 1 ? 's' : ''}`} selected={size === z} onPress={() => setSize(z)} />)}
+        {([1, 2, 3] as ChoreSize[]).map((z) => <Chip key={z} label={sizeLabel(z)} selected={size === z} onPress={() => setSize(z)} />)}
       </ChipRow>
       <ErrorText>{error}</ErrorText>
       <Button title="Add chore" icon="add" onPress={add} loading={saving} disabled={!name.trim()} />

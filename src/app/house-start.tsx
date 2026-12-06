@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useApp } from '../context/AppContext';
 import { updateHouse } from '../lib/db';
-import { addBathroom, bathroomGroups, bathroomName, choreSize, QUICK_BATHROOMS, removeBathroom, SIZE_NAMES, type ChoreSize, type HouseChore } from '../lib/chores';
+import { addBathroom, bathroomGroups, bathroomName, choreSize, QUICK_BATHROOMS, removeBathroom, sizeLabel, type ChoreSize, type HouseChore } from '../lib/chores';
 import { haptics } from '../lib/haptics';
 import { Button, Card, Chip, ErrorText, Label, Loading, Screen, Subtitle, Title, Toggle } from '../components/ui';
 import { colors, type, themed } from '../components/theme';
@@ -46,18 +46,22 @@ export default function HouseStart() {
         {isAdmin ? ' Switch off any your house doesn’t need, and change sizes if they look wrong.' : ' The house admin sets these.'}
       </Subtitle>
       <View style={styles.list}>
+        <View style={styles.head}>
+          <Text style={[type.small, { color: colors.muted }]}>Size</Text>
+          <Text style={[type.small, { color: colors.muted }]}>Use?</Text>
+        </View>
         {house.chores.filter((c) => !c.group && (isAdmin || c.active)).map((c, i) => (
-          <View key={c.key} style={[styles.row, i > 0 && styles.divider]}>
+          <View key={c.key} style={[styles.row, i > 0 && styles.divider, !c.active && { opacity: 0.5 }]}>
             <View style={{ flex: 1, gap: 6 }}>
               <Text style={[styles.name, !c.active && { color: colors.muted }]}>{c.name}</Text>
               {isAdmin && c.active ? (
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   {([1, 2, 3] as ChoreSize[]).map((z) => (
-                    <Chip key={z} label={SIZE_NAMES[z]} selected={choreSize(c) === z} onPress={() => setChore(c.key, { size: z })} />
+                    <Chip key={z} label={sizeLabel(z)} selected={choreSize(c) === z} onPress={() => setChore(c.key, { size: z })} />
                   ))}
                 </View>
               ) : (
-                <Text style={type.small}>{SIZE_NAMES[choreSize(c)]} · {choreSize(c)} point{choreSize(c) > 1 ? 's' : ''}</Text>
+                <Text style={type.small}>{sizeLabel(choreSize(c))}</Text>
               )}
             </View>
             {isAdmin && (
@@ -114,6 +118,7 @@ const styles = themed(() => StyleSheet.create({
   big: { fontSize: 17, fontWeight: '600', color: colors.text },
   list: { borderRadius: 16, borderCurve: 'continuous' as const, backgroundColor: colors.card, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  head: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 14, paddingTop: 12 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   name: { fontSize: 15, fontWeight: '600', color: colors.text },
 }));
