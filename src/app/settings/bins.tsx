@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useApp } from '../../context/AppContext';
 import { updateHouse } from '../../lib/db';
 import { BIN_NAMES, MAX_BINS, nextCollections, scheduleLabel, type BinSchedule } from '../../lib/bins';
+import { binSummary, canContinue, emptyBinDraft, nextStep, prevStep, type BinStep } from '../../lib/binWizard';
 import { toDobString } from '../../lib/dob';
 import { withBigBins } from '../../lib/chores';
 import { haptics } from '../../lib/haptics';
@@ -13,11 +14,8 @@ import { colors, space, type } from '../../components/theme';
 /** Admin: when each bin goes out. Reminders: 8pm, 10pm and 7am on bin night until someone's done it. */
 export default function BinDays() {
   const { house, isAdmin } = useApp();
-  const [adding, setAdding] = useState(false);
-  const [name, setName] = useState(BIN_NAMES[0]);
-  const [custom, setCustom] = useState('');
-  const [every, setEvery] = useState<1 | 2>(1);
-  const [next, setNext] = useState('');
+  const [step, setStep] = useState<BinStep | null>(null);
+  const [draft, setDraft] = useState(emptyBinDraft);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (!house) return <Loading />;
@@ -41,15 +39,16 @@ export default function BinDays() {
   }
 
   async function add() {
-    const n = name === 'Other' ? custom.trim() : name;
-    if (n.length < 2) return setError('Give the bin a name.');
-    if (!next) return setError('Pick the date of the next collection.');
-    const bin: BinSchedule = { id: `${Date.now()}`, name: n, every, anchor: next };
+    const bin: BinSchedule = { id: `${Date.now()}`, name: draft.name.trim(), every: draft.every ?? 1, anchor: draft.anchor };
     if (await save([...house!.bins, bin])) {
-      setAdding(false);
-      setNext('');
-      setCustom('');
+      setStep(null);
+      setDraft(emptyBinDraft());
     }
+  }
+
+  function back() {
+    setError(null);
+    if (!step || step === 'which') { setStep(null); setDraft(emptyBinDraft()); } else setStep(prevStep(step));
   }
 
   return (
@@ -83,27 +82,49 @@ export default function BinDays() {
 
       {!isAdmin && <Text style={type.small}>Only the house admin can change bin days.</Text>}
 
-      {isAdmin && !adding && house.bins.length < MAX_BINS && (
-        <Button title="Add a bin" icon="add" variant="secondary" onPress={() => setAdding(true)} />
+      {isAdmin && !step && house.bins.length < MAX_BINS && (
+        <Button title="+ Add a bin" variant="secondary" onPress={() => setStep('which')} />
       )}
 
-      {isAdmin && adding && (
+      {isAdmin && step && (
         <Card>
-          <Label>Which bin?</Label>
-          <ChipRow>
-            {[...BIN_NAMES, 'Other'].map((b) => <Chip key={b} label={b} selected={name === b} onPress={() => setName(b)} />)}
-          </ChipRow>
-          {name === 'Other' && <Input value={custom} onChangeText={setCustom} placeholder="e.g. Cardboard" maxLength={30} accessibilityLabel="Bin name" />}
-          <Label>How often?</Label>
-          <ChipRow>
-            <Chip label="Every week" selected={every === 1} onPress={() => setEvery(1)} />
-            <Chip label="Every 2 weeks" selected={every === 2} onPress={() => setEvery(2)} />
-          </ChipRow>
-          <Label>Next collection</Label>
-          <DateField value={next} onChange={setNext} label="Next collection" placeholder="Pick the date" min={today} />
+          {step === 'which' && (
+            <>
+              <Label>Which bin?</Label>
+              <ChipRow>
+                {BIN_NAMES.map((b) => (
+                  <Chip key={b} label={b} selected={!draft.other && draft.name === b} onPress={() => setDraft({ ...draft, name: b, other: false })} />
+                ))}
+                <Chip label="Other" selected={draft.other} onPress={() => setDraft({ ...draft, name: '', other: true })} />
+              </ChipRow>
+              {draft.other && (
+                <Input value={draft.name} onChangeText={(t) => setDraft({ ...draft, name: t })} placeholder="e.g. Cardboard" maxLength={30} accessibilityLabel="Bin name" />
+              )}
+            </>
+          )}
+          {step === 'often' && (
+            <>
+              <Label>How often?</Label>
+              <ChipRow>
+                <Chip label="Every week" selected={draft.every === 1} onPress={() => setDraft({ ...draft, every: 1 })} />
+                <Chip label="Every 2 weeks" selected={draft.every === 2} onPress={() => setDraft({ ...draft, every: 2 })} />
+              </ChipRow>
+            </>
+          )}
+          {step === 'next' && (
+            <>
+              <Label>Next collection</Label>
+              <DateField value={draft.anchor} onChange={(anchor) => setDraft({ ...draft, anchor })} label="Next collection" placeholder="Pick the date" min={today} />
+            </>
+          )}
+          {step === 'confirm' && <Text style={type.body}>{binSummary(draft)}</Text>}
           <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <Button title="Cancel" variant="ghost" onPress={() => setAdding(false)} style={{ flex: 1 }} />
-            <Button title="Add" onPress={add} loading={busy} style={{ flex: 1 }} />
+            <Button title={step === 'which' ? 'Cancel' : 'Back'} variant="ghost" onPress={back} style={{ flex: 1 }} />
+            {step === 'confirm' ? (
+              <Button title="Add" onPress={add} loading={busy} style={{ flex: 1 }} />
+            ) : (
+              <Button title="Continue" disabled={!canContinue(step, draft)} onPress={() => setStep(nextStep(step))} style={{ flex: 1 }} />
+            )}
           </View>
         </Card>
       )}
