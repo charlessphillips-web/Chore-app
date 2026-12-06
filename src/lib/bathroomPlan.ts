@@ -3,10 +3,15 @@ import { BATHROOM_TASKS, bathroomName, choreKey, makeChore, type HouseChore } fr
 /**
  * Bathrooms are set up in steps (house setup and Settings → Bathrooms):
  * how many → each one's name and what's in it → (Settings) who uses which.
- * A bathroom is stored as a group of chores; its name is the group, and the
- * chore keys come from it, so a bathroom that keeps its name keeps its history.
+ * A bathroom is stored as a group of chores; its name is the group. Chore keys
+ * (what turn counts are stored under) come from the name it was first given
+ * and stay the same when it's renamed.
  */
-export type BathroomDraft = { name: string; toilet: boolean; shower: boolean; sink: boolean };
+export type BathroomDraft = {
+  name: string; toilet: boolean; shower: boolean; sink: boolean;
+  /** The bathroom it was when the steps started (its saved name); missing = a new one. */
+  from?: string;
+};
 
 export type BathroomStep = { kind: 'count' } | { kind: 'room'; i: number } | { kind: 'people' };
 
@@ -30,7 +35,7 @@ export function draftsFromChores(chores: HouseChore[]): BathroomDraft[] {
   return groups.map((g) => {
     const keys = chores.filter((c) => c.group === g).map((c) => c.key);
     const has = (f: string) => keys.some((k) => k.endsWith(` ${f}`));
-    return { name: g, toilet: has('toilet'), shower: has('shower'), sink: has('sink') };
+    return { name: g, from: g, toilet: has('toilet'), shower: has('shower'), sink: has('sink') };
   });
 }
 
@@ -74,37 +79,73 @@ export function bathroomChores(drafts: BathroomDraft[]): HouseChore[] {
   });
 }
 
+/** "top floor bathroom shower" → "shower" (bathroom chore keys end in the bit they clean). */
+const bitOf = (key: string) => key.slice(key.lastIndexOf(' ') + 1);
+
 /**
- * The house's chore list with its bathrooms replaced by these. Chores of a
- * bathroom that stays (same name) are kept as they were (on/off, size, who
- * uses it); only the whole clean's size follows what's in the room now.
+ * The house's chore list with its bathrooms replaced by these. A bathroom that
+ * stays (renamed or not) keeps its chores' keys, so its turn counts carry on,
+ * and their on/off and size; the whole clean's size follows what's in the room
+ * now. Who uses it comes from people's picks, so the old admin list (`users`)
+ * is cleared.
  */
 export function applyBathroomPlan(chores: HouseChore[], drafts: BathroomDraft[]): HouseChore[] {
   const others = chores.filter((c) => !c.group);
-  const old = new Map(chores.filter((c) => c.group).map((c) => [c.key, c]));
-  const fresh = bathroomChores(drafts)
-    .filter((c) => !others.some((x) => x.key === c.key))
-    .map((c) => {
-      const was = old.get(c.key);
-      if (!was) return c;
-      return c.key.endsWith(' whole') ? { ...was, name: c.name, group: c.group, size: c.size } : { ...was, name: c.name, group: c.group };
-    });
-  return [...others, ...fresh];
+  const taken = new Set(others.map((c) => c.key));
+  const names = bathroomNames(drafts);
+  const fresh = bathroomChores(drafts);
+  // First the chores of bathrooms that stay, on their old keys…
+  const out: (HouseChore | null)[] = fresh.map((c) => {
+    const from = drafts[names.indexOf(c.group!)].from;
+    const was = from ? chores.find((x) => x.group === from && bitOf(x.key) === bitOf(c.key)) : undefined;
+    if (!was || taken.has(was.key)) return null;
+    taken.add(was.key);
+    return { ...was, name: c.name, needs: c.needs, group: c.group, users: [], ...(bitOf(c.key) === 'whole' ? { size: c.size } : {}) };
+  });
+  // …then new ones, on a key nothing else has ("bathroom 2 toilet" if "bathroom toilet" is taken).
+  return [...others, ...fresh.map((c, j) => {
+    if (out[j]) return out[j]!;
+    let key = c.key;
+    for (let n = 2; taken.has(key); n++) key = choreKey(`${c.group} ${n} ${bitOf(c.key)}`);
+    taken.add(key);
+    return { ...c, key };
+  })];
+}
+
+/** What saving changes, for the confirm: bathrooms removed and renamed. */
+export function bathroomChanges(chores: HouseChore[], drafts: BathroomDraft[]) {
+  const names = bathroomNames(drafts);
+  const groups = [...new Set(chores.filter((c) => c.group).map((c) => c.group!))];
+  return {
+    removed: groups.filter((g) => !drafts.some((d) => d.from === g)),
+    renamed: drafts.flatMap((d, i) => (d.from && d.from !== names[i] ? [{ from: d.from, to: names[i] }] : [])),
+  };
+}
+
+/** Someone's saved bathrooms as positions in the steps (null = not picked, uses all). */
+export function pickedIndices(bathrooms: string[] | null | undefined, drafts: BathroomDraft[]): number[] | null {
+  if (!Array.isArray(bathrooms)) return null;
+  return drafts.flatMap((d, i) => (d.from && bathrooms.includes(d.from) ? [i] : []));
 }
 
 /**
- * After bathrooms are removed: everyone's picks without them. Only people
- * whose picks change are returned; nothing left → null (uses all).
+ * Everyone's bathrooms after saving, for the people whose picks change only:
+ * renamed bathrooms follow their new name, removed ones drop off, and `edits`
+ * (step 3, by position) replace what someone had. Nothing left → null (uses all).
  */
-export function pruneBathroomPicks(
+export function bathroomPicksAfter(
   members: { uid: string; bathrooms?: string[] | null }[],
-  keptGroups: string[],
+  drafts: BathroomDraft[],
+  edits: Record<string, number[] | null> = {},
 ): Record<string, string[] | null> {
+  const names = bathroomNames(drafts);
   const out: Record<string, string[] | null> = {};
   for (const m of members) {
-    if (!Array.isArray(m.bathrooms)) continue;
-    const kept = m.bathrooms.filter((g) => keptGroups.includes(g));
-    if (kept.length !== m.bathrooms.length) out[m.uid] = kept.length ? kept : null;
+    const picked = (m.uid in edits ? edits[m.uid] : pickedIndices(m.bathrooms, drafts))?.filter((i) => i < names.length);
+    const next = picked && picked.length ? picked.map((i) => names[i]) : null;
+    const was = Array.isArray(m.bathrooms) ? m.bathrooms : null;
+    const same = next === was || (!!next && !!was && next.length === was.length && next.every((g) => was.includes(g)));
+    if (!same) out[m.uid] = next;
   }
   return out;
 }

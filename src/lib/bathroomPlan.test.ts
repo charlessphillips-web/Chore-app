@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { makeBathroom, makeChore } from './chores.ts';
 import {
   applyBathroomPlan, bathroomChores, bathroomNames, bathroomNudge, draftsFromChores, newDraft,
-  nextBathroomStep, prevBathroomStep, pruneBathroomPicks, resizeDrafts, roomOk, type BathroomDraft, type BathroomStep,
+  bathroomChanges, bathroomPicksAfter, nextBathroomStep, pickedIndices, prevBathroomStep, resizeDrafts, roomOk,
+  type BathroomDraft, type BathroomStep,
 } from './bathroomPlan.ts';
 
 const d = (name: string, over: Partial<BathroomDraft> = {}): BathroomDraft => ({ name, toilet: true, shower: true, sink: true, ...over });
@@ -39,8 +40,8 @@ test('names are unique and get "bathroom" added like before', () => {
 test('drafts round-trip from the saved chores', () => {
   const chores = [...makeBathroom('Top floor', []), ...makeBathroom('Ground floor toilet', [])];
   assert.deepEqual(draftsFromChores(chores), [
-    { name: 'Top floor bathroom', toilet: true, shower: true, sink: true },
-    { name: 'Ground floor toilet', toilet: true, shower: false, sink: true },
+    { name: 'Top floor bathroom', from: 'Top floor bathroom', toilet: true, shower: true, sink: true },
+    { name: 'Ground floor toilet', from: 'Ground floor toilet', toilet: true, shower: false, sink: true },
   ]);
 });
 
@@ -55,33 +56,81 @@ test('saving keeps other chores and the chore objects of bathrooms that stay', (
   const bins = makeChore('Bins', 'Bins are full');
   const top = makeBathroom('Top floor', ['a']).map((c) => (c.key.endsWith(' sink') ? { ...c, active: false } : c));
   const ground = makeBathroom('Ground floor', []);
-  const next = applyBathroomPlan([bins, ...top, ...ground], [d('Top floor bathroom', { shower: false })]);
+  const next = applyBathroomPlan([bins, ...top, ...ground], [d('Top floor bathroom', { shower: false, from: 'Top floor bathroom' })]);
   assert.equal(next[0], bins);
   assert.ok(!next.some((c) => c.group === 'Ground floor bathroom'));
   assert.ok(!next.some((c) => c.key === 'top floor bathroom shower'));
   const sink = next.find((c) => c.key === 'top floor bathroom sink')!;
   assert.equal(sink.active, false); // kept as it was
-  assert.deepEqual(sink.users, ['a']);
+  assert.deepEqual(sink.users, []); // the old admin list is gone: people's own picks say who uses it
   const whole = next.find((c) => c.key === 'top floor bathroom whole')!;
   assert.equal(whole.size, 2); // fewer fixtures → whole clean worth less
   assert.equal(whole.name, 'Top floor bathroom: Whole loo');
 });
 
-test('a new bathroom whose chore key clashes with an existing chore is not doubled up', () => {
+test('a new bathroom whose chore key clashes with an existing chore gets its own key', () => {
   const custom = makeChore('Bathroom toilet', 'x');
   const next = applyBathroomPlan([custom], [d('Bathroom')]);
-  assert.equal(next.filter((c) => c.key === 'bathroom toilet').length, 1);
+  assert.equal(next[0], custom);
+  const keys = next.map((c) => c.key);
+  assert.equal(new Set(keys).size, keys.length);
+  assert.ok(keys.includes('bathroom 2 toilet'));
+});
+
+test('renaming a bathroom keeps its chore keys (turn counts) and moves the chores to the new name', () => {
+  const chores = makeBathroom('Bathroom', []);
+  const [draft] = draftsFromChores(chores);
+  const next = applyBathroomPlan(chores, [{ ...draft, name: 'Main' }]);
+  assert.deepEqual(next.map((c) => c.key), chores.map((c) => c.key));
+  assert.ok(next.every((c) => c.group === 'Main bathroom' && c.name.startsWith('Main bathroom: ') && c.needs.startsWith('Main bathroom: ')));
+  assert.deepEqual(draftsFromChores(next), [{ name: 'Main bathroom', from: 'Main bathroom', toilet: true, shower: true, sink: true }]);
+});
+
+test('renaming one and adding a new one with the old name: the renamed one keeps the old keys', () => {
+  const chores = makeBathroom('Bathroom', []);
+  const [draft] = draftsFromChores(chores);
+  const next = applyBathroomPlan(chores, [{ ...draft, name: 'Main' }, d('Bathroom')]);
+  assert.equal(next.find((c) => c.key === 'bathroom toilet')!.group, 'Main bathroom');
+  assert.equal(next.find((c) => c.key === 'bathroom 2 toilet')!.group, 'Bathroom');
+  const keys = next.map((c) => c.key);
+  assert.equal(new Set(keys).size, keys.length);
+});
+
+test('renaming keeps people\'s picks; the confirm lists renames and removals', () => {
+  const chores = [...makeBathroom('A', []), ...makeBathroom('B', []), ...makeBathroom('C', [])];
+  const drafts = draftsFromChores(chores);
+  const plan = [{ ...drafts[0], name: 'Upstairs' }, drafts[1]]; // A renamed, C dropped
+  const members = [
+    { uid: 'a', bathrooms: ['A bathroom'] },
+    { uid: 'b', bathrooms: ['B bathroom', 'C bathroom'] },
+    { uid: 'c', bathrooms: null },
+  ];
+  assert.deepEqual(bathroomPicksAfter(members, plan), { a: ['Upstairs bathroom'], b: ['B bathroom'] });
+  assert.deepEqual(bathroomChanges(chores, plan), { removed: ['C bathroom'], renamed: [{ from: 'A bathroom', to: 'Upstairs bathroom' }] });
 });
 
 test('shrinking from 3 bathrooms to 2 removes the dropped one from everyone\'s picks', () => {
+  const drafts = draftsFromChores([...makeBathroom('A', []), ...makeBathroom('B', []), ...makeBathroom('C', [])]);
   const members = [
-    { uid: 'a', bathrooms: ['A', 'C'] },
-    { uid: 'b', bathrooms: ['C'] },
+    { uid: 'a', bathrooms: ['A bathroom', 'C bathroom'] },
+    { uid: 'b', bathrooms: ['C bathroom'] },
     { uid: 'c', bathrooms: null },
-    { uid: 'd', bathrooms: ['A', 'B'] },
+    { uid: 'd', bathrooms: ['A bathroom', 'B bathroom'] },
   ];
-  assert.deepEqual(pruneBathroomPicks(members, ['A', 'B']), { a: ['A'], b: null });
-  assert.deepEqual(pruneBathroomPicks(members, ['A', 'B', 'C']), {});
+  assert.deepEqual(bathroomPicksAfter(members, resizeDrafts(drafts, 2)), { a: ['A bathroom'], b: null });
+  assert.deepEqual(bathroomPicksAfter(members, drafts), {});
+});
+
+test('who uses which: only people the admin changed are saved; nobody ticked = uses all (null), never []', () => {
+  // An older house: the admin's base list said only "a" uses the top floor.
+  const chores = [...makeBathroom('Top floor', ['a']), ...makeBathroom('Ground floor', [])];
+  const drafts = draftsFromChores(chores);
+  const members = [{ uid: 'a', bathrooms: null }, { uid: 'b', bathrooms: null }, { uid: 'c', bathrooms: ['Top floor bathroom'] }];
+  assert.equal(pickedIndices(members[1].bathrooms, drafts), null);
+  assert.deepEqual(pickedIndices(members[2].bathrooms, drafts), [0]);
+  assert.deepEqual(bathroomPicksAfter(members, drafts), {}); // untouched: nothing written
+  assert.deepEqual(bathroomPicksAfter(members, drafts, { b: [1], c: [] }), { b: ['Ground floor bathroom'], c: null });
+  assert.ok(applyBathroomPlan(chores, drafts).every((c) => (c.users ?? []).length === 0)); // base list cleared
 });
 
 test('home nudge for the admin: one name, or how many', () => {

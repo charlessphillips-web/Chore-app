@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { saveBathrooms } from '../lib/db';
-import { bathroomGroups, bathroomUsers, type HouseChore } from '../lib/chores';
+import type { HouseChore } from '../lib/chores';
 import {
-  applyBathroomPlan, BATHROOM_SUGGESTIONS, bathroomNames, draftsFromChores, MAX_BATHROOMS, nextBathroomStep,
-  prevBathroomStep, pruneBathroomPicks, resizeDrafts, roomOk, type BathroomDraft, type BathroomStep,
+  applyBathroomPlan, bathroomChanges, bathroomNames, bathroomPicksAfter, BATHROOM_SUGGESTIONS, draftsFromChores,
+  MAX_BATHROOMS, nextBathroomStep, pickedIndices, prevBathroomStep, resizeDrafts, roomOk, type BathroomDraft, type BathroomStep,
 } from '../lib/bathroomPlan';
 import { track } from '../lib/analytics';
 import { haptics } from '../lib/haptics';
@@ -19,13 +19,10 @@ const FIXTURES: { key: 'toilet' | 'shower' | 'sink'; label: string }[] = [
   { key: 'sink', label: 'Sink' },
 ];
 
-const same = (a: string[] | null, b: string[] | null) =>
-  a === b || (!!a && !!b && a.length === b.length && a.every((g) => b.includes(g)));
-
 /**
  * Bathrooms, one question at a time (house setup and Settings → Bathrooms):
  * 1) how many, 2) each one's name and what's in it, 3) (withPeople, 2+
- * bathrooms) who uses which. Bathrooms that keep their name keep their history.
+ * bathrooms) who uses which. Bathrooms that stay (even renamed) keep their turn counts.
  */
 export function BathroomWizard({ houseId, chores, members, withPeople, start = 'count', onClose }: {
   houseId: string;
@@ -40,15 +37,8 @@ export function BathroomWizard({ houseId, chores, members, withPeople, start = '
   const [drafts, setDrafts] = useState<BathroomDraft[]>(() => draftsFromChores(chores));
   const [step, setStep] = useState<BathroomStep>(() =>
     start === 'people' && draftsFromChores(chores).length >= 2 ? { kind: 'people' } : { kind: 'count' });
-  // Who uses which. Anyone not picked yet who isn't down for every bathroom (older houses) starts with what applies now.
-  const [picks, setPicks] = useState<Record<string, string[] | null>>(() => {
-    const groups = bathroomGroups(chores);
-    return Object.fromEntries(members.map((m) => {
-      if (m.bathrooms) return [m.uid, m.bathrooms];
-      const uses = groups.filter((g) => bathroomUsers(g, chores, members).includes(m.uid));
-      return [m.uid, uses.length === groups.length ? null : uses];
-    }));
-  });
+  // Who uses which, for the people the admin changes in step 3 only (by bathroom position; null = uses all).
+  const [edits, setEdits] = useState<Record<string, number[] | null>>({});
   const [typing, setTyping] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,25 +55,30 @@ export function BathroomWizard({ houseId, chores, members, withPeople, start = '
   };
   const setCount = (n: number) => { haptics.select(); setDrafts(resizeDrafts(drafts, Math.max(1, Math.min(MAX_BATHROOMS, n)))); };
   const editRoom = (i: number, change: Partial<BathroomDraft>) => setDrafts(drafts.map((d, j) => (j === i ? { ...d, ...change } : d)));
-  const togglePick = (uid: string, g: string) => {
+  const pickedBy = (m: Person) => ((m.uid in edits ? edits[m.uid] : pickedIndices(m.bathrooms, drafts)) ?? []).filter((i) => i < count);
+  const togglePick = (m: Person, i: number) => {
     haptics.select();
-    const now = (picks[uid] ?? []).filter((x) => names.includes(x));
-    const after = now.includes(g) ? now.filter((x) => x !== g) : [...now, g];
-    setPicks({ ...picks, [uid]: after.length ? after : null });
+    const now = pickedBy(m);
+    const after = now.includes(i) ? now.filter((x) => x !== i) : [...now, i];
+    setEdits({ ...edits, [m.uid]: after.length ? after : null }); // nobody ticked = uses all
   };
 
   async function save() {
-    const removed = bathroomGroups(chores).filter((g) => !names.includes(g));
-    if (removed.length && !(await confirm(`Remove ${removed.join(', ')}?`, 'Its chores come off the list. Points already earned stay.', 'Remove'))) return;
-    // Everyone's bathrooms after this: their picks without any bathroom that's gone (none left → uses all).
-    const chosen = members.map((m) => ({ uid: m.uid, bathrooms: withPeople ? picks[m.uid] ?? null : m.bathrooms }));
-    const after = { ...Object.fromEntries(chosen.map((c) => [c.uid, c.bathrooms])), ...pruneBathroomPicks(chosen, names) };
-    const changed = Object.fromEntries(Object.entries(after).filter(([uid, g]) => !same(g, members.find((m) => m.uid === uid)?.bathrooms ?? null)));
+    const { removed, renamed } = bathroomChanges(chores, drafts);
+    if (removed.length || renamed.length) {
+      const message = [
+        removed.length ? `${removed.join(', ')}: ${removed.length > 1 ? 'their' : 'its'} chores come off the list. Points already earned stay.` : '',
+        ...renamed.map((r) => `Renaming ${r.from} to ${r.to} keeps who uses it and its turn counts. Its toilet roll and hand soap rotas start again.`),
+      ].filter(Boolean).join('\n\n');
+      const title = removed.length ? `Remove ${removed.join(', ')}?` : renamed.length > 1 ? 'Rename bathrooms?' : `Rename ${renamed[0].from}?`;
+      if (!(await confirm(title, message, removed.length ? 'Remove' : 'Rename'))) return;
+    }
     setBusy(true);
     setError(null);
     try {
-      await saveBathrooms(houseId, applyBathroomPlan(chores, drafts), changed);
-      if (names.some((n) => !bathroomGroups(chores).includes(n))) track('bathroom_added');
+      // Only people whose bathrooms change are written: renamed ones follow, removed ones drop off, step 3 edits.
+      await saveBathrooms(houseId, applyBathroomPlan(chores, drafts), bathroomPicksAfter(members, drafts, withPeople ? edits : {}));
+      if (drafts.some((d) => !d.from)) track('bathroom_added');
       haptics.success();
       onClose();
     } catch (e) {
@@ -153,12 +148,12 @@ export function BathroomWizard({ houseId, chores, members, withPeople, start = '
           <Label>Who uses which?</Label>
           <Text style={type.small}>Tick the bathrooms each person uses. They only get asked to clean those. Everyone uses all until picked.</Text>
           {members.map((m) => {
-            const mine = (picks[m.uid] ?? []).filter((g) => names.includes(g));
+            const mine = pickedBy(m);
             return (
               <View key={m.uid} style={{ gap: 6 }}>
                 <Text style={[type.body, { fontWeight: '600' }]}>{m.username}</Text>
                 <ChipRow>
-                  {names.map((g) => <Chip key={g} label={g} selected={mine.includes(g)} onPress={() => togglePick(m.uid, g)} />)}
+                  {names.map((g, i) => <Chip key={g} label={g} selected={mine.includes(i)} onPress={() => togglePick(m, i)} />)}
                 </ChipRow>
                 {mine.length === 0 && <Text style={type.small}>Not picked yet · uses all</Text>}
               </View>
