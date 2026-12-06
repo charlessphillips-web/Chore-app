@@ -145,3 +145,18 @@ test('bins-done wake-up is recognised in every payload shape', async () => {
   assert.equal(check({ data: { url: '/home' } }), false);
   assert.equal(check(null), false);
 });
+
+test('feedbackAlert: bug and suggestion titles, body from the message', () => {
+  assert.deepEqual(M.feedbackAlert('bug', 'App crashed'), { title: 'New bug report', body: 'App crashed', url: '/settings/inbox' });
+  assert.equal(M.feedbackAlert('suggestion', 'Dark mode').title, 'New suggestion');
+});
+
+test('feedbackAlert: long messages are cut to 100 chars with an ellipsis', () => {
+  const b = M.feedbackAlert('bug', 'x'.repeat(300)).body;
+  assert.ok(b.length <= 100);
+  assert.ok(b.endsWith('…'));
+});
+
+test('feedbackAlert: empty message has a placeholder', () => {
+  assert.equal(M.feedbackAlert('bug', '   ').body, '(no message)');
+});

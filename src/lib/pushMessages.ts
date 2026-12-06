@@ -180,6 +180,15 @@ export function weekly(o: { top: string[]; me: boolean; line?: string }): PushMe
   return { kind: 'weekly', size: 'quiet', title, ...(o.line ? { body: `This week: ${o.line}` } : {}), url: '/leaderboard' };
 }
 
+// ---------- Owner alert: new bug report / suggestion ----------
+
+/** What the owner's phone shows when someone sends feedback. Not a house notification kind. */
+export function feedbackAlert(type: 'bug' | 'suggestion', message: string): { title: string; body: string; url: string } {
+  const text = (message ?? '').trim();
+  const body = !text ? '(no message)' : text.length > 100 ? `${text.slice(0, 99).trimEnd()}…` : text;
+  return { title: type === 'bug' ? 'New bug report' : 'New suggestion', body, url: '/settings/inbox' };
+}
+
 // ---------- Sending ----------
 
 /** What goes to Expo's push service for one phone. */
