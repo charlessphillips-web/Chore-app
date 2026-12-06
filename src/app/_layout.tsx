@@ -5,7 +5,7 @@ import '../lib/homeAway';
 import '../lib/binsDoneTask';
 import { useEffect, useState } from 'react';
 import { Animated, Appearance, AppState, Easing } from 'react-native';
-import { HeaderBack } from '../components/ui';
+import { backHeader } from '../components/ui';
 import { useFonts } from 'expo-font';
 import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed';
@@ -20,7 +20,7 @@ import { isWebPathAllowed } from '../lib/webGate';
 import { isLockedWebsite } from '../lib/website';
 
 /** Pop-up screens: a Back button top left (you can still swipe down to close). */
-const modal = () => ({ presentation: 'modal' as const, headerShown: true, headerLeft: () => <HeaderBack /> });
+const modal = () => ({ presentation: 'modal' as const, headerShown: true, ...backHeader() });
 
 /**
  * Light/dark switches live: when the phone changes mode (and Rotawise is on

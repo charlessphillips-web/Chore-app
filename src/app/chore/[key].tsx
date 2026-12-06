@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -18,7 +18,7 @@ import { openTaskCounts, pickAssignee } from '../../lib/assign';
 import { jpegUri, takeBeforePhoto, takeChorePhoto, type ChorePhoto } from '../../lib/photos';
 import { isPermissionError } from '../../lib/permissionError';
 import { formatPrice } from '../../lib/money';
-import { Button, Card, Chip, ChipRow, confirm, ErrorText, HeaderBack, Icon, Input, Loading, notify, Screen, Subtitle, timeAgo, Title } from '../../components/ui';
+import { Button, Card, Chip, ChipRow, confirm, ErrorText, backHeader, Icon, Input, Loading, notify, Screen, Subtitle, timeAgo, Title } from '../../components/ui';
 import { MAX_HELPERS, pointsLabel, shareOf } from '../../lib/together';
 import { colors, radius, space, type, themed } from '../../components/theme';
 
@@ -35,7 +35,13 @@ export default function ChoreScreen() {
   const [photo, setPhoto] = useState<ChorePhoto | null>(null);
   const [busy, setBusy] = useState<'photo' | 'save' | 'nudge' | null>(null);
   const [error, setError] = useState<{ text: string; settings: boolean } | null>(null);
-  const fail = (e: unknown) => setError({ text: (e as Error).message, settings: isPermissionError(e) });
+  const stepRef = useRef(step);
+  useEffect(() => { stepRef.current = step; }, [step]);
+  /** Shows an error, unless the person has moved to another step since it started (it would be stale). */
+  const fail = (e: unknown, from: Step = stepRef.current) => {
+    if (stepRef.current !== from) return;
+    setError({ text: (e as Error).message, settings: isPermissionError(e) });
+  };
   /** Moving to another step also clears any error left over from the last one. */
   const go = (next: Step) => { setError(null); setStep(next); };
   const [note, setNote] = useState('');
@@ -55,6 +61,7 @@ export default function ChoreScreen() {
     return () => { live = false; };
   }, [beforeKey]);
   const saveBefore = async (fromLibrary: boolean) => {
+    const from = stepRef.current;
     setError(null);
     try {
       const data = await takeBeforePhoto(fromLibrary);
@@ -65,7 +72,7 @@ export default function ChoreScreen() {
       haptics.success();
       return true;
     } catch (e) {
-      fail(e);
+      fail(e, from);
     }
   };
   const dropBefore = () => { setBefore(null); AsyncStorage.removeItem(beforeKey).catch(() => {}); };
@@ -97,13 +104,14 @@ export default function ChoreScreen() {
   const canOffer = request && request.assignedTo === user.uid && request.kind === 'needs' && !offers.some((o) => o.id === request.id);
 
   async function snap() {
+    const from = stepRef.current;
     setError(null);
     setBusy('photo');
     try {
       const p = await takeChorePhoto();
       if (p) setPhoto(p);
     } catch (e) {
-      fail(e);
+      fail(e, from);
     } finally {
       setBusy(null);
     }
@@ -165,7 +173,7 @@ export default function ChoreScreen() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <Stack.Screen options={{ title: '', headerLeft: () => <HeaderBack onPress={step !== 'choose' && !requestId && !partyId ? () => go('choose') : undefined} /> }} />
+      <Stack.Screen options={{ title: '', ...backHeader(step !== 'choose' && !requestId && !partyId ? () => go('choose') : undefined) }} />
       <Title>{chore.name}</Title>
 
       {step === 'choose' && (

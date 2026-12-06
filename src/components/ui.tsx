@@ -97,11 +97,23 @@ export function HeaderBack({ onPress }: { onPress?: () => void } = {}) {
   return (
     <Pressable onPress={() => { haptics.tap(); if (onPress) onPress(); else if (router.canGoBack()) router.back(); else leaveToStart(); }}
       accessibilityRole="button" accessibilityLabel="Back" hitSlop={12}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44, minWidth: 44, paddingHorizontal: 8, justifyContent: 'center' }}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44, minWidth: 44, paddingHorizontal: 8, justifyContent: 'center', backgroundColor: colors.card, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border }}>
       <Ionicons name="chevron-back" size={24} color={colors.text} />
       <Text style={{ color: colors.text, fontSize: 16 }}>Back</Text>
     </Pressable>
   );
+}
+
+/**
+ * Header options for a page with our own Back. `unstable_headerLeftItems` (iPhone, iOS 26) lets the
+ * button drop the shared glass background so its own pill stays visible in dark mode; `headerLeft`
+ * covers web and Android.
+ */
+export function backHeader(onPress?: () => void) {
+  return {
+    headerLeft: () => <HeaderBack onPress={onPress} />,
+    unstable_headerLeftItems: () => [{ type: 'custom' as const, element: <HeaderBack onPress={onPress} />, hidesSharedBackground: true }],
+  };
 }
 
 /** "‹ Back" at the top left of a page (the iPhone spot for it). `onPress` defaults to going back, or Home. */
