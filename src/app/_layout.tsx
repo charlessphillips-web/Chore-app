@@ -97,6 +97,7 @@ function Screens({ fade }: { fade: boolean }) {
       <Stack screenOptions={{ headerShown: false, ...darkHeader }}>
         <Stack.Screen name="chore/[key]" options={{ ...modal(), title: '' }} />
         <Stack.Screen name="area/[group]" options={{ ...modal(), title: '' }} />
+        <Stack.Screen name="room/[room]" options={{ ...modal(), title: '' }} />
         <Stack.Screen name="how-it-works" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="wrapped" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="away-quick" options={{ ...modal(), title: '' }} />

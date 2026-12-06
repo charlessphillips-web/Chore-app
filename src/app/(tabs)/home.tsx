@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { ChoreIcon } from '../../components/ChoreIcon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useApp } from '../../context/AppContext';
 import { NotificationCard } from '../../components/NotificationCard';
@@ -18,27 +17,30 @@ import { awayDaysBetween, awayLabel, currentOrNextAway, endAway } from '../../li
 import { setAways } from '../../lib/db';
 import { currentStreak, doneThisWeek, seedStreak } from '../../lib/streak';
 import { Button, confirm, HouseName, Icon, Loading, Logo, notify, RowButton, Screen, Section } from '../../components/ui';
-import { binNightNow } from '../../lib/pushEvents';
-import { BIG_BINS_KEY } from '../../lib/pushMessages';
 import { haptics } from '../../lib/haptics';
 import { track } from '../../lib/analytics';
 import { colors, fonts, isLight, PURPLE, soft, streakColor, type, themed } from '../../components/theme';
-import { agoShort, isStale, roomOf, ROOM_ORDER, shortName, type Room } from '../../lib/rooms';
-import { bathroomGroups, bathroomUsers, isToiletOnly } from '../../lib/chores';
+import { bathroomGroups } from '../../lib/chores';
 import { bathroomNudge } from '../../lib/bathroomPlan';
 import { useInbox } from '../../components/useInbox';
 import { useParties } from '../../components/useParties';
-import { useSupplies } from '../../components/useSupplies';
-import { isKitchenSupply, supplyIcon, supplyUsers } from '../../lib/supplies';
 import { HelpedCard } from '../../components/HelpedCard';
 import { canJoin, partyProgress } from '../../lib/party';
 import { Tap } from '../../components/Tap';
 import { TourTarget } from '../../components/tour/TourTarget';
 import { registerScroller } from '../../components/tour/targets';
+import { useHomeTiles } from '../../components/useHomeTiles';
+import { roomCard, roomSlug, type HomeRoom } from '../../lib/roomCards';
 
-const SUPPLIES_ROOM = 'Kitchen supplies' as const;
-/** Fits a half-width tile (they sit under "Kitchen supplies", so the context is clear). */
-const SHORT_LABEL: Record<string, string> = { 'Washing-up liquid': 'Washing-up', 'Dishwasher tablets': 'Dish tablets' };
+/** The picture on each room card. */
+const ROOM_ICON: Record<HomeRoom, React.ComponentProps<typeof Icon>['name']> = {
+  Kitchen: 'restaurant-outline',
+  'Kitchen supplies': 'basket-outline',
+  'Living room': 'tv-outline',
+  Bathrooms: 'water-outline',
+  Outside: 'leaf-outline',
+  Other: 'ellipsis-horizontal-circle-outline',
+};
 
 
 const registerHomeScroller = (fn: (dy: number) => void) => registerScroller('home', fn);
@@ -60,11 +62,11 @@ function useWrappedOnce(houseId: string | undefined, prevKey: string, show: bool
 }
 
 export default function Home() {
-  const { user, profile, house, members, openRequests, logs, wallpaper, isAdmin, stakes, membersIn } = useApp();
+  const { user, profile, house, members, wallpaper, isAdmin, stakes, membersIn } = useApp();
   const [peek, setPeek] = useState(false);
   const { unseen } = useInbox();
   const parties = useParties();
-  const supplies = useSupplies();
+  const { chores: tiles, rooms } = useHomeTiles();
   const logoRef = useRef<React.ComponentRef<typeof View>>(null);
   const today = new Date();
   const prevKey = house ? previousPeriodKey(today, house.reset) : '';
@@ -73,20 +75,6 @@ export default function Home() {
   useWrappedOnce(house?.id, prevKey, prevHadChores);
   if (!user || !house) return <Loading />;
 
-  const others = openRequests.filter((r) => r.assignedTo !== user.uid);
-  const chores = house.chores.filter((c) => c.active);
-  // Bathrooms show as one tile each (tap to pick toilet / shower / sink / whole).
-  const base: { key: string; name: string; group?: string; groupSub?: string }[] = [];
-  for (const c of chores) {
-    if (!c.group) base.push({ key: c.key, name: c.name });
-    else if (!base.some((t) => t.group === c.group)) {
-      const users = bathroomUsers(c.group, house.chores, members);
-      base.push({
-        key: `group:${c.group}`, name: c.group, group: c.group,
-        groupSub: users.includes(user.uid) ? 'Yours' : 'Not one you use',
-      });
-    }
-  }
   const me = members.find((m) => m.uid === user.uid);
   const s = standing(members, user.uid);
   const myTrip = currentOrNextAway(me?.aways, new Date().getTime());
@@ -108,62 +96,8 @@ export default function Home() {
   const streakWeeks = currentStreak(myStreak, nowMs, (a, b) => awayDaysBetween(me?.aways, a, b));
   const streakDone = doneThisWeek(myStreak, nowMs);
   const needsVote = needsStakeVote(user.uid, house, stakes);
-  const openChore = (key: string, requestId?: string) =>
-    router.push({ pathname: '/chore/[key]', params: requestId ? { key, requestId } : { key } });
   const total = me?.totalCompleted ?? 0;
   const now = new Date();
-  // Bin night: the big bins tile says "Tonight" until someone logs them.
-  const binEve = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getHours() < 12 ? 1 : 0), 18).getTime();
-  const binNight = binNightNow(house.bins, now).filter(() => !logs.some((l) => l.choreKey === BIG_BINS_KEY && l.at >= binEve && l.status !== 'rejected'));
-  // Each tile: short name, one status line, and whether it's yours (filled in).
-  // Bathrooms you don't use still show (faded, after yours) so you can tap in and join.
-  const notMine = (t: { groupSub?: string }) => t.groupSub === 'Not one you use';
-  const tiles = [...base.filter((t) => !notMine(t)), ...base.filter(notMine)].map((t) => {
-    if (notMine(t)) {
-      return { ...t, label: t.name.replace(/ bathroom$/i, ''), sub: 'Tap to join', warn: false, mine: false, faded: true, room: 'Bathrooms' as Room | typeof SUPPLIES_ROOM };
-    }
-    const inTile = (key: string) => (t.group ? chores.some((c) => c.group === t.group && c.key === key) : key === t.key);
-    const mine = openRequests.find((r) => r.assignedTo === user.uid && inTile(r.choreKey));
-    const waiting = others.find((r) => inTile(r.choreKey));
-    const tonight = t.key === BIG_BINS_KEY && binNight.length > 0;
-    const last = logs.find((l) => inTile(l.choreKey) && l.status !== 'rejected');
-    let sub = t.groupSub ?? '';
-    let warn = false;
-    if (mine) sub = mine.kind === 'redo' ? 'Redo' : 'Your turn';
-    else if (tonight) { sub = now.getHours() < 12 ? 'This morning' : 'Tonight'; warn = true; }
-    else if (waiting) sub = `${waiting.kind === 'redo' ? 'Redo:' : 'Waiting on'} ${waiting.assignedToName}`;
-    else if (last && !t.group) {
-      sub = `${last.userId === user.uid ? 'You' : last.username} · ${agoShort(last.at, nowMs)}`;
-      if (isStale(last.at, nowMs)) { sub = agoShort(last.at, nowMs); warn = true; }
-    }
-    // A bathroom's toilet roll and hand soap live inside it: the tile says when one's run out (yours to buy first).
-    const outs = t.group ? supplies.filter((x) => x.group === t.group && x.status === 'out') : [];
-    const out = outs.find((x) => x.turnUid === user.uid) ?? outs[0];
-    let mineNow = !!mine;
-    if (out && !mine && !waiting) {
-      if (out.turnUid === user.uid) { sub = `Buy ${out.name.toLowerCase()}`; mineNow = true; }
-      else { sub = `Out of ${out.name.toLowerCase()}`; warn = true; }
-    }
-    return { ...t, label: t.group ? t.name.replace(/ bathroom$/i, '') : shortName(t), sub, warn, mine: mineNow, faded: false, room: roomOf(t) as Room | typeof SUPPLIES_ROOM };
-  });
-  // Supplies with their own tiles: kitchen supplies (whole house), and toilet roll
-  // only when the house has no bathrooms set up (otherwise it's inside each bathroom).
-  const supplyTiles = supplies
-    .filter((x) => isKitchenSupply(x) || (!x.group && supplyUsers(x, house.chores, members).includes(user.uid)))
-    .map((x) => {
-      const myTurn = x.status === 'out' && x.turnUid === user.uid;
-      const sub = x.status === 'out'
-        ? (myTurn ? 'Your turn to buy' : `${x.turnName}'s turn to buy`)
-        : x.last ? `${x.last.uid === user.uid ? 'You' : x.last.name} · ${agoShort(x.last.at, nowMs)}` : 'Stocked';
-      return {
-        key: `supply:${x.id}`, name: x.name, label: SHORT_LABEL[x.name] ?? x.name, sub, warn: x.status === 'out' && !myTurn, mine: myTurn,
-        room: (isKitchenSupply(x) ? SUPPLIES_ROOM : 'Bathrooms') as Room | typeof SUPPLIES_ROOM, supplyId: x.id, group: undefined as string | undefined, faded: false,
-      };
-    });
-  const allTiles = [...tiles.map((t) => ({ ...t, supplyId: undefined as string | undefined })), ...supplyTiles];
-  // "Kitchen supplies" sits straight under Kitchen.
-  const order = ROOM_ORDER.flatMap((r) => (r === 'Kitchen' ? [r, SUPPLIES_ROOM] : [r]));
-  const rooms = order.map((room) => ({ room, list: allTiles.filter((t) => t.room === room) })).filter((r) => r.list.length > 0);
   // First week of a new period: show how last period's house stakes ended.
   const prev = previousPeriodKey(now, house.reset);
   const stakesNews = house.stakes && now.getTime() - periodStart(now, house.reset).getTime() < 7 * 24 * 3_600_000
@@ -290,50 +224,34 @@ export default function Home() {
       <GettingStarted />
       <NotificationCard />
 
-      {tiles.length > 0 ? rooms.map(({ room, list }, roomIdx) => {
-        const forYou = list.filter((t) => t.mine).length;
-        return (
-          <View key={room}>
-            <Section right={forYou > 0 ? <Text style={styles.roomNote}>{forYou} for you</Text> : undefined}>{room}</Section>
-            <View style={styles.grid}>
-              {list.map((t, tileIdx) => {
-                const first = roomIdx === 0 && tileIdx === 0;
-                return (
-                <TourTarget key={t.key} id={first ? 'chore-tile' : undefined} style={{ width: '48.8%' }}>
+      {tiles.length > 0 ? (
+        <View style={styles.rooms}>
+          {rooms.map(({ room, list }, i) => {
+            const card = roomCard(room, list);
+            const [count, status] = card.line.split(' · ');
+            return (
+              <TourTarget key={room} id={i === 0 ? 'chore-tile' : undefined}>
                 <Tap
-                  scaleTo={0.96}
+                  scaleTo={0.97}
                   accessibilityRole="button"
-                  accessibilityLabel={`${t.name}${t.sub ? `, ${t.sub}` : ''}`}
-                  onPress={() => {
-                    haptics.tap();
-                    if (t.supplyId) router.push({ pathname: '/supply/[id]', params: { id: t.supplyId } });
-                    else if (t.group) router.push({ pathname: '/area/[group]', params: { group: t.group } });
-                    else openChore(t.key);
-                  }}
-                  style={[styles.tile, first && { width: '100%' }, t.mine && { backgroundColor: colors.you }, t.faded && { opacity: 0.55 }]}
+                  accessibilityLabel={`${card.title}, ${card.line}`}
+                  onPress={() => { haptics.tap(); router.push({ pathname: '/room/[room]', params: { room: roomSlug(room) } }); }}
+                  style={styles.roomCard}
                 >
-                  <View style={[styles.tileIcon, t.mine && { backgroundColor: isLight ? 'rgba(255,255,255,0.16)' : PURPLE }]}>
-                    <ChoreIcon choreKey={t.supplyId ? supplyIcon(t.supplyId) : t.group ? (isToiletOnly(t.group) ? 'loo' : 'bathroom') : t.key} size={27} centered color={t.mine ? '#FFFFFF' : undefined} />
-                  </View>
+                  <View style={styles.roomIcon}><Icon name={ROOM_ICON[room]} size={24} color={colors.iconFg} /></View>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.tileText, t.mine && { color: colors.inverse }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t.label}</Text>
-                    {!!t.sub && (
-                      <Text
-                        style={[styles.tileSub, t.warn && styles.tileWarn, t.mine && { color: colors.inverse, opacity: 0.75 }]}
-                        numberOfLines={1}
-                      >
-                        {t.sub}
-                      </Text>
-                    )}
+                    <Text style={styles.roomTitle} numberOfLines={1}>{card.title}</Text>
+                    <Text style={styles.roomLine} numberOfLines={1}>
+                      {count} · <Text style={card.alert ? styles.roomAlert : undefined}>{status}</Text>
+                    </Text>
                   </View>
+                  <Icon name="chevron-forward" size={18} color={colors.muted} />
                 </Tap>
-                </TourTarget>
-                );
-              })}
-            </View>
-          </View>
-        );
-      }) : (
+              </TourTarget>
+            );
+          })}
+        </View>
+      ) : (
         <>
           <Section>Chores</Section>
           <Text style={type.small}>No chores switched on. {isAdmin ? 'Add some below.' : 'The house admin can add some in Settings.'}</Text>
@@ -432,7 +350,15 @@ const styles = themed(() => StyleSheet.create({
   bellDot: { position: 'absolute', top: 6, right: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger, borderWidth: 1.5, borderColor: isLight ? colors.card : '#2A2140' },
   dateRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6, marginBottom: -6 },
   date: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.muted },
-  roomNote: { fontSize: 13, color: colors.muted },
+  rooms: { gap: 10, marginTop: 12 },
+  roomCard: {
+    flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.card,
+    borderRadius: 22, borderCurve: 'continuous' as const, paddingVertical: 16, paddingHorizontal: 16,
+  },
+  roomIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.iconBg, alignItems: 'center', justifyContent: 'center' },
+  roomTitle: { fontSize: 19, fontWeight: '700', color: colors.text, letterSpacing: -0.3 },
+  roomLine: { fontSize: 14, color: colors.muted, marginTop: 2 },
+  roomAlert: { color: colors.danger, fontWeight: '600' },
   hero: { paddingTop: 6, paddingBottom: 4, gap: 10 },
   scoreRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   score: { fontSize: 52, fontWeight: '700', color: colors.text, letterSpacing: -2, lineHeight: 58 },
