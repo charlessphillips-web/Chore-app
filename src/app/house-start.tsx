@@ -55,7 +55,7 @@ export default function HouseStart() {
             <View style={{ flex: 1, gap: 6 }}>
               <Text style={[styles.name, !c.active && { color: colors.muted }]}>{c.name}</Text>
               {isAdmin && c.active ? (
-                <View style={{ flexDirection: 'row', gap: 6 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                   {([1, 2, 3] as ChoreSize[]).map((z) => (
                     <Chip key={z} label={sizeLabel(z)} selected={choreSize(c) === z} onPress={() => setChore(c.key, { size: z })} />
                   ))}

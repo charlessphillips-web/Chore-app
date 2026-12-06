@@ -57,7 +57,7 @@ export default function ChoresSettings() {
               <Text style={[type.body, !c.active && { color: colors.muted }]}>{c.name}</Text>
               <Text style={type.small}>&quot;{c.needs}&quot; · {sizeLabel(choreSize(c))}</Text>
               {c.active && (
-                <View style={{ flexDirection: 'row', gap: 6, marginTop: 6 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
                   {([1, 2, 3] as ChoreSize[]).map((z) => (
                     <Chip key={z} label={sizeLabel(z)} selected={choreSize(c) === z} onPress={() => resize(c.key, z)} />
                   ))}
