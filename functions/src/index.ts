@@ -10,7 +10,7 @@ import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { wants } from '../../src/lib/notifyPrefs.ts';
 import { isAway } from '../../src/lib/away.ts';
-import { toExpo, weekly, feedbackAlert, BIG_BINS_KEY, type BinRound, type PushMessage } from '../../src/lib/pushMessages.ts';
+import { toExpo, weekly, BIG_BINS_KEY, type BinRound, type PushMessage } from '../../src/lib/pushMessages.ts';
 import * as E from '../../src/lib/pushEvents.ts';
 import { roundupLine, weekCounts, weekStart } from '../../src/lib/weekly.ts';
 
@@ -81,9 +81,7 @@ async function deliver(houseId: string, sends: E.Send[], members?: Mem[]) {
   await push(msgs);
 }
 
-interface OwnerPush { to: string; title: string; body: string; sound: 'default'; data: { url: string; kind: 'feedback' } }
-
-async function push(msgs: (ReturnType<typeof toExpo> | OwnerPush)[]) {
+async function push(msgs: ReturnType<typeof toExpo>[]) {
   if (!msgs.length) return;
   if (emulated) {
     // Local testing: record instead of sending.
@@ -115,27 +113,6 @@ export const onLogCreated = functions.firestore.document('houses/{h}/logs/{id}')
 export const onLogUpdated = functions.firestore.document('houses/{h}/logs/{id}').onUpdate(async (ch, ctx) => {
   const mem = await membersOf(ctx.params.h);
   await deliver(ctx.params.h, E.logUpdated(ch.before.data(), ch.after.data(), ctx.params.id, mem.map((m) => m.uid), names(mem)), mem);
-});
-
-/** Owner alert: a bug report or suggestion arrived. Owners are in "owners"; not a user-facing notification kind. */
-export const onFeedbackCreated = functions.firestore.document('feedback/{id}').onCreate(async (snap) => {
-  try {
-    const d = snap.data() ?? {};
-    const a = feedbackAlert(d.type === 'suggestion' ? 'suggestion' : 'bug', typeof d.message === 'string' ? d.message : '');
-    const owners = await db.collection('owners').get();
-    const msgs: OwnerPush[] = [];
-    await Promise.all(owners.docs.map(async (o) => {
-      try {
-        const t = (await db.collection('pushTokens').doc(o.id).get()).data()?.token;
-        if (typeof t === 'string' && t) msgs.push({ to: t, title: a.title, body: a.body, sound: 'default', data: { url: a.url, kind: 'feedback' } });
-      } catch (e) {
-        functions.logger.error('feedback alert: owner lookup failed', o.id, e);
-      }
-    }));
-    await push(msgs);
-  } catch (e) {
-    functions.logger.error('feedback alert failed', e);
-  }
 });
 
 export const onRequestCreated = functions.firestore.document('houses/{h}/requests/{id}').onCreate(async (snap, ctx) => {

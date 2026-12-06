@@ -329,6 +329,21 @@ test('feedback: anyone can send a bug or suggestion, nobody can read them back',
   await assertFails(setDoc(doc(collection(db('sam'), 'feedback')), report('sam', { type: 'spam' })));
 });
 
+test('ownerPush: only owners write their own address; signed-in users can read', async () => {
+  await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'owners', 'charlie'), { name: 'Charlie' }));
+  const tok = { token: 'ExponentPushToken[o]', updatedAt: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(db('charlie'), 'ownerPush', 'charlie'), tok));
+  await assertFails(setDoc(doc(db('sam'), 'ownerPush', 'sam'), tok));
+  await assertFails(setDoc(doc(db('charlie'), 'ownerPush', 'sam'), tok));
+  await assertFails(setDoc(doc(db('charlie'), 'ownerPush', 'charlie'), { ...tok, extra: 1 }));
+  await assertFails(setDoc(doc(db('charlie'), 'ownerPush', 'charlie'), { ...tok, token: 'x'.repeat(400) }));
+  await assertSucceeds(getDocs(collection(db('sam'), 'ownerPush')));
+  await assertSucceeds(getDoc(doc(db('sam'), 'ownerPush', 'charlie')));
+  await assertFails(getDocs(collection(env.unauthenticatedContext().firestore(), 'ownerPush')));
+  await assertFails(deleteDoc(doc(db('sam'), 'ownerPush', 'charlie')));
+  await assertSucceeds(deleteDoc(doc(db('charlie'), 'ownerPush', 'charlie')));
+});
+
 test('feedback inbox: only owners can read reports and tick them off', async () => {
   await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'owners', 'charlie'), { name: 'Charlie' }));
   const ref = doc(collection(db('sam'), 'feedback'));

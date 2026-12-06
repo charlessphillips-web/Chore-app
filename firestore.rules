@@ -245,6 +245,16 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+    // ---- Owner push addresses: the phone sends the "new bug report" alert,
+    // so any signed-in user must be able to read these. Only owners write theirs.
+    match /ownerPush/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && me() == uid && isOwner()
+        && request.resource.data.keys().hasOnly(['token', 'updatedAt'])
+        && request.resource.data.token is string && request.resource.data.token.size() < 300;
+      allow delete: if signedIn() && me() == uid;
+    }
+
     // ---- Feedback (bug reports + suggestions). Anyone signed in can send
     // one; only owners can read them (in the app's Feedback inbox, the
     // Firebase console, or scripts/export-feedback.mjs).

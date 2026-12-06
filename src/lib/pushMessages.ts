@@ -189,6 +189,13 @@ export function feedbackAlert(type: 'bug' | 'suggestion', message: string): { ti
   return { title: type === 'bug' ? 'New bug report' : 'New suggestion', body, url: '/settings/inbox' };
 }
 
+/** One Expo message per distinct owner phone (empty addresses skipped). */
+export function ownerAlertMessages(alert: { title: string; body: string; url: string }, tokens: string[]) {
+  return [...new Set(tokens)].filter(Boolean).map((to) => ({
+    to, title: alert.title, body: alert.body, sound: 'default' as const, data: { url: alert.url, kind: 'feedback' as const },
+  }));
+}
+
 // ---------- Sending ----------
 
 /** What goes to Expo's push service for one phone. */

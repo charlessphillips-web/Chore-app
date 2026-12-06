@@ -160,3 +160,16 @@ test('feedbackAlert: long messages are cut to 100 chars with an ellipsis', () =>
 test('feedbackAlert: empty message has a placeholder', () => {
   assert.equal(M.feedbackAlert('bug', '   ').body, '(no message)');
 });
+
+test('ownerAlertMessages: one message per unique token, skips empty ones', () => {
+  const alert = M.feedbackAlert('bug', 'App crashed');
+  const msgs = M.ownerAlertMessages(alert, ['T1', 'T2', 'T1', '']);
+  assert.deepEqual(msgs, ['T1', 'T2'].map((to) => ({
+    to, title: 'New bug report', body: 'App crashed', sound: 'default', data: { url: '/settings/inbox', kind: 'feedback' },
+  })));
+});
+
+test('ownerAlertMessages: no tokens, no messages', () => {
+  assert.deepEqual(M.ownerAlertMessages(M.feedbackAlert('bug', 'x'), []), []);
+  assert.deepEqual(M.ownerAlertMessages(M.feedbackAlert('bug', 'x'), ['']), []);
+});

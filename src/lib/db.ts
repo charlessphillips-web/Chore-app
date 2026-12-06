@@ -24,7 +24,7 @@ import type { PayChoice } from './money';
 import * as Push from './pushMessages';
 import { binNightNow, logCreated } from './pushEvents';
 import { cancelTonightsBinReminders } from './binsDoneTask';
-import { notifyQuietly, sendBinsDone, sendNotifications, sendWake } from './notify';
+import { notifyQuietly, sendBinsDone, sendNotifications, sendOwnerAlert, sendWake } from './notify';
 import { cancelTurnReminders } from './reminders';
 import { toAvatar, type Avatar } from './avatar';
 import type { HouseArea } from './postcode';
@@ -382,6 +382,13 @@ export async function setPushToken(houseId: string, uid: string, token: string |
   if (token) await setDoc(doc(db, 'pushTokens', uid), { token, updatedAt: serverTimestamp() });
   else await deleteDoc(doc(db, 'pushTokens', uid)).catch(() => {});
   await updateDoc(memberRef(houseId, uid), { pushToken: token, notifOn: !!token });
+  // The owner's phone also goes in ownerPush/ so bug-report alerts can reach it.
+  try {
+    if (await isAppOwner(uid)) {
+      if (token) await setDoc(doc(db, 'ownerPush', uid), { token, updatedAt: serverTimestamp() });
+      else await deleteDoc(doc(db, 'ownerPush', uid));
+    }
+  } catch { /* never block saving the push address */ }
   savedToken = key;
 }
 
@@ -801,6 +808,16 @@ export async function submitFeedback(opts: {
     createdAt: serverTimestamp(),
   });
   track('feedback_sent');
+  notifyOwners(Push.feedbackAlert(opts.type, message));
+}
+
+/** Fire and forget: alert the owner's phone(s). Never throws, never waits. */
+function notifyOwners(alert: { title: string; body: string; url: string }) {
+  (async () => {
+    const snap = await getDocs(collection(db, 'ownerPush'));
+    const tokens = snap.docs.map((d) => d.data().token).filter((t): t is string => typeof t === 'string');
+    await sendOwnerAlert(alert, tokens);
+  })().catch(() => {});
 }
 
 // ---------- Feedback inbox (app owners only) ----------
