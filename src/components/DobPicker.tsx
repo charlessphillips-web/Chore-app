@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Keyboard, Platform, Pressable, Text, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { formatDob, parseDob, toDobString } from '../lib/dob';
 import { colors, isLight, radius, space } from './theme';
@@ -43,7 +43,7 @@ export function DateField({ value, onChange, label = 'Date', placeholder = 'Sele
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
-        onPress={() => setOpen((o) => !o)}
+        onPress={() => { Keyboard.dismiss(); setOpen((o) => !o); }}
         style={{
           flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
           backgroundColor: colors.card, borderRadius: radius, borderCurve: 'continuous' as const, borderWidth: 1,
