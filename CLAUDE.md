@@ -20,7 +20,7 @@ Rotawise is a free iPhone app for UK student houses that makes chores fair and s
 - Firebase: Auth (email/password; Sign in with Apple on iPhone; Google on web only), Firestore (+ security rules with emulator tests in rules-tests/), Cloud Functions (functions/), Hosting (rotawise.org).
 - EAS Build + auto-submit to TestFlight. Firebase project: choreboard-58094. iOS bundle: com.rotawise.app. Expo slug still "choreboard".
 - Local folder on the owner's Mac: chore-app.
-- Checks: npx tsc --noEmit · npx expo lint · npm test (node --test, 155 tests) · rules tests: cd rules-tests && npm test (51 tests).
+- Checks: npx tsc --noEmit · npx expo lint · npm test (node --test, 194 tests) · rules tests: cd rules-tests && npm test (52 tests).
 
 ## Git branches
 - `claude/serene-franklin-nsrjm1`: the first long chat (8 Nov – 5 Dec 2026) built the app here.
@@ -46,6 +46,7 @@ Rotawise is a free iPhone app for UK student houses that makes chores fair and s
 - Supplies changes + Pay explanation (above).
 - TestFlight fixes batch 1 (6 Dec): sign-up errors per question, size labels "Quick 1pt", friendly sign-in errors, chore page "Before and after" + Cancel + step-back Back + Open Settings for camera, Back button pill in dark mode, intro replay "Done", owner phone alert for new bug reports/ideas.
 - TestFlight fixes batch 2 (6 Dec): InviteCard (big house code + "Invite housemates" share button) on House tab (shrinks to one line once people join) and Settings → Housemates; invite message in src/lib/invite.ts (no link until launch).
+- TestFlight fixes, the rest (6 Dec): email gate auto-checks; rotawise.org/verify page; "+ Add chore" buttons; Settings → Chores grouped by room; bin days step by step; bathrooms in steps (name + Toilet/Shower/Sink, admin picks who uses which, "<Name> joined" nudge, renames keep picks + turn counts, old admin lists carried over); Home big room cards → room pages (/room/<slug>); ✈️ Away card + "Pause my turns" screen.
 
 ## Decisions and why
 - Expo Router + EAS (no local Xcode): build in the cloud from a MacBook Air.
@@ -78,7 +79,7 @@ npm run deploy:web   # website
 5. Test on a real iPhone: tour, postcode box, toilet roll/kitchen supplies, biggest text size.
 6. Posters: 4 dark posters done; poster B needs a real messy-kitchen photo.
 7. Website: lock is BUILT (owner area at rotawise.org/owner) but NOT DEPLOYED yet: owner runs `npm run deploy:web`. Later: send phone visitors to the right store.
-8. TestFlight feedback fixes agreed on 6 Dec: docs/feedback/2026-12-06-testflight-fixes.md. Batch 1 BUILT (fixes 1, 2, 4, 12, 17, 19, 20, 21, 26, 27). Bug alert is sent from the reporter's phone (ownerPush/ in Firestore), not the server: needs the rules deployed + owner opens the new build once. Batch 2 BUILT (14, 22+24: invite card + message, no link until launch). Next: batches 3–5 (setting up, home, email), THEN one TestFlight build for everything (Expo build uploads are limited, owner 6 Dec): plan in docs/superpowers/plans/2026-12-06-testflight-fixes.md.
+8. TestFlight feedback fixes agreed on 6 Dec: docs/feedback/2026-12-06-testflight-fixes.md. Batch 1 BUILT (fixes 1, 2, 4, 12, 17, 19, 20, 21, 26, 27). Bug alert is sent from the reporter's phone (ownerPush/ in Firestore), not the server: needs the rules deployed + owner opens the new build once. Batch 2 BUILT (14, 22+24: invite card + message, no link until launch). ALL remaining fixes BUILT 6 Dec (3a, 3b, 5, 6+13, 9, 10+11, 15, 18, 25; plan docs/superpowers/plans/2026-12-06-testflight-rest.md). Next: owner deploys rules FIRST (bathroom saves need the new rule), sets Firebase email action URL to https://rotawise.org/verify, deploy:web, then ONE TestFlight build (Expo build uploads are limited).
 9. ICO registration self-assessment before launch (~£50/yr if it applies). No company needed for launch; set one up if it grows.
 
 ## Later
