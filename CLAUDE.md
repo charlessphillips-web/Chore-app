@@ -29,8 +29,10 @@ Rotawise is a free iPhone app for UK student houses that makes chores fair and s
 
 ## Website (rotawise.org)
 - A scrolling landing page (website/index.html) in the style of the app intro: black + purple glow, peach buttons, sections phase in as you scroll (blur/rise, bars fill, numbers count up, photo stamp, chips pop). Ends with "Get started" → App Store.
-- The old web app still exists behind it: scripts/build-site.mjs renames the exported app to app.html and firebase.json rewrites every other path to /app.html, so /privacy and /terms keep working (Apple needs them).
-- OPEN: that means anyone can still use the full old web app (e.g. rotawise.org/home, /sign-in). The owner wants the website to be ONLY the description + store links, with /privacy and /terms still public. See "Still to do".
+- The old web app is LOCKED (6 Dec 2026): firebase.json rewrites only /privacy, /terms, /owner, /settings/dashboard and /settings/inbox to app.html (the exported app, renamed by scripts/build-site.mjs). Any other path gets website/404.html, which sends the browser to /. Inside the app, src/lib/webGate.ts lists the same paths and the root layout's WebGate sends anything else to /.
+- Owner area: rotawise.org/owner → sign in with email + password → Dashboard / Feedback inbox (accounts listed in Firestore "owners" only; others see "This page is for the Rotawise team"). No anonymous accounts and no intro animation on the website.
+- To test the WHOLE app in a browser, start/build it with EXPO_PUBLIC_WEB_FULL_APP=1 (src/lib/website.ts). Without it the web build is the locked website.
+- Future public pages (/verify for fix 3a, /join/<code> for fix 14) must be added to BOTH firebase.json rewrites and webGate.ts (or be plain HTML in website/).
 - App Store link is a placeholder: APP_STORE_URL in website/index.html (needs the real App Store ID at launch).
 - Deploy: npm run deploy:web (exports the web app, runs scripts/build-site.mjs, deploys to Firebase Hosting).
 
@@ -71,8 +73,7 @@ npm run deploy:web   # website
 4. Put the real App Store link into the website at launch.
 5. Test on a real iPhone: tour, postcode box, toilet roll/kitchen supplies, biggest text size.
 6. Posters: 4 dark posters done; poster B needs a real messy-kitchen photo.
-7. Website: stop the old web app being usable (keep /privacy and /terms; later send phone visitors to the right store).
-   Proposed (awaiting owner yes/no): only owners can use the web app, at rotawise.org/owner (dashboard, inbox, CSV); everyone else → landing page.
+7. Website: lock is BUILT (owner area at rotawise.org/owner) but NOT DEPLOYED yet: owner runs `npm run deploy:web`. Later: send phone visitors to the right store.
 8. TestFlight feedback fixes agreed on 6 Dec: docs/feedback/2026-12-06-testflight-fixes.md (not built yet).
 9. ICO registration self-assessment before launch (~£50/yr if it applies). No company needed for launch; set one up if it grows.
 

@@ -4,7 +4,7 @@ import { Stack, usePathname } from 'expo-router';
 import '../lib/homeAway';
 import '../lib/binsDoneTask';
 import { useEffect, useState } from 'react';
-import { Animated, Appearance, AppState, Easing, Platform } from 'react-native';
+import { Animated, Appearance, AppState, Easing } from 'react-native';
 import { HeaderBack } from '../components/ui';
 import { useFonts } from 'expo-font';
 import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
@@ -17,6 +17,7 @@ import { NotificationCentre } from '../components/NotificationCentre';
 import { IntroSplash } from '../components/IntroSplash';
 import { CelebrationHost } from '../components/Celebration';
 import { isWebPathAllowed } from '../lib/webGate';
+import { isLockedWebsite } from '../lib/website';
 
 /** Pop-up screens: a Back button top left (you can still swipe down to close). */
 const modal = () => ({ presentation: 'modal' as const, headerShown: true, headerLeft: () => <HeaderBack /> });
@@ -67,7 +68,7 @@ export default function RootLayout() {
 function WebGate() {
   const path = usePathname();
   useEffect(() => {
-    if (Platform.OS === 'web' && !isWebPathAllowed(path)) window.location.replace('/');
+    if (isLockedWebsite && !isWebPathAllowed(path)) window.location.replace('/');
   }, [path]);
   return null;
 }

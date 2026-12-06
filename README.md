@@ -202,12 +202,10 @@ rules-tests/      security rule tests
 
 ## Web version (Firebase Hosting)
 
-The web app is hosted on Firebase Hosting (free, same project). To publish an update:
+rotawise.org is the landing page (`website/`). The old web app is locked: only `/privacy`, `/terms` and the owner area at **`/owner`** (Dashboard, Feedback inbox, CSV download; owners only) still work. Every other address goes to the front page. To publish:
 
 ```bash
 npm run deploy:web
 ```
 
-It's live at `https://choreboard-58094.web.app`, and at your own domain once connected
-(Firebase console → Hosting → Add custom domain, then paste the records it shows into your
-domain's DNS settings).
+To try the whole app in a browser while developing, start it with `EXPO_PUBLIC_WEB_FULL_APP=1 npm run web`.

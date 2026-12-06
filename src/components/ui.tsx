@@ -3,6 +3,7 @@ import {
   ActivityIndicator, Alert, Animated, Easing, Image, ImageBackground, Platform, Pressable, StyleSheet, Text, TextInput, View,
   type TextInputProps, type ViewStyle,
 } from 'react-native';
+import { isLockedWebsite } from '../lib/website';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -88,7 +89,7 @@ export function Screen({
 /** "‹ Back" for page headers. Goes back, or to Home when there's nothing to go back to. */
 /** Nothing to go back to: Home on a phone, the landing page on the website. */
 function leaveToStart() {
-  if (Platform.OS === 'web') window.location.assign('/');
+  if (isLockedWebsite) window.location.assign('/');
   else router.replace('/home');
 }
 

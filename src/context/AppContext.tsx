@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Platform, AppState as RNAppState } from 'react-native';
+import { AppState as RNAppState } from 'react-native';
+import { isLockedWebsite } from '../lib/website';
 import { onAuthStateChanged, signInAnonymously, type User } from 'firebase/auth';
 import type { FirestoreError } from 'firebase/firestore';
 import { auth, isFirebaseConfigured } from '../lib/firebase';
@@ -117,7 +118,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setUser(u);
       setAuthChecked(true);
       // The website is only the legal pages and the owner's area: no silent accounts there.
-      if (!u && Platform.OS !== 'web') signInAnonymously(auth).catch((e) => setError(`Sign-in failed: ${e.message}`));
+      if (!u && !isLockedWebsite) signInAnonymously(auth).catch((e) => setError(`Sign-in failed: ${e.message}`));
     });
   }, []);
 
@@ -339,7 +340,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const clearNotice = useCallback(() => setNotice(null), []);
   const value: AppState = useMemo(() => ({
     // On the website nobody is signed in until the owner signs in, and that's "ready" too.
-    ready: profileReady || (Platform.OS === 'web' && authChecked && !user),
+    ready: profileReady || (isLockedWebsite && authChecked && !user),
     error,
     notice,
     clearNotice,
