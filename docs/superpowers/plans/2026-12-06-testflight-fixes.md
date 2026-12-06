@@ -15,13 +15,13 @@
 | Batch | Fixes | Detail |
 |---|---|---|
 | 1 · Quick wins | 1, 2, 4, 12, 17, 19, 20, 21, 27, 26 | **This plan, below** |
-| 2 · Inviting | 14, 22+24 | invite card + message, website /join/<code> page (add to firebase.json + webGate.ts) |
+| 2 · Inviting | 14, 22+24 | plan: docs/superpowers/plans/2026-12-06-testflight-batch2-inviting.md |
 | 3 · Setting up | 5, 9, 10+11, 15, 6+13 | add-chore button, chores grouped by room, bin-day steps, bathroom steps + "who uses which" nudge |
 | 4 · Home | 18, 25 | big room cards + room pages (mock-up docs/feedback/home-options.png B), ✈️ away card (away-options.png B) |
 | 5 · Email | 3a, 3b | rotawise.org/verify page + Firebase action URL, auto-detect confirmation |
 
 Batches 2–5 get their own plan when we reach them (each needs a fresh look at its screens).
-After batch 2: one TestFlight build + `npm run deploy:server` (+ `deploy:web` for /join).
+After batch 2: one TestFlight build + `npm run deploy:server` + `npm run deploy:web` (website lock).
 
 ## Global Constraints
 - Phone behaviour only changes where a fix says so; the website lock (src/lib/website.ts, webGate.ts) stays.
