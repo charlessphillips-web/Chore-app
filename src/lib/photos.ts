@@ -104,7 +104,7 @@ export interface PickedImage {
 export async function pickProfileImage(from: 'camera' | 'library'): Promise<PickedImage | null> {
   if (from === 'camera' && Platform.OS !== 'web') {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) throw new Error('Camera access is off. You can turn it on in Settings, or choose a photo instead.');
+    if (!perm.granted) throw new PermissionError('Camera access is off. You can choose a photo instead.');
   }
   const result = from === 'camera'
     ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8, cameraType: ImagePicker.CameraType.front })

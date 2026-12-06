@@ -47,8 +47,8 @@ export function ProfileForm({
   async function submit() {
     const found = profileErrors({ username, dob, gender, isStudent, university });
     setErrors(found);
-    if (Object.keys(found).length > 0 || !gender || isStudent === null) return;
     setError(null);
+    if (Object.keys(found).length > 0 || !gender || isStudent === null) return;
     setSaving(true);
     try {
       await onSubmit({

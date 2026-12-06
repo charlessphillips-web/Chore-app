@@ -7,6 +7,7 @@ import {
   BGS, EXTRAS, EYES, HAIR_COLORS, HAIRS, MOUTHS, randomCharacter, SKINS, type Avatar as AvatarData, type CharacterAvatar,
 } from '../../lib/avatar';
 import { pickProfileImage, type PickedImage } from '../../lib/photos';
+import { isPermissionError } from '../../lib/permissionError';
 import { haptics } from '../../lib/haptics';
 import { Avatar } from '../../components/Avatar';
 import { PhotoCropper } from '../../components/PhotoCropper';
@@ -23,7 +24,7 @@ export default function AvatarScreen() {
   const [mode, setMode] = useState<Mode>(current?.kind === 'character' ? 'character' : 'photo');
   const [picked, setPicked] = useState<PickedImage | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ text: string; settings: boolean } | null>(null);
   if (!user || !profile || !house) return <Loading />;
 
   const character: CharacterAvatar = draft?.kind === 'character' ? draft : { ...randomCharacter(() => 0.3), kind: 'character' };
@@ -35,7 +36,7 @@ export default function AvatarScreen() {
       const img = await pickProfileImage(from);
       if (img) setPicked(img);
     } catch (e) {
-      setError((e as Error).message);
+      setError({ text: (e as Error).message, settings: isPermissionError(e) });
     }
   }
 
@@ -48,7 +49,7 @@ export default function AvatarScreen() {
       notify('Saved', a ? 'Your housemates will see your new picture.' : 'Picture removed.');
       goBackOrHome();
     } catch (e) {
-      setError((e as Error).message);
+      setError({ text: (e as Error).message, settings: isPermissionError(e) });
       setBusy(false);
     }
   }
@@ -109,7 +110,7 @@ export default function AvatarScreen() {
       )}
 
       {current && <Button title="Remove picture" variant="ghost" onPress={() => save(null)} disabled={busy} />}
-      <ErrorText>{error}</ErrorText>
+      <ErrorText settings={error?.settings}>{error?.text}</ErrorText>
 
       {picked && (
         <PhotoCropper

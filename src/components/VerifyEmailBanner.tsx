@@ -34,7 +34,7 @@ export function VerifyEmailBanner() {
               setStatus({ ok: true, text: `✓ Sent to ${user.email}. It can take a few minutes, and check Junk.` });
             } catch (e) {
               haptics.warning();
-              setStatus({ ok: false, text: `Couldn’t send: ${authError(e)}` });
+              setStatus({ ok: false, text: authError(e, 'send it') });
             } finally {
               setBusy(null);
             }

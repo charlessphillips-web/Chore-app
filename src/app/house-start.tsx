@@ -48,7 +48,7 @@ export default function HouseStart() {
       <View style={styles.list}>
         <View style={styles.head}>
           <Text style={[type.small, { color: colors.muted }]}>Size</Text>
-          <Text style={[type.small, { color: colors.muted }]}>Use?</Text>
+          {isAdmin && <Text style={[type.small, { color: colors.muted }]}>Use?</Text>}
         </View>
         {house.chores.filter((c) => !c.group && (isAdmin || c.active)).map((c, i) => (
           <View key={c.key} style={[styles.row, i > 0 && styles.divider, !c.active && { opacity: 0.5 }]}>

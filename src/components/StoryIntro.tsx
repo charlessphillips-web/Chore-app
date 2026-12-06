@@ -7,7 +7,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { haptics } from '../lib/haptics';
 import { track } from '../lib/analytics';
-import { Button, Icon, Logo } from './ui';
+import { Icon, Logo } from './ui';
 import { fonts, TOP_GLOW } from './theme';
 
 /**
@@ -132,7 +132,10 @@ export function StoryIntro({ onFinish, onClose, finishLabel = 'Hold to\nget star
         </View>
         {last && finishMode === 'tap' ? (
           <View style={s.footer}>
-            <Button title="Done" onPress={onFinish} />
+            <Pressable accessibilityRole="button" onPress={onFinish} style={({ pressed }) => [s.btn, pressed && { opacity: 0.9 }]}>
+              <Text style={s.btnText}>Done</Text>
+            </Pressable>
+            <View style={s.linkSpace} />
           </View>
         ) : last ? (
           <>
