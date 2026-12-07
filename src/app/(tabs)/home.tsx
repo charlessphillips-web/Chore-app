@@ -31,18 +31,9 @@ import { Tap } from '../../components/Tap';
 import { TourTarget } from '../../components/tour/TourTarget';
 import { registerScroller } from '../../components/tour/targets';
 import { useHomeTiles } from '../../components/useHomeTiles';
-import { roomCard, roomSlug, type HomeRoom } from '../../lib/roomCards';
-
-/** The picture on each room card. */
-const ROOM_ICON: Record<HomeRoom, React.ComponentProps<typeof Icon>['name']> = {
-  Kitchen: 'restaurant-outline',
-  'Kitchen supplies': 'basket-outline',
-  'Living room': 'tv-outline',
-  Bathrooms: 'water-outline',
-  Outside: 'leaf-outline',
-  Other: 'ellipsis-horizontal-circle-outline',
-};
-
+import { RoomRow, slide } from '../../components/RoomRow';
+import { startsOpen, type HomeRoom } from '../../lib/roomCards';
+import Animated from 'react-native-reanimated';
 
 const registerHomeScroller = (fn: (dy: number) => void) => registerScroller('home', fn);
 
@@ -65,6 +56,8 @@ function useWrappedOnce(houseId: string | undefined, prevKey: string, show: bool
 export default function Home() {
   const { user, profile, house, members, wallpaper, isAdmin, stakes, membersIn } = useApp();
   const [peek, setPeek] = useState(false);
+  // Rooms you've opened or closed by hand; the rest open only when it's your turn there.
+  const [opened, setOpened] = useState<Partial<Record<HomeRoom, boolean>>>({});
   const { unseen } = useInbox();
   const parties = useParties();
   const { chores: tiles, rooms } = useHomeTiles();
@@ -145,25 +138,25 @@ export default function Home() {
       <View style={styles.dateRow}>
         <Text style={styles.date} numberOfLines={1}>{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</Text>
       </View>
-      <HouseName name={house.name} />
-      {!(awayNow && myTrip && !peek) && (() => {
-        const t = awayCardText(myTrip, nowMs);
-        return (
-          <Tap
-            scaleTo={0.98}
-            accessibilityRole="button"
-            accessibilityLabel={`${t.title}. ${t.sub}`}
-            onPress={() => router.push(myTrip ? '/settings/away' : '/away-quick')}
-            style={[styles.awayBanner, t.on && { backgroundColor: colors.you }]}
-          >
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.awayBannerTitle, t.on && { color: colors.inverse }]}>{t.title}</Text>
-              <Text style={[styles.awayBannerSub, t.on && { color: colors.inverse }]}>{t.sub}</Text>
-            </View>
-            <Text style={[styles.awayBannerGo, t.on && { color: colors.inverse }]}>›</Text>
-          </Tap>
-        );
-      })()}
+      <View style={styles.nameRow}>
+        <View style={{ flex: 1 }}><HouseName name={house.name} /></View>
+        {/* Away: a small button, firmly on the right. */}
+        {!(awayNow && myTrip && !peek) && (() => {
+          const t = awayCardText(myTrip, nowMs);
+          return (
+            <Tap
+              scaleTo={0.95}
+              accessibilityRole="button"
+              accessibilityLabel={myTrip ? `${t.title.replace('✈️ ', '')} ${t.sub}. Change your trip` : 'Going away? Pause your turns'}
+              onPress={() => { haptics.tap(); router.push(myTrip ? '/settings/away' : '/away-quick'); }}
+              style={[styles.awayBtn, t.on && { backgroundColor: colors.you }]}
+            >
+              <Text style={[styles.awayBtnTitle, t.on && { color: colors.inverse }]} numberOfLines={1}>{t.title}</Text>
+              <Text style={[styles.awayBtnSub, t.on && { color: colors.inverse }]} numberOfLines={1}>{t.sub}</Text>
+            </Tap>
+          );
+        })()}
+      </View>
 
       {awayNow && myTrip && !peek ? (
         <View style={styles.awayCard}>
@@ -226,28 +219,18 @@ export default function Home() {
       {tiles.length > 0 ? (
         <View style={styles.rooms}>
           {rooms.map(({ room, list }, i) => {
-            const card = roomCard(room, list);
-            const [count, status] = card.line.split(' · ');
-            return (
-              <TourTarget key={room} id={i === 0 ? 'chore-tile' : undefined}>
-                <Tap
-                  scaleTo={0.97}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${card.title}, ${card.line}`}
-                  onPress={() => { haptics.tap(); router.push({ pathname: '/room/[room]', params: { room: roomSlug(room) } }); }}
-                  style={styles.roomCard}
-                >
-                  <View style={styles.roomIcon}><Icon name={ROOM_ICON[room]} size={24} color={colors.iconFg} /></View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.roomTitle} numberOfLines={1}>{card.title}</Text>
-                    <Text style={styles.roomLine} numberOfLines={1}>
-                      {count} · <Text style={card.alert ? styles.roomAlert : undefined}>{status}</Text>
-                    </Text>
-                  </View>
-                  <Icon name="chevron-forward" size={18} color={colors.muted} />
-                </Tap>
-              </TourTarget>
+            const open = opened[room] ?? startsOpen(list);
+            const row = (
+              <RoomRow
+                key={room}
+                room={room}
+                tiles={list}
+                open={open}
+                first={i === 0}
+                onToggle={() => setOpened((o) => ({ ...o, [room]: !open }))}
+              />
             );
+            return i === 0 ? <TourTarget key={room} id="chore-tile">{row}</TourTarget> : row;
           })}
         </View>
       ) : (
@@ -256,6 +239,8 @@ export default function Home() {
           <Text style={type.small}>No chores switched on. {isAdmin ? 'Add some below.' : 'The house admin can add some in Settings.'}</Text>
         </>
       )}
+      {/* Everything under the rooms glides down as a room opens. */}
+      <Animated.View layout={slide}>
       {/* Party clean-up: its own section under the rooms. */}
       <Section>Party clean-up</Section>
       <View style={styles.grid}>
@@ -321,6 +306,7 @@ export default function Home() {
           </Tap>
         </View>
       )}
+      </Animated.View>
       </>
       )}
     </Screen>
@@ -349,15 +335,7 @@ const styles = themed(() => StyleSheet.create({
   bellDot: { position: 'absolute', top: 6, right: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger, borderWidth: 1.5, borderColor: isLight ? colors.card : '#2A2140' },
   dateRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6, marginBottom: -6 },
   date: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.muted },
-  rooms: { gap: 10, marginTop: 12 },
-  roomCard: {
-    flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.card,
-    borderRadius: 22, borderCurve: 'continuous' as const, paddingVertical: 16, paddingHorizontal: 16,
-  },
-  roomIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.iconBg, alignItems: 'center', justifyContent: 'center' },
-  roomTitle: { fontSize: 19, fontWeight: '700', color: colors.text, letterSpacing: -0.3 },
-  roomLine: { fontSize: 14, color: colors.muted, marginTop: 2 },
-  roomAlert: { color: colors.danger, fontWeight: '600' },
+  rooms: { marginTop: 14 },
   hero: { paddingTop: 6, paddingBottom: 4, gap: 10 },
   scoreRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   score: { fontSize: 52, fontWeight: '700', color: colors.text, letterSpacing: -2, lineHeight: 58 },
@@ -369,10 +347,13 @@ const styles = themed(() => StyleSheet.create({
   bar: { height: 6, backgroundColor: colors.line, borderRadius: 3, borderCurve: 'continuous' as const, overflow: 'hidden' },
   fairWrap: { justifyContent: 'center', marginVertical: 2 },
   fairMark: { position: 'absolute', width: 2, height: 14, marginLeft: -1, backgroundColor: colors.text, borderRadius: 1, borderCurve: 'continuous' },
-  awayBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: 18, borderCurve: 'continuous' as const, paddingVertical: 14, paddingHorizontal: 16, marginTop: 8 },
-  awayBannerTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
-  awayBannerSub: { fontSize: 13, color: colors.muted, marginTop: 2 },
-  awayBannerGo: { fontSize: 24, color: colors.muted },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  awayBtn: {
+    minWidth: 96, minHeight: 48, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, borderCurve: 'continuous' as const,
+    backgroundColor: isLight ? colors.card : 'rgba(255,255,255,0.08)', alignItems: 'flex-end', justifyContent: 'center',
+  },
+  awayBtnTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
+  awayBtnSub: { fontSize: 11, color: colors.muted, marginTop: 1 },
   awayCard: { backgroundColor: colors.card, borderRadius: 22, borderCurve: 'continuous' as const, padding: 24, alignItems: 'center', gap: 6, marginTop: 8 },
   awayIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: soft(colors.you), alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   awayTitle: { fontSize: 30, fontWeight: '700', letterSpacing: -1, color: colors.text },

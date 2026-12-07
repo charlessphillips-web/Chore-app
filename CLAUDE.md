@@ -46,11 +46,14 @@ Rotawise is a free iPhone app for UK student houses that makes chores fair and s
 - Supplies changes + Pay explanation (above).
 - TestFlight fixes batch 1 (6 Dec): sign-up errors per question, size labels "Quick 1pt", friendly sign-in errors, chore page "Before and after" + Cancel + step-back Back + Open Settings for camera, Back button pill in dark mode, intro replay "Done", owner phone alert for new bug reports/ideas.
 - TestFlight fixes batch 2 (6 Dec): InviteCard (big house code + "Invite housemates" share button) on House tab (shrinks to one line once people join) and Settings → Housemates; invite message in src/lib/invite.ts (no link until launch).
-- TestFlight fixes, the rest (6 Dec): email gate auto-checks; rotawise.org/verify page; "+ Add chore" buttons; Settings → Chores grouped by room; bin days step by step; bathrooms in steps (name + Toilet/Shower/Sink, admin picks who uses which, "<Name> joined" nudge, renames keep picks + turn counts, old admin lists carried over); Home big room cards → room pages (/room/<slug>); ✈️ Away card + "Pause my turns" screen.
+- TestFlight fixes, the rest (6 Dec): email gate auto-checks; rotawise.org/verify page; "+ Add chore" buttons; Settings → Chores grouped by room; bin days step by step; bathrooms in steps (name + Toilet/Shower/Sink, admin picks who uses which, "<Name> joined" nudge, renames keep picks + turn counts, old admin lists carried over); ✈️ Away + "Pause my turns" screen.
+- Home redesign (7 Dec, owner picked option A): rooms are thin rows (small icon, name, status "1 for you"/"2 need doing"/"all done ✓", chevron). Tap → tiles slide open underneath (src/components/RoomRow.tsx, Reanimated); a room opens by itself when it's your turn there. Replaced the big room cards + /room pages. Away is a small button on the right of the house name ("✈️ Away? / Pause turns").
+- Delete account fixed (7 Dec): Settings → Delete account screen; confirm with password/Apple first, then data + login go together.
 
 ## Decisions and why
 - Block = hide + mute (owner, 7 Dec): blocker stops seeing their photos/notes/photo avatar/reactions and their phone skips notifying the blocker (sender-side, as there's no server). Blocked people's chores drop out of your checks (others check, or 24h auto-pass); chores still rotate. Reported photos are hidden on the reporter's phone (AsyncStorage).
 - Expo Router + EAS (no local Xcode): build in the cloud from a MacBook Air.
+- Home rooms are slide-open rows, not big cards or separate pages: owner found big cards clunky; keeps the small two-per-row tiles.
 - Back button top left, not top right: iOS convention, users expect it there.
 - Tour visits each real page rather than a slideshow: a non-technical tester didn't know what chore buttons or the Pay page did.
 - Landing page is a separate plain HTML page, not inside the app: loads instantly, Google can read it, and it can be changed without an app update.

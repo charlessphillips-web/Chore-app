@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { roomCard, roomFromSlug, roomSlug, HOME_ROOMS } from './roomCards.ts';
+import { roomCard, roomStatus, startsOpen, HOME_ROOMS } from './roomCards.ts';
 
 const t = (warn: boolean, mine = false) => ({ warn, mine });
 
@@ -26,15 +26,27 @@ test('kitchen supplies count items, not chores', () => {
   assert.equal(roomCard('Kitchen supplies', [t(true)]).line, '1 item · 1 run out');
 });
 
-test('room slugs go there and back', () => {
-  assert.equal(roomSlug('Living room'), 'living-room');
-  assert.equal(roomSlug('Kitchen supplies'), 'supplies');
-  for (const r of HOME_ROOMS) assert.equal(roomFromSlug(roomSlug(r)), r);
-  assert.equal(roomFromSlug('Living room'), undefined);
-  assert.equal(roomFromSlug('nope'), undefined);
-  assert.equal(roomFromSlug(undefined), undefined);
-});
-
 test('kitchen supplies sit straight under the kitchen', () => {
   assert.deepEqual(HOME_ROOMS, ['Kitchen', 'Kitchen supplies', 'Living room', 'Bathrooms', 'Outside', 'Other']);
+});
+
+test('room status: your turn first, in purple', () => {
+  assert.deepEqual(roomStatus('Kitchen', [t(true), t(false, true)]), { text: '1 for you', tone: 'you' });
+  assert.deepEqual(roomStatus('Kitchen', [t(false, true), t(false, true)]), { text: '2 for you', tone: 'you' });
+});
+
+test('room status: things that need doing, in orange', () => {
+  assert.deepEqual(roomStatus('Kitchen', [t(true), t(false)]), { text: '1 needs doing', tone: 'warn' });
+  assert.deepEqual(roomStatus('Outside', [t(true), t(true)]), { text: '2 need doing', tone: 'warn' });
+  assert.deepEqual(roomStatus('Kitchen supplies', [t(true)]), { text: '1 run out', tone: 'warn' });
+});
+
+test('room status: all done, in green', () => {
+  assert.deepEqual(roomStatus('Living room', [t(false)]), { text: 'all done ✓', tone: 'ok' });
+  assert.deepEqual(roomStatus('Kitchen supplies', [t(false)]), { text: 'all stocked ✓', tone: 'ok' });
+});
+
+test('a room starts open only when it is your turn there', () => {
+  assert.equal(startsOpen([t(false), t(false, true)]), true);
+  assert.equal(startsOpen([t(true), t(false)]), false);
 });

@@ -12,7 +12,7 @@ export const TOUR_STEPS: TourStep[] = [
     target: 'chore-tile',
     tab: 'home',
     title: 'Your chores',
-    text: 'Each room has its own page. Tap a chore there when you’ve done it and snap a photo. You can also ask someone, or pay them to do it.',
+    text: 'Tap a room to open it. Tap a chore when you’ve done it and snap a photo. You can also ask someone, or pay them to do it.',
   },
   {
     target: 'tab-checks',

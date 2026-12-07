@@ -1,6 +1,6 @@
 /**
- * Home shows one big card per room (Kitchen, Living room, …). Tap a card → that
- * room's own page with its chore tiles. Kitchen supplies get their own card,
+ * Home shows one thin row per room (Kitchen, Living room, …). Tap a row → its
+ * chore tiles slide open underneath. Kitchen supplies get their own row,
  * straight under Kitchen.
  */
 import { ROOM_ORDER, type Room } from './rooms.ts';
@@ -10,23 +10,6 @@ export type HomeRoom = Room | typeof SUPPLIES_ROOM;
 
 /** The order the cards sit in on Home. */
 export const HOME_ROOMS: HomeRoom[] = ROOM_ORDER.flatMap((r): HomeRoom[] => (r === 'Kitchen' ? [r, SUPPLIES_ROOM] : [r]));
-
-const SLUGS: Record<HomeRoom, string> = {
-  Kitchen: 'kitchen',
-  'Kitchen supplies': 'supplies',
-  'Living room': 'living-room',
-  Bathrooms: 'bathrooms',
-  Outside: 'outside',
-  Other: 'other',
-};
-
-/** "Living room" → "living-room", for the room page's address. */
-export const roomSlug = (room: HomeRoom) => SLUGS[room];
-
-/** "living-room" → "Living room"; anything else → undefined. */
-export function roomFromSlug(slug: string | undefined): HomeRoom | undefined {
-  return HOME_ROOMS.find((r) => SLUGS[r] === slug);
-}
 
 /**
  * A room card's text: "3 chores · 1 needs doing" (alert, shown in red) or
@@ -42,3 +25,22 @@ export function roomCard(room: HomeRoom, tiles: { warn: boolean; mine?: boolean 
     : supplies ? `${due} run out` : `${due} need${due === 1 ? 's' : ''} doing`;
   return { title: room, line: `${count} · ${status}`, alert: due > 0 };
 }
+
+/** The few words on the right of a room row, and their colour. */
+export type RoomTone = 'you' | 'warn' | 'ok';
+
+/**
+ * "1 for you" (your turn, purple) beats "2 need doing" / "1 run out" (orange),
+ * which beats "all done ✓" / "all stocked ✓" (green).
+ */
+export function roomStatus(room: HomeRoom, tiles: { warn: boolean; mine?: boolean }[]): { text: string; tone: RoomTone } {
+  const mine = tiles.filter((t) => t.mine).length;
+  if (mine > 0) return { text: `${mine} for you`, tone: 'you' };
+  const due = tiles.filter((t) => t.warn).length;
+  const supplies = room === SUPPLIES_ROOM;
+  if (due > 0) return { text: supplies ? `${due} run out` : `${due} need${due === 1 ? 's' : ''} doing`, tone: 'warn' };
+  return { text: supplies ? 'all stocked ✓' : 'all done ✓', tone: 'ok' };
+}
+
+/** A room starts open on Home when it's your turn in it. */
+export const startsOpen = (tiles: { mine?: boolean }[]) => tiles.some((t) => t.mine);
