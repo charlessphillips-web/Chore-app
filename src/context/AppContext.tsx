@@ -56,6 +56,8 @@ interface AppState {
   setYouColor: (hex: string) => void;
   /** Housemates you've blocked (their photos are hidden and they can't notify you). */
   blocked: string[];
+  /** Photos you reported (hidden for you, saved on this phone). */
+  reported: string[];
   /** Hide a photo you reported (saved on this phone). */
   markReported: (logId: string) => void;
 }
@@ -336,7 +338,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(REPORTED_KEY).then((v) => {
       const a: unknown = JSON.parse(v ?? '[]');
-      if (Array.isArray(a)) setReported(a.filter((x): x is string => typeof x === 'string'));
+      if (Array.isArray(a)) setReported((r) => [...new Set([...a.filter((x): x is string => typeof x === 'string'), ...r])]);
     }).catch(() => {});
   }, []);
   const markReported = useCallback((logId: string) => {
@@ -393,7 +395,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     youColor,
     setYouColor,
     blocked,
+    reported,
     markReported,
-  }), [blocked, markReported, logs, profileReady, authChecked, error, notice, clearNotice, user, profile, house, uid, members, current, stakes, membersIn, notifStatus, enableNotifications, youColor, setYouColor]);
+  }), [blocked, reported, markReported, logs, profileReady, authChecked, error, notice, clearNotice, user, profile, house, uid, members, current, stakes, membersIn, notifStatus, enableNotifications, youColor, setYouColor]);
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

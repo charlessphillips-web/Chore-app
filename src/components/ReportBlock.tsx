@@ -11,11 +11,13 @@ import { confirm, ListGroup, ListRow, notify } from './ui';
  * of their photos (logId). Nothing shows on your own things.
  */
 export function ReportBlock({ uid, logId }: { uid: string; logId?: string }) {
-  const { user, house, members, blocked } = useApp();
+  const { user, house, members, logs, blocked } = useApp();
   const [busy, setBusy] = useState(false);
   const them = members.find((m) => m.uid === uid);
   if (!user || !house || !them || uid === user.uid) return null;
   const isBlocked = blocked.includes(uid);
+  // A photo that's already hidden for you can't be shown to us; you can still report the person.
+  const photoHidden = !!logId && !!logs.find((l) => l.id === logId)?.hidden;
   const name = them.username;
 
   async function block() {
@@ -40,10 +42,10 @@ export function ReportBlock({ uid, logId }: { uid: string; logId?: string }) {
   return (
     <ListGroup>
       <ListRow
-        title={logId ? 'Report this photo' : `Report ${name}`}
+        title={logId && !photoHidden ? 'Report this photo' : `Report ${name}`}
         icon="flag-outline"
         chevron
-        onPress={() => { haptics.tap(); router.push({ pathname: '/report', params: logId ? { uid, logId } : { uid } }); }}
+        onPress={() => { haptics.tap(); router.push({ pathname: '/report', params: logId && !photoHidden ? { uid, logId } : { uid } }); }}
       />
       <ListRow
         title={isBlocked ? `Unblock ${name}` : `Block ${name}`}

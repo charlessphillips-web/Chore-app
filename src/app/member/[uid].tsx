@@ -20,7 +20,7 @@ import { colors, themed } from '../../components/theme';
 /** A housemate's page (tap their name on House): everything they've done. */
 export default function MemberScreen() {
   const { uid } = useLocalSearchParams<{ uid: string }>();
-  const { user, house, members, logs: recent, blocked } = useApp();
+  const { user, house, members, logs: recent, blocked, reported } = useApp();
   const [logs, setLogs] = useState<ChoreLog[] | null>(null);
   const houseId = house?.id;
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function MemberScreen() {
 
   const mine = (l: ChoreLog) => l.userId === uid || l.with.includes(uid);
   // The full history comes straight from the database, so hide blocked/reported photos here too (lib/block).
-  const list = hideForMe(logs ?? recent.filter(mine), blocked, recent.filter((l) => l.hidden).map((l) => l.id))
+  const list = hideForMe(logs ?? recent.filter(mine), blocked, reported)
     .filter((l) => l.status !== 'rejected');
   const now = new Date().getTime();
   const period = periodKey(new Date(), house.reset);

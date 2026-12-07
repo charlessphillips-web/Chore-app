@@ -45,7 +45,8 @@ export default function ReportScreen() {
         photo: log?.photoThumb ?? null,
       });
       if (logId) markReported(logId);
-      if (alsoBlock && !isBlocked) await setBlocked(house!.id, user!.uid, toggleBlocked(blocked, them!.uid, true));
+      // The report is sent; a failed block mustn't make them send it twice (they can block on the person's page).
+      if (alsoBlock && !isBlocked) await setBlocked(house!.id, user!.uid, toggleBlocked(blocked, them!.uid, true)).catch(() => {});
       haptics.success();
       notify('Thanks for telling us', 'The Rotawise team will look at it within 24 hours.');
       goBackOrHome();
