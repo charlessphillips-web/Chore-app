@@ -102,6 +102,7 @@ function Screens({ fade }: { fade: boolean }) {
         <Stack.Screen name="wrapped" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="away-quick" options={{ ...modal(), title: '' }} />
         <Stack.Screen name="photo/[logId]" options={{ ...modal(), title: 'Photo' }} />
+        <Stack.Screen name="report" options={{ ...modal(), title: 'Report' }} />
         <Stack.Screen name="offer/[id]" options={{ ...modal(), title: 'Chore offer' }} />
         <Stack.Screen name="add-chore" options={{ ...modal(), title: '' }} />
         <Stack.Screen name="stakes" options={{ ...modal(), title: '' }} />

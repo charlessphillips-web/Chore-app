@@ -19,6 +19,7 @@ import { effectiveStatus } from '../lib/review';
 import { track } from '../lib/analytics';
 import { getNotificationStatus, registerForPushNotifications, type NotificationStatus } from '../lib/notifications';
 import { jpegUri } from '../lib/photos';
+import { hideForMe } from '../lib/block';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { applyYouColor, YOU_COLORS } from '../components/theme';
 import type { ChoreLog, ChoreOffer, ChoreRequest, House, Member, UserProfile } from '../lib/types';
@@ -53,9 +54,14 @@ interface AppState {
   /** Your "you" colour (Settings → Your colour). Saved on this phone. */
   youColor: string;
   setYouColor: (hex: string) => void;
+  /** Housemates you've blocked (their photos are hidden and they can't notify you). */
+  blocked: string[];
+  /** Hide a photo you reported (saved on this phone). */
+  markReported: (logId: string) => void;
 }
 
 const AppContext = createContext<AppState | null>(null);
+const REPORTED_KEY = 'rotawise.reportedLogs';
 /** One shared empty list, so "nothing yet" doesn't count as a change on every render. */
 const EMPTY: never[] = [];
 const allLoadedHouse = (h: HouseData | null) => !!h && ['house', 'openRequests', 'offers'].every((k) => h.got.includes(k));
@@ -325,6 +331,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const on = trips.find((a) => a.from <= t && t < a.until);
     AsyncStorage.setItem(AWAY_UNTIL_KEY, String(on?.until ?? 0)).catch(() => {});
   }, [awayUntilNote]);
+  // Report and block (lib/block): what you've blocked is on your member doc; photos you reported are on this phone.
+  const [reported, setReported] = useState<string[]>([]);
+  useEffect(() => {
+    AsyncStorage.getItem(REPORTED_KEY).then((v) => {
+      const a: unknown = JSON.parse(v ?? '[]');
+      if (Array.isArray(a)) setReported(a.filter((x): x is string => typeof x === 'string'));
+    }).catch(() => {});
+  }, []);
+  const markReported = useCallback((logId: string) => {
+    setReported((r) => {
+      const next = [...r.filter((x) => x !== logId), logId].slice(-200);
+      AsyncStorage.setItem(REPORTED_KEY, JSON.stringify(next)).catch(() => {});
+      return next;
+    });
+  }, []);
+  const myBlocked = (current?.members ?? []).find((m) => m.id === uid)?.data.blocked;
+  const blockedKey = JSON.stringify(Array.isArray(myBlocked) ? myBlocked.filter((b: unknown) => typeof b === 'string') : []);
+  const blocked: string[] = useMemo(() => JSON.parse(blockedKey), [blockedKey]);
+  const rawLogs = current?.logs;
+  const logs = useMemo(() => hideForMe(rawLogs ?? EMPTY, blocked, reported), [rawLogs, blocked, reported]);
   const rawMembers = current?.members;
   const members: Member[] = useMemo(() => {
     const nowMs = Math.max(minute * 60_000, new Date().getTime());
@@ -333,10 +359,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const pEnd = periodEnd(new Date(nowMs), r ?? undefined).getTime();
     return (rawMembers ?? []).map((m) => {
       const x = toMember(m.id, m.data, period);
+      // A blocked housemate's photo (as their picture) is hidden too; drawn characters stay.
+      if (blocked.includes(x.uid) && x.avatar?.kind === 'photo') x.avatar = null;
       return { ...x, weight: presentWeight(x.aways, pStart, pEnd), away: isAway(x.aways, nowMs) };
     });
-  }, [rawMembers, period, minute, resetKey]);
-  const membersIn = useCallback((p: string) => (rawMembers ?? []).map((m) => toMember(m.id, m.data, p)), [rawMembers]);
+  }, [rawMembers, period, minute, resetKey, blocked]);
+  const membersIn = useCallback((p: string) => (rawMembers ?? []).map((m) => {
+    const x = toMember(m.id, m.data, p);
+    if (blocked.includes(x.uid) && x.avatar?.kind === 'photo') x.avatar = null;
+    return x;
+  }), [rawMembers, blocked]);
   const clearNotice = useCallback(() => setNotice(null), []);
   const value: AppState = useMemo(() => ({
     // On the website nobody is signed in until the owner signs in, and that's "ready" too.
@@ -350,7 +382,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     isAdmin: !!house && !!uid && house.adminUid === uid,
     members,
     openRequests: current?.openRequests ?? EMPTY,
-    logs: current?.logs ?? EMPTY,
+    logs,
     offers: current?.offers ?? EMPTY,
     wallpaper: current?.wallpaper ?? null,
     houseLoaded: !!current && ['house', 'members', 'openRequests', 'logs', 'offers'].every((k) => current.got.includes(k)),
@@ -360,6 +392,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     enableNotifications,
     youColor,
     setYouColor,
-  }), [profileReady, authChecked, error, notice, clearNotice, user, profile, house, uid, members, current, stakes, membersIn, notifStatus, enableNotifications, youColor, setYouColor]);
+    blocked,
+    markReported,
+  }), [blocked, markReported, logs, profileReady, authChecked, error, notice, clearNotice, user, profile, house, uid, members, current, stakes, membersIn, notifStatus, enableNotifications, youColor, setYouColor]);
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

@@ -5,6 +5,7 @@ import { useApp } from '../../context/AppContext';
 import { getChorePhoto } from '../../lib/db';
 import { jpegUri } from '../../lib/photos';
 import { StatusBadge } from '../../components/StatusBadge';
+import { ReportBlock } from '../../components/ReportBlock';
 import { ErrorText, Screen, Subtitle, Title, timeAgo } from '../../components/ui';
 import { colors, radius } from '../../components/theme';
 
@@ -16,7 +17,8 @@ export default function PhotoScreen() {
   const [full, setFull] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const kept = log?.photoDeleted ?? false;
+  const hidden = log?.hidden ?? false;
+  const kept = (log?.photoDeleted ?? false) || hidden;
   useEffect(() => {
     if (!house || !logId || kept) return;
     getChorePhoto(house.id, logId)
@@ -27,7 +29,7 @@ export default function PhotoScreen() {
   if (!log || !house || !user) {
     return <Screen edges={['left', 'right']}><Subtitle>This chore is no longer in the recent activity.</Subtitle></Screen>;
   }
-  const src = full ?? log.photoThumb;
+  const src = hidden ? null : full ?? log.photoThumb;
   return (
     <Screen edges={['left', 'right']}>
       <Title>{log.choreName}</Title>
@@ -49,8 +51,10 @@ export default function PhotoScreen() {
           </View>
         </>
       )}
-      {kept && <Text style={{ color: colors.muted, fontSize: 13 }}>Only a small copy is kept once a chore has been checked, to save space.</Text>}
+      {hidden && <Text style={{ color: colors.muted, fontSize: 13 }}>Photo hidden: you blocked {log.username} or reported this photo.</Text>}
+      {kept && !hidden && <Text style={{ color: colors.muted, fontSize: 13 }}>Only a small copy is kept once a chore has been checked, to save space.</Text>}
       <ErrorText>{error}</ErrorText>
+      <ReportBlock uid={log.userId} logId={log.id} />
     </Screen>
   );
 }

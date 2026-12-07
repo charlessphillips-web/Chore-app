@@ -132,7 +132,7 @@ This creates `feedback-YYYY-MM-DD.csv` plus a folder of screenshots.
 
 ## Releasing a beta (TestFlight / Google Play)
 
-App builds are made in the cloud with EAS (`eas.json`). The app ID is `com.charlesphillips.choreboard`.
+App builds are made in the cloud with EAS (`eas.json`). The app ID is `com.rotawise.app`.
 
 1. Copy your Firebase settings so the cloud build can see them (`.env.local` is never uploaded):
    ```bash

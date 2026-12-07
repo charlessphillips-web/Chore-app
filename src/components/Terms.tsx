@@ -24,7 +24,7 @@ export function Terms() {
       <P>• Only log chores you actually did, and check housemates&apos; photos honestly.</P>
       <P>• Photos should show the chore, not people. Nothing rude, offensive or private.</P>
       <P>• No bullying, harassment or spamming (e.g. nudges) of housemates.</P>
-      <P>We can remove content, or remove someone from {APP_NAME}, if these rules are broken.</P>
+      <P>We don&apos;t accept offensive or abusive content. You can report a photo or a housemate, or block a housemate, from their page. We look at every report within 24 hours and can remove content, or remove someone from {APP_NAME}, if these rules are broken.</P>
 
       <Label>Paying housemates</Label>
       <P>

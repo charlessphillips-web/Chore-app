@@ -68,6 +68,8 @@ export interface Member extends MemberStats {
   streak: Streak | null;
   /** Bathrooms they use (they pick). null = not picked yet (the admin's list applies). */
   bathrooms: string[] | null;
+  /** Housemates they've blocked (see lib/block): no photos from them, no notifications from them. */
+  blocked: string[];
 }
 
 /** houses/{houseId}/logs/{id} — a completed chore. */
@@ -106,6 +108,8 @@ export interface ChoreLog {
   points: number;
   /** Housemates' reactions: uid → emoji. */
   reactions: Record<string, string>;
+  /** Only on this phone: you blocked who did it, or reported it, so its photos and note are hidden (lib/block). */
+  hidden?: boolean;
   /** One line from the chore-doer, e.g. "Did the oven door too". */
   note: string | null;
   /** Optional "before" photo (small JPEG, base64). */

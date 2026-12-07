@@ -33,6 +33,7 @@ import type { NotifyPrefs } from './notifyPrefs';
 import type { BinSchedule } from './bins';
 import { track } from './analytics';
 import { STAKE_MAX, type Stake, type StakeKind } from './stakes';
+import { MAX_BLOCKED, reportMessage, type ReportReason } from './block';
 
 // Firestore stores server timestamps; the app works in millis.
 const ms = (v: unknown): number | null =>
@@ -260,6 +261,7 @@ export const toMember = (id: string, d: DocumentData, period: string): Member =>
       ? { weeks: d.streak.weeks, lastWeek: d.streak.lastWeek }
       : null,
     bathrooms: Array.isArray(d.bathrooms) ? (d.bathrooms as unknown[]).filter((b): b is string => typeof b === 'string') : null,
+    blocked: Array.isArray(d.blocked) ? (d.blocked as unknown[]).filter((b): b is string => typeof b === 'string') : [],
   };
 };
 
@@ -436,6 +438,12 @@ export async function saveBathrooms(houseId: string, chores: HouseChore[], picks
     b.update(memberRef(houseId, uid), { bathrooms: groups ? groups.slice(0, 20) : null });
   }
   await b.commit();
+}
+
+/** Block or unblock a housemate (only on your own member doc; see lib/block). */
+export async function setBlocked(houseId: string, uid: string, blocked: string[]) {
+  await updateDoc(memberRef(houseId, uid), { blocked: blocked.slice(0, MAX_BLOCKED) });
+  track('blocked_set');
 }
 
 export async function setAvatar(houseId: string, uid: string, avatar: Avatar | null) {
@@ -789,7 +797,7 @@ export async function requestChore(opts: {
 
 // ---------- Feedback (bug reports + suggestions) ----------
 
-export type FeedbackType = 'bug' | 'suggestion';
+export type FeedbackType = 'bug' | 'suggestion' | 'report';
 
 /**
  * Sends a bug report or suggestion to feedback/{id}. Only the app owner can
@@ -833,6 +841,42 @@ function notifyOwners(alert: { title: string; body: string; url: string }) {
   })().catch(() => {});
 }
 
+/**
+ * Report a housemate or one of their photos to the Rotawise team. Goes to the
+ * owner inbox like a bug report (with the photo attached), and alerts the owner.
+ */
+export async function reportContent(opts: {
+  uid: string;
+  username: string | null;
+  houseId: string;
+  about: { uid: string; name: string };
+  reason: ReportReason;
+  details: string;
+  logId: string | null;
+  photo: string | null;
+}): Promise<void> {
+  const message = reportMessage(opts.about.name, opts.reason, opts.details, opts.logId || opts.photo ? 'photo' : 'person');
+  await setDoc(doc(collection(db, 'feedback')), {
+    type: 'report',
+    userId: opts.uid,
+    username: opts.username,
+    houseId: opts.houseId,
+    message,
+    screenshot: opts.photo,
+    reportedUid: opts.about.uid,
+    logId: opts.logId,
+    device: {
+      os: Platform.OS,
+      osVersion: String(Platform.Version ?? ''),
+      model: Device.modelName ?? null,
+      appVersion: Constants.expoConfig?.version ?? null,
+    },
+    createdAt: serverTimestamp(),
+  });
+  track('report_sent');
+  notifyOwners(Push.feedbackAlert('report', message));
+}
+
 // ---------- Feedback inbox (app owners only) ----------
 
 export interface FeedbackItem {
@@ -865,7 +909,7 @@ export function watchFeedback(cb: (items: FeedbackItem[]) => void, onError: (e: 
         const r = d.data();
         return {
           id: d.id,
-          type: r.type === 'suggestion' ? 'suggestion' : 'bug',
+          type: r.type === 'suggestion' || r.type === 'report' ? r.type : 'bug',
           username: r.username ?? null,
           message: r.message ?? '',
           screenshot: r.screenshot ?? null,

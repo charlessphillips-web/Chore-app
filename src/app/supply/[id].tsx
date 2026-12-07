@@ -20,7 +20,7 @@ import { colors, themed } from '../../components/theme';
  */
 export default function SupplyScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { user, house, members } = useApp();
+  const { user, house, members, blocked } = useApp();
   const supplies = useSupplies();
   const [photo, setPhoto] = useState<string | null>(null);
   const [price, setPrice] = useState('');
@@ -116,7 +116,7 @@ export default function SupplyScreen() {
           <Text style={styles.sub}>
             Last bought by {nameOf(s.last.uid)} · {agoShort(s.last.at, now)}{s.last.price ? ` · ${formatPrice(s.last.price)}` : ''}
           </Text>
-          {s.last.photo ? <Image source={{ uri: jpegUri(s.last.photo) }} style={styles.lastPhoto} resizeMode="cover" /> : null}
+          {s.last.photo && !blocked.includes(s.last.uid) ? <Image source={{ uri: jpegUri(s.last.photo) }} style={styles.lastPhoto} resizeMode="cover" /> : null}
         </View>
       )}
     </Screen>

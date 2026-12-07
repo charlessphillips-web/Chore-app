@@ -129,7 +129,7 @@ function FeedItem({ log, me }: { log: ChoreLog; me: { uid: string; username: str
         {log.note && <Text style={styles.note}>{log.note}</Text>}
         {log.photoThumb ? (
           <Image source={{ uri: jpegUri(log.photoThumb) }} style={styles.photo} resizeMode="cover" />
-        ) : null}
+        ) : log.hidden ? <Text style={styles.sub}>Photo hidden</Text> : null}
       </Tap>
 
       {(counts.length > 0 || !mine) && (

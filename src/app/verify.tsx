@@ -88,7 +88,7 @@ export default function Verify() {
     }
   }
 
-  const back = () => { Linking.openURL('choreboard://').catch(() => {}); };
+  const back = () => { Linking.openURL('rotawise://').catch(() => {}); };
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: BG }} contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>

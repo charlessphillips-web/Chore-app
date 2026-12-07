@@ -327,6 +327,7 @@ test('feedback: anyone can send a bug or suggestion, nobody can read them back',
   await assertFails(setDoc(doc(collection(env.unauthenticatedContext().firestore(), 'feedback')), report('x')));
   await assertSucceeds(setDoc(doc(collection(db('sam'), 'feedback')), report('sam', { type: 'suggestion', message: 'Add a bin day reminder' })));
   await assertFails(setDoc(doc(collection(db('sam'), 'feedback')), report('sam', { type: 'spam' })));
+  await assertSucceeds(setDoc(doc(collection(db('sam'), 'feedback')), report('sam', { type: 'report', message: 'Report about Alex (a photo): Spam or fake.', reportedUid: 'alex', logId: 'l1' })));
 });
 
 test('ownerPush: only owners write their own address; signed-in users can read', async () => {
@@ -499,6 +500,17 @@ test('offers: withdraw, accept the asking price', async () => {
   await assertFails(updateDoc(offerRef('sam', 'r3'), take(250, null)));
   await assertFails(updateDoc(offerRef('sam', 'r3'), take(250, { method: 'paypal', link: 'https://monzo.me/sam' })));
   await assertSucceeds(updateDoc(offerRef('sam', 'r3'), take(250, MONZO)));
+});
+
+test('blocking: only your own list, a list, at most 50', async () => {
+  await createHouse('alice');
+  await joinHouse('sam');
+  const me = (uid, who = uid) => doc(db(uid), 'houses', 'h1', 'members', who);
+  await assertSucceeds(updateDoc(me('sam'), { blocked: ['alice'] }));
+  await assertSucceeds(updateDoc(me('sam'), { blocked: [] }));
+  await assertFails(updateDoc(me('alice', 'sam'), { blocked: ['alice'] }));
+  await assertFails(updateDoc(me('sam'), { blocked: 'alice' }));
+  await assertFails(updateDoc(me('sam'), { blocked: Array.from({ length: 51 }, (_, i) => `u${i}`) }));
 });
 
 test('profile pictures: your own only, photo or valid character', async () => {

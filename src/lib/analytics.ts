@@ -41,6 +41,8 @@ export const EVENTS = {
   wrapped_share: 'Shared Wrapped',
   bathroom_added: 'Bathroom added',
   feedback_sent: 'Feedback sent',
+  report_sent: 'Report sent',
+  blocked_set: 'Blocked a housemate',
   tab_home: 'Home tab',
   tab_checks: 'Checks tab',
   tab_leaderboard: 'Ranks tab',

@@ -8,7 +8,7 @@ import { jpegUri, pickFromLibrary } from '../../lib/photos';
 import { Button, ErrorText, Input, Label, Loading, notify, Screen, Subtitle } from '../../components/ui';
 import { colors, radius } from '../../components/theme';
 
-const TEXT: Record<FeedbackType, { title: string; intro: string; label: string; placeholder: string; thanks: string }> = {
+const TEXT: Record<Exclude<FeedbackType, 'report'>, { title: string; intro: string; label: string; placeholder: string; thanks: string }> = {
   bug: {
     title: 'Report a bug',
     intro: 'What went wrong? Tell us what you were doing and what happened. A screenshot helps a lot (on iPhone: side button + volume up).',
@@ -28,7 +28,7 @@ const TEXT: Record<FeedbackType, { title: string; intro: string; label: string; 
 /** Everyone: send a bug report or a suggestion, optionally with a screenshot. */
 export default function Feedback() {
   const params = useLocalSearchParams<{ type?: string }>();
-  const kind: FeedbackType = params.type === 'suggestion' ? 'suggestion' : 'bug';
+  const kind: Exclude<FeedbackType, 'report'> = params.type === 'suggestion' ? 'suggestion' : 'bug';
   const t = TEXT[kind];
   const { user, profile } = useApp();
   const [message, setMessage] = useState('');

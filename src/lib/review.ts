@@ -34,11 +34,12 @@ export function effectiveStatus(
 
 /** Should this chore be in `uid`'s Checks list? (Not theirs, not already verified by them.) */
 export function needsCheckBy(
-  log: { status: ReviewStatus; at: number; userId: string; checks?: string[] | null },
+  log: { status: ReviewStatus; at: number; userId: string; checks?: string[] | null; hidden?: boolean },
   uid: string,
   now: number = Date.now(),
 ): boolean {
-  return log.userId !== uid && effectiveStatus(log, now) === 'pending' && !(log.checks ?? []).includes(uid);
+  // A hidden photo (you blocked them, or reported it) is left to the others (or passes after 24h).
+  return log.userId !== uid && !log.hidden && effectiveStatus(log, now) === 'pending' && !(log.checks ?? []).includes(uid);
 }
 
 /** Hours and minutes left before auto-verification, e.g. "23h left". */

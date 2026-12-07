@@ -5,15 +5,18 @@
  */
 import { ownerAlertMessages, toExpo, type PushMessage } from './pushMessages';
 import { wants } from './notifyPrefs';
+import { mutedBy } from './block';
+import { auth } from './firebase';
 import type { Member } from './types';
 
 export interface Send { to: string[]; msg: PushMessage }
 
 export async function sendNotifications(members: Member[], sends: Send[]): Promise<boolean> {
   const byUid = new Map(members.map((m) => [m.uid, m]));
+  const me = auth.currentUser?.uid ?? null;
   const msgs = sends.flatMap((s) => [...new Set(s.to)].flatMap((u) => {
     const m = byUid.get(u);
-    return m?.pushToken && wants(m.notifPrefs, s.msg.kind) ? [toExpo(s.msg, m.pushToken)] : [];
+    return m?.pushToken && wants(m.notifPrefs, s.msg.kind) && !mutedBy(m, me) ? [toExpo(s.msg, m.pushToken)] : [];
   }));
   if (!msgs.length) return false;
   try {

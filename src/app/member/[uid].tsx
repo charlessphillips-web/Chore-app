@@ -6,11 +6,13 @@ import { watchMemberLogs } from '../../lib/db';
 import { periodKey } from '../../lib/period';
 import { agoShort, displayName } from '../../lib/rooms';
 import { jpegUri } from '../../lib/photos';
+import { hideForMe } from '../../lib/block';
 import { pointsLabel } from '../../lib/together';
 import { haptics } from '../../lib/haptics';
 import type { ChoreLog } from '../../lib/types';
 import { Avatar } from '../../components/Avatar';
 import { StatusBadge } from '../../components/StatusBadge';
+import { ReportBlock } from '../../components/ReportBlock';
 import { Loading, Screen, Section, Title } from '../../components/ui';
 import { Tap } from '../../components/Tap';
 import { colors, themed } from '../../components/theme';
@@ -18,7 +20,7 @@ import { colors, themed } from '../../components/theme';
 /** A housemate's page (tap their name on House): everything they've done. */
 export default function MemberScreen() {
   const { uid } = useLocalSearchParams<{ uid: string }>();
-  const { user, house, members, logs: recent } = useApp();
+  const { user, house, members, logs: recent, blocked } = useApp();
   const [logs, setLogs] = useState<ChoreLog[] | null>(null);
   const houseId = house?.id;
   useEffect(() => {
@@ -30,7 +32,9 @@ export default function MemberScreen() {
   if (!user || !house || !m) return <Loading />;
 
   const mine = (l: ChoreLog) => l.userId === uid || l.with.includes(uid);
-  const list = (logs ?? recent.filter(mine)).filter((l) => l.status !== 'rejected');
+  // The full history comes straight from the database, so hide blocked/reported photos here too (lib/block).
+  const list = hideForMe(logs ?? recent.filter(mine), blocked, recent.filter((l) => l.hidden).map((l) => l.id))
+    .filter((l) => l.status !== 'rejected');
   const now = new Date().getTime();
   const period = periodKey(new Date(), house.reset);
   const thisPeriod = list.filter((l) => l.period === period);
@@ -92,6 +96,7 @@ export default function MemberScreen() {
           })}
         </View>
       )}
+      <ReportBlock uid={uid} />
     </Screen>
   );
 }

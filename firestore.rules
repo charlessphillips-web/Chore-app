@@ -227,7 +227,7 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['day', 'event', 'n'])
         && request.resource.data.day is string && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && request.resource.data.event in ['app_open', 'intro_start', 'intro_skip', 'intro_finish', 'account_created', 'signup', 'house_create', 'house_join', 'first_chore', 'chore_log', 'chore_flag', 'chore_nudge', 'chore_verify', 'chore_sendback', 'offer_create', 'offer_counter', 'offer_accept', 'offer_paid', 'avatar_set', 'away_set', 'reaction', 'bonus_given', 'bathrooms_set', 'supply_out', 'supply_bought', 'help_claimed', 'party_started', 'party_job_claimed', 'signin_apple', 'signin_google', 'wrapped_open', 'wrapped_share', 'bathroom_added', 'feedback_sent', 'tab_home', 'tab_checks', 'tab_leaderboard', 'tab_pay', 'tab_house', 'tab_settings']
+        && request.resource.data.event in ['app_open', 'intro_start', 'intro_skip', 'intro_finish', 'account_created', 'signup', 'house_create', 'house_join', 'first_chore', 'chore_log', 'chore_flag', 'chore_nudge', 'chore_verify', 'chore_sendback', 'offer_create', 'offer_counter', 'offer_accept', 'offer_paid', 'avatar_set', 'away_set', 'reaction', 'bonus_given', 'bathrooms_set', 'supply_out', 'supply_bought', 'help_claimed', 'party_started', 'party_job_claimed', 'signin_apple', 'signin_google', 'wrapped_open', 'wrapped_share', 'bathroom_added', 'feedback_sent', 'report_sent', 'blocked_set', 'tab_home', 'tab_checks', 'tab_leaderboard', 'tab_pay', 'tab_house', 'tab_settings']
         && id == request.resource.data.day + '_' + request.resource.data.event
         && request.resource.data.n == 1;
       allow update: if signedIn()
@@ -261,7 +261,7 @@ service cloud.firestore {
     match /feedback/{feedbackId} {
       allow create: if signedIn()
         && request.resource.data.userId == me()
-        && request.resource.data.type in ['bug', 'suggestion']
+        && request.resource.data.type in ['bug', 'suggestion', 'report']
         && request.resource.data.message is string
         && request.resource.data.message.size() >= 5
         && request.resource.data.message.size() <= 2000
@@ -317,7 +317,7 @@ service cloud.firestore {
         // (Push addresses also go in pushTokens/, private, for when the Rotawise server sends notifications.)
         allow update: if signedIn() && me() == uid
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['username', 'pushToken', 'notifOn', 'stats', 'lastCompletedAt', 'currentPeriod', 'avatar', 'lastSeenAt', 'notifPrefs', 'aways', 'streak', 'bathrooms'])
+               .hasOnly(['username', 'pushToken', 'notifOn', 'stats', 'lastCompletedAt', 'currentPeriod', 'avatar', 'lastSeenAt', 'notifPrefs', 'aways', 'streak', 'bathrooms', 'blocked'])
           && (request.resource.data.get('pushToken', null) == null
               || (request.resource.data.pushToken is string && request.resource.data.pushToken.size() < 300))
           && (!('notifOn' in request.resource.data) || request.resource.data.notifOn is bool)
@@ -326,6 +326,7 @@ service cloud.firestore {
               && request.resource.data.streak.weeks <= resource.data.get('streak', {}).get('weeks', 1) + 1
               && request.resource.data.streak.lastWeek is string && request.resource.data.streak.lastWeek.size() == 10))
           && (!('aways' in request.resource.data) || (request.resource.data.aways is list && request.resource.data.aways.size() <= 20))
+          && (!('blocked' in request.resource.data) || (request.resource.data.blocked is list && request.resource.data.blocked.size() <= 50))
           && validBathrooms()
           && (!('notifPrefs' in request.resource.data) || (request.resource.data.notifPrefs is map
               && request.resource.data.notifPrefs.keys().hasOnly(['turn', 'nudge', 'check', 'redo', 'reactions', 'offers', 'payments', 'bins', 'reset', 'weekly'])))

@@ -41,6 +41,11 @@ function Report({ item }: { item: FeedbackItem }) {
   const [big, setBig] = useState(false);
   const [busy, setBusy] = useState(false);
   const bug = item.type === 'bug';
+  const report = item.type === 'report';
+  const tag = report
+    ? { icon: 'flag-outline' as const, color: colors.danger, label: 'Report' }
+    : bug ? { icon: 'bug-outline' as const, color: colors.danger, label: 'Bug' }
+    : { icon: 'bulb-outline' as const, color: colors.primaryBright, label: 'Suggestion' };
 
   async function toggle() {
     setBusy(true);
@@ -55,9 +60,9 @@ function Report({ item }: { item: FeedbackItem }) {
   return (
     <Card style={item.done ? { opacity: 0.6 } : undefined}>
       <View style={styles.top}>
-        <View style={[styles.tag, { borderColor: bug ? colors.danger : colors.primaryBright }]}>
-          <Icon name={bug ? 'bug-outline' : 'bulb-outline'} size={14} color={bug ? colors.danger : colors.primaryBright} />
-          <Text style={[styles.tagText, { color: bug ? colors.danger : colors.primaryBright }]}>{bug ? 'Bug' : 'Suggestion'}</Text>
+        <View style={[styles.tag, { borderColor: tag.color }]}>
+          <Icon name={tag.icon} size={14} color={tag.color} />
+          <Text style={[styles.tagText, { color: tag.color }]}>{tag.label}</Text>
         </View>
         <Text style={type.small}>{timeAgo(item.createdAt)}</Text>
       </View>
