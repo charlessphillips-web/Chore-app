@@ -25,6 +25,7 @@ export default function SettingsLayout() {
       <Stack.Screen name="appearance" options={{ title: 'Appearance' }} />
       <Stack.Screen name="app-icon" options={{ title: 'App icon' }} />
       <Stack.Screen name="bathrooms" options={{ title: 'Bathrooms' }} />
+      <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
     </Stack>
   );
 }

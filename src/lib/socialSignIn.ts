@@ -5,7 +5,7 @@
 import { Platform } from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
-import { linkWithCredential, OAuthProvider } from 'firebase/auth';
+import { linkWithCredential, OAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { auth } from './firebase';
 import { signInWithCred, type Provider } from './socialCore';
 
@@ -37,4 +37,10 @@ export async function continueWith(provider: Provider): Promise<void> {
 export async function connect(provider: Provider): Promise<void> {
   if (provider !== 'apple' || !auth.currentUser) throw new Error('Not available here.');
   await linkWithCredential(auth.currentUser, await appleCredential());
+}
+
+/** Prove it's you again (Apple asks for Face ID), e.g. before deleting your account. */
+export async function reconfirm(provider: Provider): Promise<void> {
+  if (provider !== 'apple' || !auth.currentUser) throw new Error('Not available here.');
+  await reauthenticateWithCredential(auth.currentUser, await appleCredential());
 }

@@ -54,6 +54,13 @@ export async function signOutUser(): Promise<void> {
   await signOut(auth);
 }
 
+/** Prove it's you again with your password (Firebase asks before deleting an account). */
+export async function reconfirmPassword(password: string): Promise<void> {
+  const u = auth.currentUser;
+  if (!u || !u.email) throw new Error('Sign in first.');
+  await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, password));
+}
+
 /** Change your password while signed in (asks for the current one first, as Firebase requires). */
 export async function changePassword(current: string, next: string): Promise<void> {
   const u = auth.currentUser;

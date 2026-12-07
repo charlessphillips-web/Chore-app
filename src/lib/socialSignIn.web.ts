@@ -11,8 +11,9 @@ export async function availableProviders(): Promise<Provider[]> {
 }
 
 // The website build of Firebase has pop-up sign-in; TypeScript only sees the phone types, so describe them here.
-const { linkWithPopup, signInWithPopup } = fbAuth as unknown as {
+const { linkWithPopup, reauthenticateWithPopup, signInWithPopup } = fbAuth as unknown as {
   linkWithPopup: (user: User, provider: AuthProvider) => Promise<unknown>;
+  reauthenticateWithPopup: (user: User, provider: AuthProvider) => Promise<unknown>;
   signInWithPopup: (a: typeof auth, provider: AuthProvider) => Promise<unknown>;
 };
 
@@ -43,4 +44,10 @@ export async function continueWith(provider: Provider): Promise<void> {
 export async function connect(provider: Provider): Promise<void> {
   if (provider !== 'google' || !auth.currentUser) throw new Error('Not available here.');
   await linkWithPopup(auth.currentUser, google());
+}
+
+/** Prove it's you again (Google pop-up), e.g. before deleting your account. */
+export async function reconfirm(provider: Provider): Promise<void> {
+  if (provider !== 'google' || !auth.currentUser) throw new Error('Not available here.');
+  await reauthenticateWithPopup(auth.currentUser, google());
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useApp } from '../../context/AppContext';
-import { deleteAccount, isAppOwner, leaveHouse } from '../../lib/db';
+import { isAppOwner, leaveHouse } from '../../lib/db';
 import { signOutUser } from '../../lib/account';
 import { BackLink, confirm, Icon, Label, ListGroup, ListRow, Loading, notify, Screen, PageTitle, Toggle } from '../../components/ui';
 import { startTour } from '../../components/tour/TourHost';
@@ -69,22 +69,6 @@ export default function SettingsIndex() {
       router.replace('/');
     } catch (e) {
       notify('Could not log out', (e as Error).message);
-    }
-  }
-
-  async function del() {
-    const ok = await confirm(
-      'Delete your account?',
-      'This permanently deletes your details and removes you from your house. It cannot be undone.',
-      'Delete',
-    );
-    if (!ok) return;
-    setBusy('delete');
-    try {
-      await deleteAccount(user!.uid, house, members);
-    } catch (e) {
-      notify('Could not delete account', (e as Error).message);
-      setBusy(null);
     }
   }
 
@@ -220,7 +204,7 @@ export default function SettingsIndex() {
       <ListGroup>
         <ListRow icon="log-out-outline" title="Log out" onPress={busy ? undefined : logOut} chevron={false} />
         <ListRow icon="exit-outline" title={busy === 'leave' ? 'Leaving…' : 'Leave house'} onPress={busy ? undefined : leave} chevron={false} />
-        <ListRow icon="trash-outline" title={busy === 'delete' ? 'Deleting…' : 'Delete my account'} danger onPress={busy ? undefined : del} chevron={false} />
+        <ListRow icon="trash-outline" title="Delete my account" danger onPress={busy ? undefined : () => router.push('/settings/delete-account')} chevron={false} />
       </ListGroup>
 
       {/* Tap the version line for the update report (and your account ID, for bug reports). */}

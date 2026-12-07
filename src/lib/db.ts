@@ -4,7 +4,7 @@ import {
   arrayRemove, arrayUnion, runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch,
   type DocumentData, type FirestoreError,
 } from 'firebase/firestore';
-import { deleteUser } from 'firebase/auth';
+import { deleteUser, signOut } from 'firebase/auth';
 import { Platform } from 'react-native';
 import * as Device from 'expo-device';
 import Constants from 'expo-constants';
@@ -164,10 +164,23 @@ export async function leaveHouse(uid: string, house: House, members: Member[]): 
 }
 
 /** Deletes the user's profile and account completely. */
+/**
+ * Deletes your account. Call it straight after re-confirming it's you
+ * (Firebase won't delete a login you signed in to a while ago), so the login
+ * goes too, not just your details.
+ */
 export async function deleteAccount(uid: string, house: House | null, members: Member[]): Promise<void> {
   if (house) await leaveHouse(uid, house, members);
   await deleteDoc(userRef(uid));
-  if (auth.currentUser) await deleteUser(auth.currentUser);
+  const u = auth.currentUser;
+  if (!u) return;
+  try {
+    await deleteUser(u);
+  } catch (e) {
+    // A guest login (no email or Apple) can't re-confirm: it holds nothing now, so just sign it out.
+    if (u.isAnonymous) await signOut(auth);
+    else throw e;
+  }
 }
 
 /** Clears your house if you were removed from it (your profile still pointed there). */
