@@ -20,7 +20,7 @@ Rotawise is a free iPhone app for UK student houses that makes chores fair and s
 - Firebase: Auth (email/password; Sign in with Apple on iPhone; Google on web only), Firestore (+ security rules with emulator tests in rules-tests/), Cloud Functions (functions/), Hosting (rotawise.org).
 - EAS Build + auto-submit to TestFlight. Firebase project: choreboard-58094. iOS bundle: com.rotawise.app. Expo slug still "choreboard".
 - Local folder on the owner's Mac: chore-app.
-- Checks: npx tsc --noEmit · npx expo lint · npm test (node --test, 194 tests) · rules tests: cd rules-tests && npm test (52 tests).
+- Checks: npx tsc --noEmit · npx expo lint · npm test (node --test, 200 tests) · rules tests: cd rules-tests && npm test (53 tests).
 
 ## Git branches
 - `claude/serene-franklin-nsrjm1`: the first long chat (8 Nov – 5 Dec 2026) built the app here.
@@ -49,6 +49,7 @@ Rotawise is a free iPhone app for UK student houses that makes chores fair and s
 - TestFlight fixes, the rest (6 Dec): email gate auto-checks; rotawise.org/verify page; "+ Add chore" buttons; Settings → Chores grouped by room; bin days step by step; bathrooms in steps (name + Toilet/Shower/Sink, admin picks who uses which, "<Name> joined" nudge, renames keep picks + turn counts, old admin lists carried over); Home big room cards → room pages (/room/<slug>); ✈️ Away card + "Pause my turns" screen.
 
 ## Decisions and why
+- Block = hide + mute (owner, 7 Dec): blocker stops seeing their photos/notes/photo avatar/reactions and their phone skips notifying the blocker (sender-side, as there's no server). Blocked people's chores drop out of your checks (others check, or 24h auto-pass); chores still rotate. Reported photos are hidden on the reporter's phone (AsyncStorage).
 - Expo Router + EAS (no local Xcode): build in the cloud from a MacBook Air.
 - Back button top left, not top right: iOS convention, users expect it there.
 - Tour visits each real page rather than a slideshow: a non-technical tester didn't know what chore buttons or the Pay page did.
@@ -69,10 +70,10 @@ npm run deploy:web   # website
 
 ## Still to do before App Store launch
 1. App Store must-haves:
-   - Report/block a housemate (Apple requires it for user content like photos).
-   - Rename leftovers "choreboard" → "rotawise" (Expo slug etc.).
-   - Set version to 1.0.0.
-   - Demo account for App Review (password only goes in Apple's form).
+   - Report/block: BUILT 7 Dec (src/lib/block.ts). Owner must answer reports within 24h (promised in Terms + report screen).
+   - Rename: app link is now rotawise:// (choreboard:// kept), Android id com.rotawise.app. Expo slug/owner "choreboard" and Firebase project id stay on purpose (renaming breaks builds; users never see them).
+   - Set version to 1.0.0 ON LAUNCH DAY only (owner, 7 Dec).
+   - Demo account for App Review: an email/password account with a demo house, typed into App Store Connect → App Review Information (password only goes in Apple's form).
 2. Sign in with Apple fix: Firebase console → Project settings → Add app → iOS → bundle ID com.rotawise.app → Register; check Authentication → Sign-in method → Apple is enabled. (Error was auth/invalid-credential = token audience mismatch.)
 3. Google sign-in on iPhone: not built yet (needs a Google iOS client ID, a native module and a new build). Currently hidden on iPhone.
 4. Put the real App Store link into the website at launch, AND into the invite message (src/lib/invite.ts, line 1).
