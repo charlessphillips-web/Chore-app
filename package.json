@@ -57,7 +57,8 @@
     "lint": "expo lint",
     "deploy:web": "expo export --platform web && node scripts/build-site.mjs && npx firebase-tools deploy --only hosting --project choreboard-58094",
     "deploy:server": "npm --prefix functions install && npx firebase-tools deploy --only functions,firestore --project choreboard-58094",
-    "update:app": "npx eas-cli@latest update --channel production --environment production --platform ios --message \"Rotawise update\""
+    "update:app": "npx eas-cli@latest update --channel production --environment production --platform ios --message \"Rotawise update\"",
+    "deploy:email": "npx firebase-tools deploy --only functions:authEmailSend --project choreboard-58094"
   },
   "private": true
 }

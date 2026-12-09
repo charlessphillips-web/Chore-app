@@ -186,3 +186,6 @@ export async function weeklyRound(now = new Date()) {
   }
 }
 export const weeklySummary = schedule('0 18 * * 0').onRun(() => weeklyRound());
+
+// Our own account emails (confirm email, reset password) via Resend.
+export { authEmailSend } from './authEmail.ts';

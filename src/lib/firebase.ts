@@ -1,4 +1,5 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
+import { getFunctions, type Functions } from 'firebase/functions';
 import { initializeAuth, getAuth, getReactNativePersistence, connectAuthEmulator, type Auth } from 'firebase/auth';
 import { initializeFirestore, getFirestore, connectFirestoreEmulator, type Firestore } from 'firebase/firestore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -43,6 +44,11 @@ export const auth: Auth =
 export const db: Firestore = firstInit
   ? initializeFirestore(app, { experimentalAutoDetectLongPolling: true })
   : getFirestore(app);
+
+/** Server functions (London). Only our account emails live there for now. */
+export const functions: Functions = getFunctions(app, 'europe-west2');
+/** True when testing against the local emulators: the real server is left alone. */
+export const usingEmulator = useEmulator;
 
 if (useEmulator && firstInit) {
   connectAuthEmulator(auth, `http://${emulatorHost}:9099`, { disableWarnings: true });
