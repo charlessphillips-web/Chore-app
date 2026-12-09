@@ -65,9 +65,12 @@ export const authEmailSend = onCall({ region: 'europe-west2', secrets: [RESEND_A
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { Authorization: `Bearer ${RESEND_API_KEY.value()}`, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${RESEND_API_KEY.value().trim()}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from: FROM, to: [email], subject: mail.subject, html: mail.html, text: mail.text }),
   });
-  if (!res.ok) throw new HttpsError('unavailable', `Resend ${res.status}`);
+  if (!res.ok) {
+    console.error('Resend refused the email', res.status, (await res.text()).slice(0, 300));
+    throw new HttpsError('unavailable', `Resend ${res.status}`);
+  }
   return { sent: true };
 });
