@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { periodKey, periodLabel, periodStart, previousPeriodKey } from '../lib/period';
@@ -10,7 +11,7 @@ import { WEB_URL } from '../lib/legal';
 import { haptics } from '../lib/haptics';
 import { track } from '../lib/analytics';
 import { Icon, Loading, notify } from '../components/ui';
-import { colors, shade, tint, themed } from '../components/theme';
+import { themed, youVivid } from '../components/theme';
 
 interface Slide { kicker: string; big?: string; title: string; body?: string; you?: boolean }
 
@@ -19,12 +20,16 @@ interface Slide { kicker: string; big?: string; title: string; body?: string; yo
  * ?p=last → the period that just ended (shown once at the start of a new
  * period); ?p=now → a sneak peek of the current one so far.
  */
-/** Wrapped is always a dark, colourful story (in Light mode too). */
+/**
+ * Wrapped is painted in your colour (Settings → Your colour), Spotify-style:
+ * your colour with dark text, and the "You" slide flipped to black with your colour on it.
+ */
+const INK = '#0B0A12';
 const W = '#F2F2F2';
 
 export default function WrappedScreen() {
   const { p } = useLocalSearchParams<{ p?: string }>();
-  const { user, house, membersIn, stakes } = useApp();
+  const { user, house, membersIn, stakes, youColor } = useApp();
   const insets = useSafeAreaInsets();
   const [i, setI] = useState(0);
   if (!user || !house) return <Loading />;
@@ -72,7 +77,10 @@ export default function WrappedScreen() {
 
   const s = slides[Math.min(i, slides.length - 1)];
   const end = i >= slides.length - 1;
-  const accent = s.you ? colors.you : colors.brand;
+  void youColor; // re-render when you change colour
+  const vivid = youVivid();
+  const bg = s.you ? INK : vivid;
+  const fg = s.you ? W : INK;
   const go = (d: number) => { haptics.select(); setI((x) => Math.max(0, Math.min(slides.length - 1, x + d))); };
   const close = () => (router.canGoBack() ? router.back() : router.replace('/home'));
 
@@ -94,19 +102,20 @@ export default function WrappedScreen() {
   }
 
   return (
-    <View style={[styles.page, { backgroundColor: shade(accent, 0.78), paddingTop: insets.top + 10, paddingBottom: insets.bottom + 16 }]}>
+    <View style={[styles.page, { backgroundColor: bg, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 16 }]}>
+      <StatusBar style={s.you ? 'light' : 'dark'} />
       <View style={styles.bars}>
-        {slides.map((_, n) => <View key={n} style={[styles.bar, { backgroundColor: n <= i ? W : 'rgba(255,255,255,0.25)' }]} />)}
+        {slides.map((_, n) => <View key={n} style={[styles.bar, { backgroundColor: n <= i ? fg : s.you ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.2)' }]} />)}
       </View>
       <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} style={styles.close}>
-        <Icon name="close" size={24} color={W} />
+        <Icon name="close" size={24} color={fg} />
       </Pressable>
 
       <View style={styles.body}>
-        <Text style={[styles.kicker, { color: W }]}>{s.kicker}</Text>
-        <Text style={styles.title}>{s.title}</Text>
-        {s.big && <Text style={[styles.big, { color: s.you ? tint(colors.you, 0.25) : W }]} adjustsFontSizeToFit numberOfLines={1}>{s.big}</Text>}
-        {s.body && <Text style={styles.text}>{s.body}</Text>}
+        <Text style={[styles.kicker, { color: fg }]}>{s.kicker}</Text>
+        <Text style={[styles.title, { color: fg }]}>{s.title}</Text>
+        {s.big && <Text style={[styles.big, { color: s.you ? vivid : fg }]} adjustsFontSizeToFit numberOfLines={1}>{s.big}</Text>}
+        {s.body && <Text style={[styles.text, { color: fg }]}>{s.body}</Text>}
       </View>
 
       {/* Tap left / right to go back / forward (like stories). */}
@@ -118,13 +127,13 @@ export default function WrappedScreen() {
       <View style={styles.footer}>
         {end ? (
           <>
-            <Pressable onPress={share} accessibilityRole="button" style={styles.btn}><Text style={styles.btnText}>Share</Text></Pressable>
-            <Pressable onPress={close} accessibilityRole="button" style={styles.ghost}><Text style={styles.ghostText}>Done</Text></Pressable>
+            <Pressable onPress={share} accessibilityRole="button" style={[styles.btn, { backgroundColor: fg }]}><Text style={[styles.btnText, { color: bg }]}>Share</Text></Pressable>
+            <Pressable onPress={close} accessibilityRole="button" style={styles.ghost}><Text style={[styles.ghostText, { color: fg }]}>Done</Text></Pressable>
           </>
         ) : (
-          <Text style={styles.hint}>Tap to continue →</Text>
+          <Text style={[styles.hint, { color: fg }]}>Tap to continue →</Text>
         )}
-        <Text style={styles.site}>rotawise.org</Text>
+        <Text style={[styles.site, { color: fg }]}>rotawise.org</Text>
       </View>
     </View>
   );
@@ -142,7 +151,7 @@ const styles = themed(() => StyleSheet.create({
   bar: { flex: 1, height: 3, borderRadius: 2, borderCurve: 'continuous' },
   close: { position: 'absolute', right: 18, top: 56, zIndex: 3 },
   body: { flex: 1, justifyContent: 'center', gap: 10 },
-  kicker: { fontSize: 11, letterSpacing: 0, opacity: 0.8 },
+  kicker: { fontSize: 13, fontWeight: '600', letterSpacing: 0, opacity: 0.8 },
   title: { fontSize: 34, fontWeight: '700', letterSpacing: -1, color: W, lineHeight: 38 },
   big: { fontSize: 96, fontWeight: '700', letterSpacing: -4, lineHeight: 104 },
   text: { fontSize: 17, color: W, opacity: 0.85, lineHeight: 24 },

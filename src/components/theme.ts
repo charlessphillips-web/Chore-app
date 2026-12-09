@@ -118,6 +118,9 @@ export function applyYouColor(hex: string) {
   if (c) colors.you = isLight ? c.light : c.dark;
 }
 
+/** Your colour at full brightness (the Dark-mode shade), whatever the mode: Wrapped uses it as its background. */
+export const youVivid = () => (YOU_COLORS.find((x) => x.hex === youId) ?? YOU_COLORS[0]).dark;
+
 /** A swatch's colour as shown in the current mode. */
 export const swatch = (c: (typeof YOU_COLORS)[number]) => (isLight ? c.light : c.dark);
 
