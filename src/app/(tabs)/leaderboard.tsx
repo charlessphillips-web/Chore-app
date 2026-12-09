@@ -97,13 +97,21 @@ export default function Leaderboard() {
         </>
       )}
 
-      {(freshPeriod || house.stakes || isAdmin) && <Section>This period</Section>}
-      {freshPeriod && (
+      {(freshPeriod || houseTotal > 0 || house.stakes || isAdmin) && <Section>This period</Section>}
+      {freshPeriod ? (
         <RowButton
           icon="gift-outline"
           title="Last period, wrapped"
           subtitle={periodLabel(new Date(start.getTime() - DAY / 2), rule)}
           onPress={() => { track('wrapped_open'); router.push({ pathname: '/wrapped', params: { p: 'last' } }); }}
+        />
+      ) : houseTotal > 0 && (
+        // A sneak peek of this period's Wrapped; the full one arrives when it ends.
+        <RowButton
+          icon="gift-outline"
+          title="Your Wrapped so far"
+          subtitle={`The full one comes in ${daysLeft} day${daysLeft === 1 ? '' : 's'}`}
+          onPress={() => { track('wrapped_open'); router.push({ pathname: '/wrapped', params: { p: 'now' } }); }}
         />
       )}
       <StakesCard />
