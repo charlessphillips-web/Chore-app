@@ -43,6 +43,15 @@ export const authEmailSend = onCall({ region: 'europe-west2', secrets: [RESEND_A
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpsError('invalid-argument', 'That email address doesn’t look right.');
   if (!(await allowed(email))) throw new HttpsError('resource-exhausted', 'We just sent one. Wait a minute, and check your Junk folder too.');
 
+  // Check the account exists first: with Firebase's email-enumeration protection on, an unknown
+  // address doesn't fail, it just comes back without a link (auth/internal-error).
+  try {
+    await getAuth().getUserByEmail(email);
+  } catch (e) {
+    if ((e as { code?: string }).code === 'auth/user-not-found') return { sent: true };
+    throw e;
+  }
+
   let link: string;
   try {
     link = ourLink(kind === 'verify' ? await getAuth().generateEmailVerificationLink(email) : await getAuth().generatePasswordResetLink(email));
