@@ -60,7 +60,8 @@ Rotawise is a free iPhone app for UK student houses that makes chores fair and s
 - Landing page is a separate plain HTML page, not inside the app: loads instantly, Google can read it, and it can be changed without an app update.
 - Toilet roll per bathroom (only its users), kitchen supplies house-wide: fairness, nobody buys for a loo they don't use.
 - No third-party trackers/fonts on the website (self-hosted font): UK GDPR, no cookie banner needed.
-- Firebase stays on the free Spark plan (no Cloud Functions deploy; deploy:server fails asking for Blaze). All notifications are sent phone-to-phone or scheduled on the phone (reminders.ts); functions/ is ready for if we ever switch to Blaze.
+- Firebase is on the Blaze plan since 9 Dec (for our own emails; owner should keep a £5 budget alert). Notifications are STILL sent phone-to-phone or scheduled on the phone (reminders.ts). Deploy ONLY the email function (npm run deploy:email = functions:authEmailSend). NEVER run deploy:server: the other functions in functions/ would send every push notification twice.
+- Own account emails (9 Dec, BUILT): functions/src/authEmail.ts (authEmailSend, europe-west2) makes the Firebase link, points it at rotawise.org/verify and sends our designed email (src/lib/authEmails.ts) through Resend (domain rotawise.org, EU/Ireland region; key in Firebase secret RESEND_API_KEY, set via functions:secrets:set). Rate limit 1/min, 10/day per email. If the function isn't deployed or fails, the app falls back to Firebase's built-in email.
 - Security: never commit service-account.json, .env or .firebase/; keep the Apple .p8 key private; never paste secrets in chat; don't run npm audit fix --force. Firebase web config is public by design.
 
 ## How the owner runs things
