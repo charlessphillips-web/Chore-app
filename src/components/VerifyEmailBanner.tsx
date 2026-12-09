@@ -21,7 +21,7 @@ export function VerifyEmailBanner() {
         We sent a link to {user.email}. Tap it so you can always get back into your account.
       </Text>
       <Text style={type.small}>
-        It comes from noreply@choreboard-58094.firebaseapp.com, so check your Junk folder.
+        It comes from Rotawise (noreply@rotawise.org). Not there? Check your Junk folder and tap “Not junk”.
       </Text>
       {status && <Text style={[type.small, { color: status.ok ? colors.success : colors.danger }]}>{status.text}</Text>}
       <View style={{ flexDirection: 'row', gap: space.sm }}>

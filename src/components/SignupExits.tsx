@@ -82,7 +82,7 @@ export function ConfirmEmailGate({ onVerified }: { onVerified: () => void }) {
         here. This makes sure you can always get back into your account.
       </Subtitle>
       <Card style={{ gap: 6 }}>
-        <Text style={type.small}>Not there? Check Junk/Spam. It comes from noreply@choreboard-58094.firebaseapp.com.</Text>
+        <Text style={type.small}>Not there? Check Junk/Spam. It comes from Rotawise (noreply@rotawise.org): tap “Not junk” so the next one lands in your inbox.</Text>
       </Card>
       <ErrorText>{error}</ErrorText>
       {info && <Text style={[type.small, { color: colors.success }]}>{info}</Text>}
