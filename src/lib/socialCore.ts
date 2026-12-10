@@ -1,5 +1,5 @@
 /** Shared bits for "Continue with Apple / Google" (see socialSignIn.ts / .web.ts). */
-import { linkWithCredential, signInWithCredential, type AuthCredential } from 'firebase/auth';
+import { linkWithCredential, OAuthProvider, signInWithCredential, type AuthCredential } from 'firebase/auth';
 import { auth } from './firebase';
 import { fallbackError } from './errors';
 
@@ -28,6 +28,9 @@ export async function signInWithCred(cred: AuthCredential): Promise<void> {
       // Already a Rotawise account for this Apple ID, or for its email: sign into that
       // one instead (Firebase then says how, if the email account has no Apple yet).
       if (!['auth/credential-already-in-use', 'auth/email-already-in-use'].includes((e as { code?: string }).code ?? '')) throw e;
+      // Apple's token can only be used once (its nonce), so use the fresh one Firebase hands back.
+      await signInWithCredential(auth, OAuthProvider.credentialFromError(e as never) ?? cred);
+      return;
     }
   }
   await signInWithCredential(auth, cred);
