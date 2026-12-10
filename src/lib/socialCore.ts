@@ -25,7 +25,9 @@ export async function signInWithCred(cred: AuthCredential): Promise<void> {
       await linkWithCredential(u, cred);
       return;
     } catch (e) {
-      if ((e as { code?: string }).code !== 'auth/credential-already-in-use') throw e;
+      // Already a Rotawise account for this Apple ID, or for its email: sign into that
+      // one instead (Firebase then says how, if the email account has no Apple yet).
+      if (!['auth/credential-already-in-use', 'auth/email-already-in-use'].includes((e as { code?: string }).code ?? '')) throw e;
     }
   }
   await signInWithCredential(auth, cred);
@@ -36,7 +38,7 @@ export function socialError(e: unknown, provider: Provider): string | null {
   const code = (e as { code?: string }).code ?? '';
   const name = PROVIDER_NAMES[provider];
   if (['ERR_REQUEST_CANCELED', 'ERR_CANCELED', 'auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled'].includes(code)) return null;
-  if (code === 'auth/account-exists-with-different-credential') {
+  if (code === 'auth/account-exists-with-different-credential' || code === 'auth/email-already-in-use') {
     return `You already have a Rotawise account with that email. Sign in with your email and password, then connect ${name} in Settings → Your login.`;
   }
   if (code === 'auth/credential-already-in-use' || code === 'auth/provider-already-linked') {

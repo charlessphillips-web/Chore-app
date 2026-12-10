@@ -31,7 +31,7 @@ export async function continueWith(provider: Provider): Promise<void> {
       await linkWithPopup(u, google());
       return;
     } catch (e) {
-      if ((e as { code?: string }).code !== 'auth/credential-already-in-use') throw e;
+      if (!['auth/credential-already-in-use', 'auth/email-already-in-use'].includes((e as { code?: string }).code ?? '')) throw e;
       const cred = GoogleAuthProvider.credentialFromError(e as never);
       if (!cred) throw e;
       await signInWithCredential(auth, cred);
