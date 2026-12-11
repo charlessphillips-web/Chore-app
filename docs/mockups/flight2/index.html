@@ -1,0 +1,186 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rotawise flight ideas 2</title><style>
+@font-face{font-family:B;src:url(barlow-condensed-700.ttf)}
+:root{--peach:#FFB38A;--purple:#6B4FD8;--text:#F1EDF7;--muted:#9C93AB;--green:#8FD9A8;--card:#16121C;--line:#2A2236}
+*{margin:0;box-sizing:border-box}body{background:#000;color:var(--text);font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+.intro{min-height:60vh;display:grid;place-items:center;text-align:center;padding:40px 16px}
+.intro h1{font:700 clamp(40px,8vw,84px)/.95 B;text-transform:uppercase}.intro p{color:var(--muted);margin-top:12px;font-size:17px;max-width:34ch;margin-inline:auto}
+.demo{height:420vh;position:relative}.stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.label{position:absolute;top:0;left:0;right:0;z-index:9;padding:14px 16px;background:linear-gradient(#000,#0000);font:700 22px B;letter-spacing:2px;text-transform:uppercase;color:var(--peach)}
+.cap{position:absolute;left:50%;transform:translateX(-50%);width:min(90%,620px);text-align:center;opacity:0;z-index:6}
+.cap b{display:block;font-size:clamp(32px,6vw,56px);line-height:1.02;letter-spacing:-1.5px;font-weight:800}
+.cap span{display:block;color:var(--muted);font-size:17px;margin-top:10px}
+.gap{height:40vh;display:grid;place-items:center;color:#4a4458;font-size:14px}
+.tag{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:14px;white-space:nowrap;opacity:0;z-index:5}
+.tag b{font:700 18px B;text-transform:uppercase;display:block}.tag.me{border-color:var(--peach);box-shadow:0 0 24px rgba(255,179,138,.3)}
+
+/* E · 3D logo house */
+#E .stage{background:radial-gradient(60% 50% at 50% 45%,#3A2580,#0b0716 70%,#000);perspective:1100px}
+.world{position:absolute;left:50%;top:52%;width:0;height:0;transform-style:preserve-3d}
+.plinth{position:absolute;width:260px;height:260px;left:-130px;top:-130px;border-radius:58px;background:#5a3bd0;box-shadow:0 0 120px rgba(107,79,216,.8);transform-style:preserve-3d}
+.house{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.f{position:absolute;backface-visibility:visible;background:#F1EDF7;border:1px solid rgba(0,0,0,.06)}
+.win{position:absolute;width:26px;height:30px;border-radius:3px;background:#cfc6e8;transition:none}
+.door{position:absolute;width:30px;height:46px;bottom:0;left:50%;margin-left:-15px;border-radius:4px 4px 0 0;background:#6B4FD8}
+.tick{position:absolute;left:50%;top:50%;width:70px;height:36px;margin:-26px 0 0 -35px;border-left:12px solid #5a3bd0;border-bottom:12px solid #5a3bd0;transform:rotate(-45deg);border-radius:3px}
+
+/* F · From the sky to your street (map) */
+#F .stage{background:#04030a}
+.map{position:absolute;left:50%;top:50%;width:1600px;height:1600px;margin:-800px;transform-origin:center;will-change:transform}
+.map svg{width:100%;height:100%}
+.ping{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--peach);box-shadow:0 0 0 0 rgba(255,179,138,.6);animation:ping 1.6s infinite;opacity:0;z-index:4}
+@keyframes ping{to{box-shadow:0 0 0 30px rgba(255,179,138,0)}}
+.dh{position:absolute;left:50%;top:56%;width:300px;transform:translate(-50%,-50%);opacity:0;z-index:5}
+.dh .roof{height:90px;background:linear-gradient(135deg,#2b2050,#3A2580);clip-path:polygon(50% 0,100% 100%,0 100%);transform-origin:0 100%}
+.dh .rooms{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#1a1330;padding:6px;border:1px solid #3a2d5c}
+.dh .r{background:#0f0b1a;height:90px;border-radius:6px;padding:8px;font-size:13px;color:var(--muted)}
+.dh .r b{display:block;color:var(--text);font:700 18px B;text-transform:uppercase}.dh .r.me{outline:2px solid var(--peach);color:var(--peach)}
+
+/* G · Bin night time-lapse */
+#G .sky{position:absolute;inset:0}
+#G .sun{position:absolute;left:50%;width:220px;height:220px;margin-left:-110px;border-radius:50%;background:radial-gradient(circle,#FFD9C0,#FFB38A 50%,transparent 70%);filter:blur(4px)}
+#G .moon{position:absolute;right:18%;width:60px;height:60px;border-radius:50%;background:#e9e4ff;box-shadow:0 0 50px rgba(233,228,255,.6)}
+#G .row{position:absolute;left:50%;bottom:0;width:max(100vw,900px);transform:translateX(-50%)}
+.bin{position:absolute;bottom:0;width:26px;height:40px;border-radius:4px 4px 2px 2px;background:#3d3355;opacity:0}
+.bin::before{content:'';position:absolute;left:-3px;right:-3px;top:-6px;height:7px;border-radius:3px;background:#4b4068}
+.clock{position:absolute;left:50%;top:44%;transform:translateX(-50%);font:700 64px B;letter-spacing:2px;z-index:5;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+
+/* H · Misty window */
+#H .stage{background:#000}
+.inside{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 55%,#3a2a20,#120c08 70%);display:grid;place-items:center}
+.fridge{width:min(78vw,360px);height:min(110vw,480px);border-radius:22px;background:#d9d4e6;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.fridge::after{content:'';position:absolute;left:8%;right:8%;top:38%;height:3px;background:#b8b2c8}
+.note2{position:absolute;background:#F1EDF7;color:#1E1424;border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 8px 20px rgba(0,0,0,.25);width:58%}
+.note2 b{display:block;font:700 18px B;text-transform:uppercase}
+.mist{position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 50%,rgba(200,190,235,.75),rgba(120,100,190,.85));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:3}
+.drop{position:absolute;width:6px;height:10px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:inset -1px -2px 2px rgba(0,0,0,.15);z-index:4}
+.frame{position:absolute;inset:0;border:28px solid #0b0812;z-index:5;pointer-events:none}
+.frame::before,.frame::after{content:'';position:absolute;background:#0b0812}
+.frame::before{left:50%;top:0;bottom:0;width:18px;margin-left:-9px}.frame::after{top:50%;left:0;right:0;height:18px;margin-top:-9px}
+</style></head><body>
+
+<div class="intro"><div><h1>More flight ideas</h1><p>Each one would sit on top of the current site, like the clouds one. Scroll slowly.</p></div></div>
+
+<!-- E -->
+<section class="demo" id="E"><div class="stage"><div class="label">E · Logo becomes a 3D house</div>
+  <div class="world" id="world"><div class="plinth"></div><div class="house" id="house"></div></div>
+  <div class="tag" id="eTag1" style="left:8%;top:30%"><b>🗑️ Bins</b>Your turn</div>
+  <div class="tag" id="eTag2" style="right:8%;top:36%"><b>🍽️ Dishes</b>Josh ✓</div>
+  <div class="tag" id="eTag3" style="left:12%;bottom:18%"><b>🧻 Loo roll</b>Priya buys</div>
+  <div class="cap" style="top:12%"><b>ROTAWISE</b><span>Fair chores for student houses</span></div>
+  <div class="cap" style="top:12%"><b>This is your house.</b><span>Every chore, every turn, in one place.</span></div>
+</div></section>
+<div class="gap">↓ keep scrolling</div>
+
+<!-- F -->
+<section class="demo" id="F"><div class="stage"><div class="label">F · From the sky to your street</div>
+  <div class="map" id="map"></div><div class="ping" id="ping"></div>
+  <div class="dh" id="dh"><div class="roof" id="roof"></div><div class="rooms">
+    <div class="r"><b>Kitchen</b>Dishes · Josh ✓</div><div class="r me"><b>Bins</b>Your turn tonight</div>
+    <div class="r"><b>Bathroom</b>Priya · Sat</div><div class="r"><b>Lounge</b>Hoover · Ellie</div></div></div>
+  <div class="cap" style="top:12%"><b>Thousands of student houses.</b><span>One question in all of them.</span></div>
+  <div class="cap" style="top:12%"><b>Yours.</b><span>Lift the roof: everyone’s turn, sorted.</span></div>
+</div></section>
+<div class="gap">↓ keep scrolling</div>
+
+<!-- G -->
+<section class="demo" id="G"><div class="stage"><div class="label">G · Bin night time-lapse</div>
+  <div class="sky" id="gsky"></div><div class="moon" id="moon"></div><div class="sun" id="sun"></div>
+  <div class="row" id="grow"></div>
+  <div class="clock" id="clock">21:00</div>
+  <div class="cap" style="top:14%"><b>Bin night.</b><span>Rotawise reminds whoever’s turn it is.</span></div>
+  <div class="cap" style="top:14%"><b>Bins out.<br>Nobody argued.</b><span>Fair chores, every week.</span></div>
+</div></section>
+<div class="gap">↓ keep scrolling</div>
+
+<!-- H -->
+<section class="demo" id="H"><div class="stage"><div class="label">H · Wipe the misty window</div>
+  <div class="inside"><div class="fridge">
+    <div class="note2" style="left:8%;top:8%;transform:rotate(-3deg)"><b>Whose turn?</b>Bins → Sam</div>
+    <div class="note2" style="right:6%;top:44%;transform:rotate(2deg)"><b>Checked ✓</b>Kitchen by Priya</div>
+    <div class="note2" style="left:10%;bottom:8%;transform:rotate(-1deg)"><b>We’re out</b>Loo roll → Ellie buys</div>
+  </div></div>
+  <div class="mist" id="mist"></div><div id="drops"></div><div class="frame"></div>
+  <div class="cap" style="top:14%"><b>Cold night outside.</b><span>Warm, sorted house inside.</span></div>
+  <div class="cap" style="bottom:10%"><b>No more fridge rota.</b><span>It’s all in Rotawise.</span></div>
+</div></section>
+
+<div class="intro"><p>That’s E, F, G and H. Mix and match with the clouds one too.</p></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(p,a,b)=>cl((p-a)/(b-a)),lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const prog=el=>{const r=el.getBoundingClientRect();return cl(-r.top/(r.height-innerHeight))};
+
+/* E: build a CSS 3D house (W x D x H walls + two roof planes) */
+const W=150,D=120,H=95,R=70; // roof rise
+const hs=$('#house');
+function face(w,h,tf,bg,kids=''){const d=document.createElement('div');d.className='f';Object.assign(d.style,{width:w+'px',height:h+'px',left:-w/2+'px',top:-h/2+'px',transform:tf,background:bg||''});d.innerHTML=kids;hs.appendChild(d);return d}
+const wins=(n)=>Array.from({length:n},(_,i)=>`<div class="win" style="left:${18+i*(W-62)/(Math.max(1,n-1))}px;top:16px"></div>`).join('');
+// house sits on the plinth: z goes up out of the plinth
+face(W,H,`translateZ(${H/2}px) translateY(${D/2}px) rotateX(-90deg)`,'',wins(2)+'<div class="door"></div>'); // front
+face(W,H,`translateZ(${H/2}px) translateY(${-D/2}px) rotateX(90deg)`,'',wins(2)); // back
+face(D,H,`translateZ(${H/2}px) translateX(${W/2}px) rotateY(90deg) rotateZ(90deg)`,'#e3ddf3'); // right
+face(D,H,`translateZ(${H/2}px) translateX(${-W/2}px) rotateY(-90deg) rotateZ(-90deg)`,'#e3ddf3'); // left
+const slope=Math.hypot(D/2,R),ang=Math.atan2(R,D/2)*180/Math.PI;
+face(W+10,slope,`translateZ(${H+R/2}px) translateY(${D/4}px) rotateX(${-ang}deg)`,'#ffffff','<div class="tick" style="opacity:.0"></div>'); // roof front
+face(W+10,slope,`translateZ(${H+R/2}px) translateY(${-D/4}px) rotateX(${ang}deg)`,'#f6f3ff'); // roof back
+// gable triangles
+const g1=face(D,R,`translateZ(${H+R/2}px) translateX(${W/2}px) rotateY(90deg) rotateZ(90deg)`,'#e3ddf3');g1.style.clipPath='polygon(0 0,100% 0,50% 100%)';
+const g2=face(D,R,`translateZ(${H+R/2}px) translateX(${-W/2}px) rotateY(-90deg) rotateZ(-90deg)`,'#e3ddf3');g2.style.clipPath='polygon(0 0,100% 0,50% 100%)';
+// flat logo on top (the starting icon) = white house shape + tick, lying on the plinth
+const flat=document.createElement('div');flat.innerHTML='<svg viewBox="0 0 100 100" width="170" height="170"><path d="M50 14 L88 46 L80 46 L80 86 L20 86 L20 46 L12 46 Z" fill="#fff"/><path d="M34 58 L46 70 L68 46" stroke="#5a3bd0" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+Object.assign(flat.style,{position:'absolute',left:'-85px',top:'-85px',transform:'translateZ(1px)'});$('.plinth').appendChild(flat);flat.style.left='45px';flat.style.top='45px';
+
+/* F: map of streets */
+(function(){let s='<svg viewBox="0 0 1600 1600"><rect width="1600" height="1600" fill="#06040e"/>';
+ for(let i=0;i<1600;i+=40){s+=`<line x1="${i}" y1="0" x2="${i+((i*7)%60-30)}" y2="1600" stroke="#1a1430" stroke-width="${i%200?1:4}"/><line y1="${i}" x1="0" y2="${i+((i*3)%50-25)}" x2="1600" stroke="#1a1430" stroke-width="${i%240?1:4}"/>`}
+ for(let k=0;k<900;k++){const x=Math.random()*1600,y=Math.random()*1600;s+=`<rect x="${x}" y="${y}" width="${4+Math.random()*8}" height="${4+Math.random()*8}" fill="${Math.random()<.12?'#FFB38A':'#231a3a'}" opacity="${Math.random()<.12?.9:.7}"/>`}
+ s+='<path d="M0 900 C400 820 700 1050 1600 940" stroke="#2a1f50" stroke-width="40" fill="none"/></svg>';$('#map').innerHTML=s})();
+
+/* G: houses + bins */
+(function(){let s='<svg viewBox="0 0 900 260" style="display:block;width:100%"><rect x="0" y="250" width="900" height="10" fill="#120d1f"/>';
+ for(let i=0;i<9;i++){const x=i*100,top=100+(i%3)*12;s+=`<path d="M${x} ${top} L${x+50} ${top-40} L${x+100} ${top} Z" fill="#0d0916"/><rect x="${x}" y="${top}" width="100" height="${250-top}" fill="#130e20" stroke="#241a3a"/>`;
+  for(let r=0;r<2;r++)for(let c=0;c<2;c++)s+=`<rect class="gw" x="${x+18+c*40}" y="${top+20+r*50}" width="24" height="30" rx="2" fill="#231a36"/>`}
+ s+='</svg>';const g=$('#grow');g.innerHTML=s;for(let i=0;i<9;i++){const b=document.createElement('div');b.className='bin';b.style.left=(i*100+70)/9+'%';b.style.left=`calc(${(i*100+66)/900*100}%)`;g.appendChild(b)}})();
+const gw=$$('#grow .gw');gw.forEach(w=>w.dataset.r=Math.random());
+
+/* H: rain drops */
+(function(){const d=$('#drops');for(let i=0;i<60;i++){const e=document.createElement('div');e.className='drop';const s=.6+Math.random()*1.4;Object.assign(e.style,{left:Math.random()*100+'%',top:Math.random()*100+'%',transform:`scale(${s})`});e.v=.5+Math.random();d.appendChild(e)}})();
+
+function frame(){
+ /* E */
+ let p=prog($('#E')),c=$$('#E .cap');
+ const tilt=ease(seg(p,.08,.35)),grow=ease(seg(p,.25,.5)),orbit=seg(p,.45,.9),push=ease(seg(p,.88,1));
+ const rx=lerp(0,62,tilt),rz=lerp(0,-30,tilt)+orbit*-200;
+ $('#world').style.transform=`translateZ(${push*700}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${lerp(.8,1.15,tilt)})`;
+ hs.style.transform=`scaleZ(${Math.max(.001,grow)})`;hs.style.opacity=grow>0?1:0;
+ flat.style.opacity=1-seg(p,.22,.32);
+ $$('#house .win').forEach((w,i)=>{const on=seg(p,.5+i*.04,.55+i*.04);w.style.background=on>.5?'#FFB38A':'#cfc6e8';w.style.boxShadow=on>.5?'0 0 14px #FFB38A':'none'});
+ ['#eTag1','#eTag2','#eTag3'].forEach((t,i)=>{$(t).style.opacity=seg(p,.58+i*.06,.64+i*.06)*(1-seg(p,.86,.92))});
+ c[0].style.opacity=1-seg(p,.05,.15);c[1].style.opacity=seg(p,.5,.58)*(1-seg(p,.84,.9));
+ /* F */
+ p=prog($('#F'));c=$$('#F .cap');
+ const zf=ease(seg(p,0,.6));$('#map').style.transform=`perspective(900px) rotateX(${lerp(55,0,zf)}deg) scale(${lerp(.35,6,zf)})`;$('#map').style.opacity=1-seg(p,.55,.68);
+ $('#ping').style.opacity=seg(p,.3,.38)*(1-seg(p,.55,.62));
+ const dh=seg(p,.58,.68);$('#dh').style.opacity=dh;$('#dh').style.transform=`translate(-50%,-50%) scale(${lerp(.7,1,dh)})`;
+ const lift=ease(seg(p,.72,.86));$('#roof').style.transform=`translateY(${-lift*70}px) rotate(${-lift*14}deg)`;
+ c[0].style.opacity=seg(p,.05,.12)*(1-seg(p,.35,.45));c[1].style.opacity=seg(p,.74,.82);
+ /* G */
+ p=prog($('#G'));c=$$('#G .cap');
+ const t=seg(p,.1,.9),hour=(21+t*10)%24,mins=Math.floor((t*600)%60);$('#clock').textContent=String(Math.floor(hour)).padStart(2,'0')+':'+String(mins).padStart(2,'0');
+ const dawn=seg(p,.55,.95);$('#gsky').style.background=`linear-gradient(${['#05030c','#1c1240'].map((a,i)=>a).join(',')})`;
+ $('#gsky').style.background=`linear-gradient(rgb(${lerp(5,70,dawn)},${lerp(3,40,dawn)},${lerp(12,110,dawn)}), rgb(${lerp(28,255,dawn)},${lerp(18,170,dawn)},${lerp(64,140,dawn)}))`;
+ $('#moon').style.top=lerp(10,70,seg(p,.2,.7))+'%';$('#moon').style.opacity=1-seg(p,.55,.7);
+ $('#sun').style.top=lerp(105,52,dawn)+'%';
+ $$('#grow .bin').forEach((b,i)=>{const o=seg(p,.15+i*.04,.2+i*.04);b.style.opacity=o;b.style.transform=`translateY(${(1-o)*-30}px)`;b.style.background=o>.9?'#5a3bd0':'#3d3355'});
+ gw.forEach(w=>{const on=p<.5?(+w.dataset.r<.5-p*.6):(+w.dataset.r<seg(p,.7,.95)*.5);w.setAttribute('fill',on?'#FFB38A':'#231a36')});
+ c[0].style.opacity=seg(p,.05,.12)*(1-seg(p,.35,.42));c[1].style.opacity=seg(p,.8,.88);
+ /* H */
+ p=prog($('#H'));c=$$('#H .cap');
+ const wipe=seg(p,.25,.75);const r=wipe*140;$('#mist').style.webkitMaskImage=$('#mist').style.maskImage=`radial-gradient(circle at 50% 55%, transparent ${r*.8}%, #000 ${r}%)`;
+ $$('#drops .drop').forEach(d=>d.style.translate=`0 ${p*300*d.v}px`);
+ c[0].style.opacity=seg(p,.03,.1)*(1-seg(p,.25,.32));c[1].style.opacity=seg(p,.78,.86);
+ requestAnimationFrame(frame)}
+frame();
+</script></body></html>
