@@ -1,0 +1,226 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rotawise intros, round 3</title><style>
+@font-face{font-family:B;src:url(barlow-condensed-700.ttf)}
+:root{--peach:#FFB38A;--purple:#6B4FD8;--text:#F1EDF7;--muted:#9C93AB;--green:#8FD9A8;--card:#16121C;--line:#2A2236}
+*{margin:0;box-sizing:border-box}body{background:#000;color:var(--text);font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+.intro{min-height:60vh;display:grid;place-items:center;text-align:center;padding:40px 16px}
+.intro h1{font:700 clamp(40px,8vw,84px)/.95 B;text-transform:uppercase}.intro p{color:var(--muted);margin-top:12px;font-size:17px;max-width:34ch;margin-inline:auto}
+.demo{height:480vh;position:relative}.stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.label{position:absolute;top:0;left:0;right:0;z-index:9;padding:14px 16px;background:linear-gradient(#000,#0000);font:700 20px B;letter-spacing:2px;text-transform:uppercase;color:var(--peach)}
+.cap{position:absolute;left:50%;top:8%;transform:translateX(-50%);width:min(92%,620px);text-align:center;opacity:0;z-index:6}
+.cap b{display:block;font-size:clamp(30px,6vw,54px);line-height:1.04;letter-spacing:-1.2px;font-weight:800}
+.cap span{display:block;color:var(--muted);font-size:17px;margin-top:10px;line-height:1.35}
+.cap .n{display:inline-block;font:700 15px B;letter-spacing:2px;color:var(--peach);margin-bottom:6px}
+.gap{height:40vh;display:grid;place-items:center;color:#4a4458;font-size:14px}
+
+/* notification banner, iPhone style */
+.notif{position:absolute;left:50%;top:27%;width:min(90%,380px);transform:translateX(-50%);display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:20px;background:rgba(40,32,58,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.08);box-shadow:0 20px 50px rgba(0,0,0,.5);opacity:0;z-index:7}
+.notif i{flex:none;width:38px;height:38px;border-radius:9px;background:#5a3bd0;display:grid;place-items:center}
+.notif div{flex:1;font-size:15px;line-height:1.3}.notif small{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.notif strong{display:block}
+
+/* G · one house at night (front view) */
+.gsky{position:absolute;inset:0}
+.stars{position:absolute;inset:0 0 40% 0}
+.moon{position:absolute;right:9%;width:54px;height:54px;border-radius:50%;background:#e9e4ff;box-shadow:0 0 50px rgba(233,228,255,.6)}
+.sun{position:absolute;left:50%;width:240px;height:240px;margin-left:-120px;border-radius:50%;background:radial-gradient(circle,#FFE3D0,#FFB38A 45%,transparent 70%);filter:blur(3px)}
+.ground{position:absolute;left:0;right:0;bottom:0;height:14%;background:#0d0a16;border-top:2px solid #1f1830}
+.kerb{position:absolute;left:0;right:0;bottom:9%;height:3px;background:#2a2140}
+.gh{position:absolute;left:50%;bottom:13.5%;width:min(78vw,330px);transform:translateX(-50%)}
+.gh svg{display:block;width:100%}
+.gbin{position:absolute;width:13%;aspect-ratio:26/40;right:-2%;bottom:2%;border-radius:5px 5px 3px 3px;background:#3d3355;z-index:2}
+.gbin::before{content:'';position:absolute;left:-8%;right:-8%;top:-12%;height:16%;border-radius:4px;background:#4b4068}
+.gbin::after{content:'';position:absolute;left:30%;right:30%;top:30%;height:8%;border-radius:2px;background:rgba(255,255,255,.25)}
+.clock{position:absolute;right:16px;top:52px;font:700 26px B;letter-spacing:1px;color:var(--muted);z-index:8}
+.stamp{position:absolute;left:50%;top:27%;transform:translateX(-50%) rotate(-4deg);width:min(70%,260px);background:#F1EDF7;color:#1E1424;border-radius:16px;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.5);opacity:0;z-index:7}
+.stamp .ph{height:110px;border-radius:10px;background:linear-gradient(#2a2140,#120d1f);position:relative;overflow:hidden}
+.stamp .ph::after{content:'';position:absolute;left:44%;bottom:10%;width:13%;height:52%;border-radius:4px;background:#5a3bd0}
+.stamp p{font-size:14px;margin-top:8px}.stamp b{font:700 18px B;text-transform:uppercase;display:block}
+.stamp .ok{position:absolute;right:-10px;top:-10px;background:var(--green);color:#0d2416;font:700 15px B;letter-spacing:1px;padding:5px 10px;border-radius:999px;transform:rotate(8deg)}
+.board{position:absolute;left:50%;bottom:2.2%;transform:translateX(-50%);display:flex;gap:6px;z-index:6}
+.pp{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;font-size:13px;transition:border-color .2s}
+.pp i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 13px B;color:#1E1424;font-style:normal}
+.pp b{font:700 16px B;min-width:9px}.pp.on{border-color:var(--peach);box-shadow:0 0 18px rgba(255,179,138,.35)}
+.wk{position:absolute;left:0;right:0;text-align:center;top:24%;font:700 20px B;letter-spacing:2px;text-transform:uppercase;color:var(--peach);z-index:8;opacity:0}
+
+/* E · 3D logo house */
+.E .stage{background:radial-gradient(60% 50% at 50% 50%,#3A2580,#0b0716 70%,#000);perspective:1100px}
+.world{position:absolute;left:50%;top:58%;width:0;height:0;transform-style:preserve-3d}
+.plinth{position:absolute;width:230px;height:230px;left:-115px;top:-115px;border-radius:52px;background:#5a3bd0;box-shadow:0 0 120px rgba(107,79,216,.8);transform-style:preserve-3d}
+.house{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.f{position:absolute;backface-visibility:visible;background:#F1EDF7;border:1px solid rgba(0,0,0,.06)}
+.win{position:absolute;width:24px;height:28px;border-radius:3px;background:#cfc6e8}
+.door{position:absolute;width:28px;height:42px;bottom:0;left:50%;margin-left:-14px;border-radius:4px 4px 0 0;background:#6B4FD8}
+.tag{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:14px;white-space:nowrap;opacity:0;z-index:5;line-height:1.3}
+.tag b{font:700 18px B;text-transform:uppercase;display:block}.tag.me{border-color:var(--peach);box-shadow:0 0 24px rgba(255,179,138,.3)}
+.av{position:absolute;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 5px;opacity:0;z-index:5;font-size:14px}
+.av i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 16px B;color:#1E1424;font-style:normal}
+.av b{font:700 20px B;margin-left:2px}.av.on{border-color:var(--peach);box-shadow:0 0 28px rgba(255,179,138,.45)}
+.av em{font-style:normal;color:var(--peach);font:700 13px B;letter-spacing:1px;text-transform:uppercase;display:none}.av.on em{display:inline}
+.bubble{position:absolute;left:50%;top:30%;transform:translateX(-50%);background:#F1EDF7;color:#1E1424;border-radius:18px;padding:10px 16px;font:700 22px B;text-transform:uppercase;letter-spacing:.5px;opacity:0;z-index:6;white-space:nowrap}
+.bubble::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#F1EDF7}
+</style></head><body>
+
+<div class="intro"><div><h1>Round 3</h1><p>G and E again, two versions each. Every caption now says what the app actually does. Scroll slowly.</p></div></div>
+
+<!-- G1 -->
+<section class="demo G" id="G1"><div class="stage"><div class="label">G1 · One bin night</div>
+  <div class="gsky"></div><svg class="stars" preserveAspectRatio="none"></svg><div class="moon"></div><div class="sun"></div>
+  <div class="ground"></div><div class="kerb"></div>
+  <div class="gh"><svg viewBox="0 0 300 250"></svg><div class="gbin"></div></div>
+  <div class="clock">21:00</div>
+  <div class="notif" data-n="1"><i></i><div><small><span>Rotawise</span><span>now</span></small><strong>🗑️ Bins out tonight: your turn</strong>You’ve done the fewest chores this month.</div></div>
+  <div class="stamp"><span class="ok">✓ CHECKED</span><div class="ph"></div><p><b>Bins out · 21:42</b>Priya ticked it off</p></div>
+  <div class="cap"><b>Bin night.<br>Whose turn is it?</b><span>The question every student house argues about.</span></div>
+  <div class="cap"><span class="n">1 · WHOSE TURN</span><b>Rotawise tells you.</b><span>It picks whoever’s done the least.</span></div>
+  <div class="cap"><span class="n">2 · SNAP IT</span><b>Done? Take a photo.</b><span>Your housemates check it and tick it off.</span></div>
+  <div class="cap"><b>Fair chores.<br>No arguments.</b><span>The free chore app for student houses.</span></div>
+</div></section>
+<div class="gap">↓ keep scrolling</div>
+
+<!-- G2 -->
+<section class="demo G" id="G2"><div class="stage"><div class="label">G2 · A month of bin nights</div>
+  <div class="gsky"></div><svg class="stars" preserveAspectRatio="none"></svg><div class="moon"></div><div class="sun"></div>
+  <div class="ground"></div><div class="kerb"></div>
+  <div class="gh" style="bottom:17%;width:min(66vw,280px)"><svg viewBox="0 0 300 250"></svg><div class="gbin"></div></div>
+  <div class="wk">Week 1</div>
+  <div class="notif" style="top:30%"><i></i><div><small><span>Rotawise</span><span>Tue 20:00</span></small><strong class="nt">🗑️ Bins out tonight: Sam</strong><span class="nw">Sam’s done the fewest chores.</span></div></div>
+  <div class="board"></div>
+  <div class="cap"><b>Bin night.<br>Every single week.</b><span>Same question every time: whose turn?</span></div>
+  <div class="cap" style="top:7%"><b>It goes to whoever’s done the least.</b></div>
+  <div class="cap"><b>A month later:<br>dead even.</b><span>Fair chores. No arguments.</span></div>
+</div></section>
+<div class="gap">↓ keep scrolling</div>
+
+<!-- E1 -->
+<section class="demo E" id="E1"><div class="stage"><div class="label">E1 · Logo → house, 3 steps</div>
+  <div class="world"><div class="plinth"></div><div class="house"></div></div>
+  <div class="tag me" style="left:6%;top:36%"><b>🗑️ Bins → Sam</b>He’s done the least</div>
+  <div class="tag" style="right:5%;top:44%"><b>📸 Kitchen ✓</b>Checked by Priya</div>
+  <div class="tag" style="left:9%;bottom:9%"><b>⭐ Ranks</b>Everyone on 4 chores</div>
+  <div class="cap"><b>ROTAWISE</b><span>The free chore app for student houses</span></div>
+  <div class="cap"><span class="n">1 · WHOSE TURN</span><b>Flag a chore.</b><span>It goes to whoever’s done the least.</span></div>
+  <div class="cap"><span class="n">2 · SNAP IT</span><b>Do it, take a photo.</b><span>Housemates check it’s actually done.</span></div>
+  <div class="cap"><span class="n">3 · KEEP IT FAIR</span><b>Nobody does more than their share.</b></div>
+</div></section>
+<div class="gap">↓ keep scrolling</div>
+
+<!-- E2 -->
+<section class="demo E" id="E2"><div class="stage"><div class="label">E2 · Logo → house picks a housemate</div>
+  <div class="world"><div class="plinth"></div><div class="house"></div></div>
+  <div class="bubble">🗑️ Whose turn?</div>
+  <div class="av" style="left:5%;top:44%"><i style="background:#FFB38A">S</i>Sam <b>4</b><em>✓</em></div>
+  <div class="av" style="right:5%;top:40%"><i style="background:#8FD9A8">P</i>Priya <b>4</b></div>
+  <div class="av e" style="left:7%;bottom:10%"><i style="background:#B9A6FF">E</i>Ellie <b class="ec">2</b><em>her turn</em></div>
+  <div class="av" style="right:7%;bottom:14%"><i style="background:#FFD86B">Y</i>You <b>4</b></div>
+  <div class="cap"><b>ROTAWISE</b><span>The free chore app for student houses</span></div>
+  <div class="cap"><b>Bins need doing.<br>Whose turn is it?</b><span>No more arguing in the group chat.</span></div>
+  <div class="cap"><b>Rotawise picks whoever’s done the least.</b><span>Ellie’s on 2, everyone else is on 4.</span></div>
+  <div class="cap"><b>She snaps a photo.<br>You all check it.</b><span>Fair chores. No arguments.</span></div>
+</div></section>
+
+<div class="intro"><p>That’s G1, G2, E1 and E2. Any of them would end on the current homepage.</p></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(p,a,b)=>cl((p-a)/(b-a)),lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const prog=el=>{const r=el.getBoundingClientRect();return cl(-r.top/(r.height-innerHeight))};
+const fade=(p,a,b,c,d)=>seg(p,a,b)*(1-seg(p,c,d));
+const logo='<svg viewBox="0 0 100 100" width="40" height="40"><path d="M50 14 L88 46 L80 46 L80 86 L20 86 L20 46 L12 46 Z" fill="#fff"/><path d="M34 58 L46 70 L68 46" stroke="#5a3bd0" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+$$('.notif i').forEach(i=>i.innerHTML=logo.replace(/40/g,'30'));
+
+/* ---------- G: shared scene ---------- */
+const houseSVG=`<path d="M10 95 L150 12 L290 95 Z" fill="#100b1c" stroke="#2a2040" stroke-width="2"/><rect x="250" y="30" width="18" height="40" fill="#100b1c"/>
+<rect x="24" y="92" width="252" height="158" fill="#16102a" stroke="#2a2040" stroke-width="2"/>
+<rect class="w" x="48" y="112" width="52" height="46" rx="3"/><rect class="w" x="200" y="112" width="52" height="46" rx="3"/>
+<rect class="w" x="48" y="182" width="52" height="46" rx="3"/><rect class="w you" x="200" y="182" width="52" height="46" rx="3"/>
+<rect x="124" y="170" width="52" height="80" rx="4" fill="#5a3bd0"/><circle cx="166" cy="212" r="3" fill="#FFB38A"/>
+<rect class="doorlight" x="128" y="174" width="44" height="76" fill="#FFB38A" opacity="0"/>`;
+$$('.G').forEach(g=>{
+  $('.gh svg',g).innerHTML=houseSVG;
+  let s='';for(let i=0;i<70;i++)s+=`<circle cx="${Math.random()*100}%" cy="${Math.random()*100}%" r="${Math.random()*1.3+.3}" fill="#fff" opacity="${Math.random()*.7+.2}"/>`;$('.stars',g).innerHTML=s;
+});
+function sky(g,dawn){
+  $('.gsky',g).style.background=`linear-gradient(rgb(${lerp(5,70,dawn)},${lerp(3,40,dawn)},${lerp(14,110,dawn)}), rgb(${lerp(26,255,dawn)},${lerp(16,170,dawn)},${lerp(60,140,dawn)}))`;
+  $('.stars',g).style.opacity=1-dawn*1.4;$('.moon',g).style.opacity=1-seg(dawn,0,.5);$('.moon',g).style.top=lerp(24,40,dawn)+'%';
+  $('.sun',g).style.top=lerp(105,48,dawn)+'%';
+}
+function bin(g,out,done){ // out 0..1 = garden → kerb
+  const b=$('.gbin',g);b.style.transform=`translate(${out*40}%,${out*70}%) scale(${1+out*.25})`;b.style.background=done?'#6B4FD8':'#3d3355';b.style.boxShadow=done?'0 0 24px rgba(107,79,216,.8)':'none';
+}
+function wins(g,lit,you){$$('.w',g).forEach((w,i)=>{const on=w.classList.contains('you')?you:lit[i];w.setAttribute('fill',on?'#FFB38A':'#231a36');w.style.filter=on?'drop-shadow(0 0 8px #FFB38A)':'none'})}
+function pop(el,o){el.style.opacity=o;el.style.transform=`translateX(-50%) translateY(${(1-o)*-24}px)`}
+
+/* G2 board */
+const people=[['You','#FFD86B'],['Sam','#FFB38A'],['Priya','#8FD9A8'],['Ellie','#B9A6FF']];
+const start=[4,2,3,3],order=[1,2,3,1]; // week winners: whoever has done the least
+$('#G2 .board').innerHTML=people.map(([n,c])=>`<div class="pp"><i style="background:${c}">${n[0]}</i>${n} <b>0</b></div>`).join('');
+
+/* ---------- E: CSS 3D house ---------- */
+const W=140,D=112,H=88,R=64;
+function buildHouse(sec){
+  const hs=$('.house',sec);
+  const face=(w,h,tf,bg,kids='')=>{const d=document.createElement('div');d.className='f';Object.assign(d.style,{width:w+'px',height:h+'px',left:-w/2+'px',top:-h/2+'px',transform:tf,background:bg||''});d.innerHTML=kids;hs.appendChild(d);return d};
+  const ws=n=>Array.from({length:n},(_,i)=>`<div class="win" style="left:${18+i*(W-60)/(n-1)}px;top:14px"></div>`).join('');
+  face(W,H,`translateZ(${H/2}px) translateY(${D/2}px) rotateX(-90deg)`,'',ws(2)+'<div class="door"></div>');
+  face(W,H,`translateZ(${H/2}px) translateY(${-D/2}px) rotateX(90deg)`,'',ws(2));
+  face(D,H,`translateZ(${H/2}px) translateX(${W/2}px) rotateY(90deg) rotateZ(90deg)`,'#e3ddf3');
+  face(D,H,`translateZ(${H/2}px) translateX(${-W/2}px) rotateY(-90deg) rotateZ(-90deg)`,'#e3ddf3');
+  const sl=Math.hypot(D/2,R),ang=Math.atan2(R,D/2)*180/Math.PI;
+  face(W+10,sl,`translateZ(${H+R/2}px) translateY(${D/4}px) rotateX(${-ang}deg)`,'#ffffff');
+  face(W+10,sl,`translateZ(${H+R/2}px) translateY(${-D/4}px) rotateX(${ang}deg)`,'#f6f3ff');
+  [1,-1].forEach(s=>face(D,R,`translateZ(${H+R/2}px) translateX(${s*W/2}px) rotateY(${s*90}deg) rotateZ(${s*90}deg)`,'#e3ddf3').style.clipPath='polygon(0 0,100% 0,50% 100%)');
+  const flat=document.createElement('div');flat.innerHTML=logo.replace(/width="40" height="40"/,'width="150" height="150"');
+  Object.assign(flat.style,{position:'absolute',left:'40px',top:'40px',transform:'translateZ(1px)'});$('.plinth',sec).appendChild(flat);
+  return {hs,flat};
+}
+const E1=buildHouse($('#E1')),E2=buildHouse($('#E2'));
+function houseFrame(sec,h,p,orbitAmt){
+  const tilt=ease(seg(p,.06,.26)),grow=ease(seg(p,.18,.36)),orbit=seg(p,.3,.95),push=ease(seg(p,.93,1));
+  $('.world',sec).style.transform=`translateZ(${push*700}px) rotateX(${lerp(0,62,tilt)}deg) rotateZ(${lerp(0,-30,tilt)+orbit*orbitAmt}deg) scale(${lerp(.8,1.05,tilt)})`;
+  h.hs.style.transform=`scaleZ(${Math.max(.001,grow)})`;h.hs.style.opacity=grow>0?1:0;h.flat.style.opacity=1-seg(p,.16,.24);
+  $$('.win',sec).forEach((w,i)=>{const on=p>.38+i*.02;w.style.background=on?'#FFB38A':'#cfc6e8';w.style.boxShadow=on?'0 0 14px #FFB38A':'none'});
+}
+
+function frame(){
+ /* G1: one night. notification over the house → bin goes out → photo checked → dawn */
+ let g=$('#G1'),p=prog(g),c=$$('.cap',g);
+ const t=seg(p,.04,.96),mins=Math.round(lerp(21*60,31*60,t*t));$('.clock',g).textContent=String(Math.floor(mins/60)%24).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
+ sky(g,seg(p,.72,.95));
+ const n=$('.notif',g);pop(n,fade(p,.2,.26,.48,.52));
+ const out=ease(seg(p,.36,.52));bin(g,out,p>.52);
+ $('.doorlight',g).setAttribute('opacity',fade(p,.33,.36,.5,.54)*.9);
+ wins(g,[1,0,1],p>.18&&p<.7);
+ const st=$('.stamp',g);st.style.opacity=fade(p,.53,.58,.76,.8);st.style.transform=`translateX(-50%) rotate(-4deg) scale(${lerp(1.3,1,ease(seg(p,.55,.6)))})`;
+ c[0].style.opacity=fade(p,0,.02,.12,.17);c[1].style.opacity=fade(p,.19,.24,.48,.52);c[2].style.opacity=fade(p,.53,.57,.75,.79);c[3].style.opacity=seg(p,.82,.88);
+
+ /* G2: four weeks fast-forward */
+ g=$('#G2');p=prog(g);c=$$('.cap',g);
+ const a=.14,len=.17,wk=Math.floor((p-a)/len),lt=((p-a)%len)/len;
+ const fc=start.slice();order.forEach((o,k)=>{if(p>a+k*len+len*.6)fc[o]++});
+ $$('.pp',g).forEach((e,i)=>{$('b',e).textContent=fc[i];e.classList.toggle('on',wk>=0&&wk<4&&order[wk]===i&&lt<.9)});
+ const inWeek=wk>=0&&wk<4;
+ $('.wk',g).style.opacity=inWeek?1:0;if(inWeek)$('.wk',g).textContent=`Week ${wk+1} · Bin night`;
+ if(inWeek){const who=people[order[wk]][0];$('.nt',g).textContent=`🗑️ Bins out tonight: ${who}`;$('.nw',g).textContent=`${who}’s done the fewest chores (${start[order[wk]]+order.slice(0,wk).filter(x=>x===order[wk]).length}).`}
+ pop($('.notif',g),inWeek?fade(lt,.05,.18,.62,.75):0);
+ bin(g,inWeek?ease(seg(lt,.28,.55))*(1-seg(lt,.88,1)):0,inWeek&&lt>.55&&lt<.88);
+ sky(g,inWeek?0:seg(p,.84,.97));
+ wins(g,[wk%2,(wk+1)%2,1],false);
+ c[0].style.opacity=fade(p,0,.02,.1,.14);c[1].style.opacity=fade(p,.14,.18,.8,.84);c[2].style.opacity=seg(p,.86,.92);
+
+ /* E1 */
+ g=$('#E1');p=prog(g);c=$$('.cap',g);houseFrame(g,E1,p,-160);
+ const tg=$$('.tag',g);tg[0].style.opacity=fade(p,.42,.46,.9,.94);tg[1].style.opacity=fade(p,.6,.64,.9,.94);tg[2].style.opacity=fade(p,.76,.8,.9,.94);
+ c[0].style.opacity=1-seg(p,.06,.14);c[1].style.opacity=fade(p,.38,.43,.56,.6);c[2].style.opacity=fade(p,.58,.62,.72,.76);c[3].style.opacity=fade(p,.75,.79,.92,.95);
+
+ /* E2 */
+ g=$('#E2');p=prog(g);c=$$('.cap',g);houseFrame(g,E2,p,-40);
+ const avs=$$('.av',g);avs.forEach((v,i)=>v.style.opacity=fade(p,.38+i*.025,.42+i*.025,.9,.94));
+ const pick=p>.6&&p<.94;avs.forEach(v=>v.classList.toggle('on',pick&&v.classList.contains('e')));
+ $$('.av',g).forEach(v=>{if(!v.classList.contains('e'))v.style.filter=pick?'opacity(.55)':'none'});
+ $('.ec',g).textContent=p>.8?'3':'2';$('.e em',g).textContent=p>.8?'done ✓':'her turn';
+ $('.bubble',g).style.opacity=fade(p,.44,.48,.58,.62);
+ c[0].style.opacity=1-seg(p,.06,.14);c[1].style.opacity=fade(p,.4,.45,.56,.6);c[2].style.opacity=fade(p,.6,.64,.76,.8);c[3].style.opacity=fade(p,.8,.84,.93,.96);
+ requestAnimationFrame(frame)}
+frame();
+</script></body></html>
