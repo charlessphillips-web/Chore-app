@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rotawise flight ideas</title><style>
+@font-face{font-family:B;src:url(barlow-condensed-700.ttf)}
+:root{--peach:#FFB38A;--purple:#6B4FD8;--text:#F1EDF7;--muted:#9C93AB;--green:#8FD9A8}
+*{margin:0;box-sizing:border-box}body{background:#000;color:var(--text);font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+.intro{min-height:60vh;display:grid;place-items:center;text-align:center;padding:40px 16px}
+.intro h1{font:700 clamp(40px,8vw,84px)/.95 B;text-transform:uppercase}.intro p{color:var(--muted);margin-top:12px;font-size:17px}
+.label{position:absolute;top:0;left:0;right:0;z-index:5;padding:14px 16px;background:linear-gradient(#000,#0000);font:700 22px B;letter-spacing:2px;text-transform:uppercase;color:var(--peach)}
+.demo{height:400vh;position:relative}.stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.cap{position:absolute;left:50%;transform:translate(-50%,0);width:min(90%,640px);text-align:center;font:700 clamp(34px,6vw,64px)/1 B;text-transform:uppercase;opacity:0;transition:none}
+.cap small{display:block;font:500 17px/1.4 -apple-system,Arial;text-transform:none;color:var(--muted);margin-top:10px}
+.gap{height:40vh;display:grid;place-items:center;color:#4a4458;font-size:14px}
+/* A */
+#A .bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#3A2580,#000 60%)}
+#A .logo{position:absolute;left:50%;top:45%;width:120px;height:120px;transform:translate(-50%,-50%);border-radius:28px;background:#4b2fb5 url(logo.png) center/cover;box-shadow:0 0 80px #6B4FD8}
+#A .room{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#2a2140,#0b0910);opacity:0;display:grid;place-items:center}
+.tiles{display:grid;grid-template-columns:repeat(2,150px);gap:14px}
+.tile{background:#16121C;border:1px solid #2A2236;border-radius:18px;padding:16px;font-size:15px;transform:translateY(30px);opacity:0}
+.tile b{display:block;font:700 22px B;text-transform:uppercase}.tile.me{border-color:var(--peach);box-shadow:0 0 30px rgba(255,179,138,.25)}
+/* B */
+#B .sky{position:absolute;inset:0;background:linear-gradient(#05030c,#1c1240 60%,#3A2580)}
+.cloud{position:absolute;border-radius:50%;filter:blur(40px);background:rgba(180,160,255,.35)}
+.street{position:absolute;left:0;right:0;bottom:0;height:45vh}
+.h{position:absolute;bottom:0;background:#0b0912;border-top:3px solid #2a2140}
+.w{position:absolute;width:16px;height:20px;background:#2a2140;border-radius:2px}.w.lit{background:var(--peach);box-shadow:0 0 18px var(--peach)}
+/* C */
+#C .stage{background:radial-gradient(circle at 50% 120%,#3A2580,#000 65%)}
+.planet{position:absolute;left:50%;top:62%;width:min(110vw,900px);aspect-ratio:1;transform:translate(-50%,0);border-radius:50%;background:radial-gradient(circle at 50% 30%,#2b2050,#120d22 70%);box-shadow:0 -10px 80px rgba(107,79,216,.6),inset 0 2px 0 rgba(255,255,255,.15)}
+.ring{position:absolute;inset:0;border-radius:50%}
+.av{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;display:grid;place-items:center;font:700 26px B;color:#1E1424}
+.pin{position:absolute;left:50%;top:calc(62% - 64px);transform:translateX(-50%);width:0;height:0;border:14px solid transparent;border-top:20px solid var(--peach)}
+/* D */
+#D .stage{background:#000}
+.photo,.after{position:absolute;inset:0;display:grid;place-items:center}
+.photo img{width:min(80vw,460px);border-radius:22px}
+.fog{position:absolute;inset:-20%;background:radial-gradient(ellipse at center,rgba(230,225,255,.95),rgba(180,160,255,.6) 40%,transparent 70%);filter:blur(30px);opacity:0}
+.check{background:#16121C;border:1px solid #2A2236;border-radius:26px;padding:28px;width:min(86vw,420px);text-align:center}
+.check .t{font:700 40px B;text-transform:uppercase;color:var(--green)}
+</style></head><body>
+<div class="intro"><div><h1>Flight ideas<br>for rotawise.org</h1><p>Scroll slowly. Each one is a different “camera flight”.</p></div></div>
+
+<section class="demo" id="A"><div class="stage"><div class="label">A · Through the logo</div><div class="bg"></div>
+ <div class="room"><div class="tiles"><div class="tile">🍽️<b>Dishes</b>Josh · done ✓</div><div class="tile me">🗑️<b>Bins</b>Your turn</div><div class="tile">🛁<b>Bathroom</b>Priya · Sat</div><div class="tile">🧹<b>Hoover</b>Ellie · Sun</div></div></div>
+ <div class="logo"></div>
+ <div class="cap" style="top:12%">Rotawise<small>Fair chores for student houses</small></div>
+ <div class="cap" style="bottom:8%">Welcome home.<small>Everyone sees whose turn it is.</small></div>
+</div></section>
+<div class="gap">↓ keep scrolling</div>
+
+<section class="demo" id="B"><div class="stage"><div class="label">B · Down through the clouds</div><div class="sky"></div><div id="clouds"></div>
+ <div class="street" id="street"></div><div id="note" style="position:absolute;left:50%;top:30%;transform:translateX(-50%);opacity:0;background:#F1EDF7;color:#1E1424;border-radius:20px;padding:14px 18px;width:min(86vw,340px);box-shadow:0 20px 60px rgba(255,179,138,.35);font-size:16px;line-height:1.35"><small style="display:block;font-size:12px;font-weight:700;letter-spacing:.5px;opacity:.6">ROTAWISE · NOW</small><b>Your turn: take the bin out.</b> You’ve done the fewest this month.</div>
+ <div class="cap" style="top:14%">Every bin night,<br>every student house asks<small>Whose turn is the bin?</small></div>
+ <div class="cap" style="top:14%">In this house,<br>nobody argues.<small>Rotawise already knows.</small></div>
+</div></section>
+<div class="gap">↓ keep scrolling</div>
+
+<section class="demo" id="C"><div class="stage"><div class="label">C · The rota planet</div><div class="planet"><div class="ring" id="ring"></div></div><div class="pin"></div>
+ <div class="cap" style="top:16%;opacity:1" id="ccap">Bins → Sam<small>Fewest turns this month</small></div>
+</div></section>
+<div class="gap">↓ keep scrolling</div>
+
+<section class="demo" id="D"><div class="stage"><div class="label">D · Fog wipe: messy → checked</div>
+ <div class="photo"><img src="bin-clean.jpg"></div>
+ <div class="after" style="opacity:0"><div class="check"><div style="font-size:54px">✓</div><div class="t">Checked by Priya</div><p style="color:var(--muted);margin-top:8px">Bins out. Photo proof. Points to Sam.</p></div></div>
+ <div class="fog"></div>
+ <div class="cap" style="top:8%">Snap it.<small>Every chore needs a photo.</small></div>
+ <div class="cap" style="bottom:8%">They check it.<small>Done means done.</small></div>
+</div></section>
+<div class="intro"><p>That’s all four. Tell me A, B, C or D (or a mix).</p></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(p,a,b)=>cl((p-a)/(b-a));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+// build B clouds + street
+const cw=$('#clouds');for(let i=0;i<14;i++){const c=document.createElement('div');c.className='cloud';const s=200+Math.random()*300;Object.assign(c.style,{width:s+'px',height:s*.6+'px',left:(Math.random()*100-10)+'%',top:(Math.random()*120)+'%'});c.dataset.k=.5+Math.random();cw.appendChild(c)}
+const st=$('#street');const W=[[0,14,30],[15,13,38],[29,16,28],[46,13,42],[60,15,34],[76,12,40],[89,14,30]];
+W.forEach(([l,w,h],i)=>{const d=document.createElement('div');d.className='h';Object.assign(d.style,{left:l+'%',width:w+'%',height:h+'vh'});for(let r=0;r<3;r++)for(let c=0;c<2;c++){const x=document.createElement('div');x.className='w'+(i==3&&r==1&&c==0?' lit hero':(Math.random()<.25?' lit':''));Object.assign(x.style,{left:(25+c*35)+'%',top:(15+r*25)+'%'});d.appendChild(x)}st.appendChild(d)});
+// C avatars
+const ring=$('#ring'),P=[['Sam','#FFD66B'],['Priya','#FFB38A'],['Josh','#8FD9A8'],['Ellie','#B9A6FF']],CH=['Bins','Dishes','Bathroom','Hoover'];
+for(let i=0;i<8;i++){const p=P[i%4],a=document.createElement('div');a.className='av';a.textContent=p[0][0];a.style.background=p[1];const ang=i/8*2*Math.PI;a.style.left=50+Math.sin(ang)*44+'%';a.style.top=50-Math.cos(ang)*44+'%';ring.appendChild(a)}
+function prog(el){const r=el.getBoundingClientRect();return cl(-r.top/(r.height-innerHeight))}
+function frame(){
+ let p=prog($('#A')),caps=$$('#A .cap');
+ const z=ease(seg(p,.15,.55));const lg=$('#A .logo');lg.style.transform=`translate(-50%,-50%) scale(${1+z*7})`;lg.style.opacity=1-seg(p,.35,.55);lg.style.filter=`blur(${seg(p,.3,.55)*14}px)`;
+ $('#A .room').style.opacity=seg(p,.38,.58);$('#A .room').style.transform=`scale(${1.3-.3*seg(p,.38,.65)})`;caps[0].style.opacity=1-seg(p,.05,.2);caps[1].style.opacity=seg(p,.75,.88);
+ $$('#A .tile').forEach((t,i)=>{const q=seg(p,.55+i*.05,.65+i*.05);t.style.opacity=q;t.style.transform=`translateY(${30-30*q}px)`});
+ p=prog($('#B'));caps=$$('#B .cap');
+ $$('.cloud').forEach(c=>c.style.transform=`translateY(${-p*160*c.dataset.k}vh)`);$('#clouds').style.opacity=1-seg(p,.55,.75);
+ const s=seg(p,.35,.7);$('#street').style.transform=`translateY(${(1-s)*60}vh)`;
+ const zz=ease(seg(p,.7,.9));const hero=$('.hero');$('#street').style.transformOrigin='53% 70%';$('#street').style.transform+=` scale(${1+zz*1.6})`;$('#note').style.opacity=seg(p,.85,.95);$('#note').style.transform=`translate(-50%,${(1-seg(p,.85,.95))*20}px)`;
+ caps[0].style.opacity=seg(p,.05,.15)*(1-seg(p,.3,.4));caps[1].style.opacity=seg(p,.5,.6)*(1-seg(p,.78,.86));
+ p=prog($('#C'));const rot=-p*315;$('#ring').style.transform=`rotate(${rot}deg)`;$$('#ring .av').forEach(a=>a.style.transform=`rotate(${-rot}deg)`);const i=Math.round(p*7)%8,k=Math.min(3,Math.floor(p*4));$('#ccap').innerHTML=`${CH[k]} → ${P[i%4][0]}<small>Fewest ${CH[k].toLowerCase()} turns this month</small>`;$$('#ring .av').forEach((a,j)=>a.style.boxShadow=j==i?'0 0 0 4px #000,0 0 0 7px #FFB38A,0 0 40px #FFB38A':'none');
+ p=prog($('#D'));caps=$$('#D .cap');const f=seg(p,.3,.5)*(1-seg(p,.55,.75));$('.fog').style.opacity=f;$('.fog').style.transform=`scale(${.6+seg(p,.3,.75)})`;
+ $('#D .photo').style.opacity=1-seg(p,.45,.55);$('#D .photo').style.filter=`blur(${seg(p,.3,.5)*10}px)`;$('#D .after').style.opacity=seg(p,.5,.65);
+ caps[0].style.opacity=seg(p,.02,.12)*(1-seg(p,.3,.4));caps[1].style.opacity=seg(p,.65,.75);
+ requestAnimationFrame(frame)}
+frame();
+</script></body></html>
