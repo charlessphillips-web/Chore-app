@@ -100,3 +100,4 @@ LAUNCH PLAN (11 Dec): docs/superpowers/plans/2026-12-11-app-store-launch.md — 
 
 ## How to explain things to the owner
 Use arrows, simple diagrams, short sentences and analogies (sport works well). Keep replies short.
+- Owner asked (11 Dec): keep bringing up the launch checklist (docs/superpowers/plans/2026-12-11-app-store-launch.md). At the end of each piece of work, say which step is next and tick off done steps in that file.
