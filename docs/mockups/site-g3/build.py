@@ -4,12 +4,14 @@ import shutil, os
 SRC = '/home/user/Chore-app/website'
 import sys
 MODE = sys.argv[1] if len(sys.argv) > 1 else 'scroll'
-OUT = '/home/user/Chore-app/docs/mockups/site-g3' + ('' if MODE == 'scroll' else '-auto')
+LIVE = MODE == 'live'
+if LIVE: MODE = 'scroll'
+OUT = '/home/user/Chore-app/website' if LIVE else '/home/user/Chore-app/docs/mockups/site-g3' + ('' if MODE == 'scroll' else '-auto')
 os.makedirs(OUT, exist_ok=True)
-for f in ['logo.png', 'barlow-condensed-700.ttf', 'favicon.png']:
+for f in ([] if LIVE else ['logo.png', 'barlow-condensed-700.ttf', 'favicon.png']):
     shutil.copy(f'{SRC}/{f}', f'{OUT}/{f}')
 s = open(f'{SRC}/index.html').read()
-s = s.replace("url('/barlow", "url('barlow").replace('"/logo.png"', '"logo.png"').replace('"/favicon.png"', '"favicon.png"')
+if not LIVE: s = s.replace("url('/barlow", "url('barlow").replace('"/logo.png"', '"logo.png"').replace('"/favicon.png"', '"favicon.png"')
 
 CSS = r"""
   /* ===== Bin night, down the street (scroll scene under the hero) ===== */
@@ -157,5 +159,6 @@ s = s.replace('href="#turn"><i></i>Scroll', 'href="#street"><i></i>Scroll', 1)
 end = "  const head = document.querySelector('header');"
 assert end in s
 s = s.replace(end, JS.replace('%s', 'true' if MODE == 'auto' else 'false', 1) + '\n' + end, 1)
+if LIVE: s = s.replace('<img src="logo.png" alt="">', '<img src="/logo.png" alt="">')
 open(f'{OUT}/index.html', 'w').write(s)
 print('ok')
