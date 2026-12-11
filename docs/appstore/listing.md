@@ -81,7 +81,7 @@ chores,rota,housemates,student,flatmates,cleaning,bins,uni,shared house,roommate
 ```
 Rotawise is a chore rota for shared student houses.
 
-The demo account is already in a house ("Demo House") with sample housemates and chores, so every screen has content.
+The demo account is already in a house ("Demo House") with sample chores, so every screen has content.
 
 How it works: tap a chore to log it with a photo; housemates then approve it or send it back. "Whose turn?" sends the chore to the housemate who has done the least.
 

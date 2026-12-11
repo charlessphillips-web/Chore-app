@@ -76,6 +76,8 @@ npm run deploy:web   # website
 ```
 
 ## Still to do before App Store launch
+LAUNCH PLAN (11 Dec): docs/superpowers/plans/2026-12-11-app-store-launch.md — the owner's step-by-step list (Part 1 this week, Part 2 on 1 Jan). Listing copy: docs/appstore/listing.md. Facts: latest build 37 (7 Dec, v0.1.0) already has report/block + rotawise:// scheme; only JS changes since (Apple sign-in fix) → ship with `npm run update:app` (OTA, free). Free EAS iOS builds used up until 1 Jan 2027 (or Expo Starter ~$19/month). Plan: UK-only availability; version 1.0.0 set right before the 1 Jan build. Resend key "rotawise-app-2" was pasted in chat → delete it (owner OK needed).
+
 1. App Store must-haves:
    - Report/block: BUILT 7 Dec (src/lib/block.ts). Owner must answer reports within 24h (promised in Terms + report screen).
    - Rename: app link is now rotawise:// (choreboard:// kept), Android id com.rotawise.app. Expo slug/owner "choreboard" and Firebase project id stay on purpose (renaming breaks builds; users never see them).
