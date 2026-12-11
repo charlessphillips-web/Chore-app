@@ -138,12 +138,12 @@
   }
 
   /* ===== Bin night, down the street (scroll scene under the hero) ===== */
-  #street { height: 520vh; min-height: 0; display: block; padding: 0; position: relative; }
+  #street { height: 760vh; min-height: 0; display: block; padding: 0; position: relative; }
   #street .cam { position: sticky; top: 0; height: 100svh; overflow: hidden; }
   #street .sky, #street .stars, #street .dark { position: absolute; inset: 0; }
   #street .stars { bottom: 40%; }
   #street .dark { background: #000; opacity: 0; pointer-events: none; z-index: 8; }
-  #street .moon { position: absolute; right: 9%; top: 26%; width: 50px; height: 50px; border-radius: 50%; background: #e9e4ff; box-shadow: 0 0 50px rgba(233,228,255,.6); }
+  #street .moon { position: absolute; right: 8%; top: 40%; width: 44px; height: 44px; border-radius: 50%; background: #e9e4ff; box-shadow: 0 0 50px rgba(233,228,255,.6); }
   #street .sun { position: absolute; left: 50%; width: 240px; height: 240px; margin-left: -120px; border-radius: 50%; background: radial-gradient(circle, #FFE3D0, #FFB38A 45%, transparent 70%); filter: blur(3px); }
   #street .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 16%; background: #0d0a16; border-top: 2px solid #1f1830; }
   #street .road { position: absolute; left: 50%; bottom: 16%; width: 1400px; height: 0; transform-origin: 0 0; will-change: transform; }
@@ -162,6 +162,9 @@
   #street .say span { display: block; color: var(--muted); font-size: 17px; margin-top: 10px; line-height: 1.4; }
   #street .tally { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); font-family: 'Barlow Condensed', sans-serif; font-size: 18px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); z-index: 6; white-space: nowrap; }
   #street .tally b { color: var(--peach); font-size: 22px; }
+  #street .cue { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); color: var(--muted); font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 7; }
+  #street .cue i { font-style: normal; font-size: 20px; animation: nudge 1.4s ease-in-out infinite; }
+  @keyframes nudge { 0%,100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(6px); opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { #street { display: none; } }
 </style>
 </head>
@@ -195,8 +198,9 @@
       <div class="road" aria-hidden="true"></div>
       <div class="tally"><span class="tm">20:00</span> · Bins out: <b>0</b> / 5</div>
       <div class="say"><b>Bin night.<br>Every house, same question.</b><span>Whose turn is it?</span></div>
-      <div class="say"><b>Rotawise tells each house.</b><span>The ping goes to whoever’s done the least.</span></div>
+      <div class="say"><b>Rotawise tells each house.</b><span>It goes to whoever’s done the least.</span></div>
       <div class="say"><b>Whole street.<br>Bins out. No arguments.</b></div>
+      <div class="cue">Keep scrolling<i>↓</i></div>
       <div class="dark"></div>
     </div>
   </section>
@@ -352,8 +356,9 @@
     function frame() {
       const r = sec.getBoundingClientRect(), p = cl(-r.top / (r.height - innerHeight));
       if (r.bottom > 0 && r.top < innerHeight) {
-        const k = seg(p, .12, .8) * 4.6, zoom = ease(seg(p, .82, .93));
-        const cam = lerp(Math.min(k, 4) * GAP + 120, 2 * GAP + 120, zoom), s = lerp(Math.min(1.5, innerHeight / 700, Math.max(.85, innerWidth / 400)), Math.min(.95, innerWidth / (4 * GAP + 300)), zoom);
+        const k = seg(p, .18, .82) * 5 - .5, zoom = ease(seg(p, .84, .93));
+        const j = k + .5, jn = Math.floor(j), walk = Math.min(4, Math.max(0, jn + ease(seg(j - jn, .75, 1))));
+        const cam = lerp(walk * GAP + 120, 2 * GAP + 120, zoom), s = lerp(Math.min(1.5, innerHeight / 800, Math.max(.8, innerWidth / 400)), Math.min(.95, innerWidth / (4 * GAP + 300)), zoom);
         road.style.transform = `scale(${s}) translateX(${-cam}px)`;
         let out = 0;
         homes.forEach((h, i) => {
@@ -366,14 +371,14 @@
           $('.ok', h).style.opacity = seg(lt, .62, .7); if (o >= 1) out++;
           $$('.w', h).forEach((w) => { const on = +w.dataset.r < (lt > .1 && lt < 1.2 ? .9 : .45); w.setAttribute('fill', on ? '#FFB38A' : '#231a36'); });
         });
-        $('.tally b').textContent = out; $('.tally').style.opacity = seg(p, .08, .12) * (1 - seg(p, .95, .99));
-        const dawn = seg(p, .84, .95);
+        $('.tally b').textContent = out; $('.tally').style.opacity = seg(p, .16, .2) * (1 - seg(p, .96, .99)); $('.cue').style.opacity = 1 - seg(p, .13, .17);
+        const dawn = seg(p, .86, .95);
         $('.sky').style.background = `linear-gradient(rgb(${lerp(5, 70, dawn)},${lerp(3, 40, dawn)},${lerp(14, 110, dawn)}), rgb(${lerp(26, 255, dawn)},${lerp(16, 170, dawn)},${lerp(60, 140, dawn)}))`;
         $('.stars').style.opacity = 1 - dawn * 1.4; $('.moon').style.opacity = 1 - seg(dawn, 0, .5); $('.sun').style.top = lerp(105, 40, dawn) + '%';
         const mins = Math.round(lerp(20 * 60, 31 * 60, seg(p, .04, .95)));
         $('.tm').textContent = String(Math.floor(mins / 60) % 24).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
-        says[0].style.opacity = fade(p, 0, .03, .09, .12); says[1].style.opacity = fade(p, .12, .15, .78, .82); says[2].style.opacity = seg(p, .86, .91);
-        $('.dark').style.opacity = seg(p, .96, 1);
+        says[0].style.opacity = 1 - seg(p, .13, .17); says[1].style.opacity = fade(p, .18, .22, .8, .84); says[2].style.opacity = seg(p, .88, .92);
+        $('.dark').style.opacity = seg(p, .97, 1);
       }
       requestAnimationFrame(frame);
     }
