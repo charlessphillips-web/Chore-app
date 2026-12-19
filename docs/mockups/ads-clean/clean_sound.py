@@ -3,6 +3,7 @@
 import sys, numpy as np, wave
 SR = 44100
 out, dur, ev = sys.argv[1], float(sys.argv[2]), sys.argv[3]
+TR = 2**(float(sys.argv[4])/12) if len(sys.argv)>4 else 1
 n = int(SR * dur); t = np.arange(n) / SR
 mix = np.zeros(n)
 rng = np.random.default_rng(7)
@@ -22,7 +23,7 @@ for e in ev.split(','):
 pad_end = end_at if end_at else dur
 k = 0; x = 0.0
 while x < pad_end:
-    for f in chords[k % 4]: note(f, x, min(pad_end+.6, x+4.4), .035, 1.2, 1.4)
+    for f in chords[k % 4]: note(f*TR, x, min(pad_end+.6, x+4.4), .035, 1.2, 1.4)
     x += 4; k += 1
 # soft pulse (heartbeat-like low tick every half second)
 for b in np.arange(0.5, pad_end, .5):
@@ -46,7 +47,7 @@ def tick(a):
     if i0+L < n: mix[i0:i0+L] += .12*np.sin(2*np.pi*2400*tt)*np.exp(-tt*120)
 
 def endchord(a):
-    for f in (130.8, 196, 261.6, 329.6, 392, 523.3): note(f, a, dur, .05, .25, 1.8)
+    for f in (130.8, 196, 261.6, 329.6, 392, 523.3): note(f*TR, a, dur, .05, .25, 1.8)
     ping(a+.1, 1046.5)
 
 for e in ev.split(','):

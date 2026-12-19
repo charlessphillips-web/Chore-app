@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+#s:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 56%,rgba(107,79,216,.28),transparent 62%)}
+.hd{position:absolute;left:30px;right:30px;top:100px;text-align:center}
+#wrap{position:absolute;left:20px;top:300px;width:500px;height:500px;transform-origin:50% 50%}
+#wheel{width:500px;height:500px;transform-origin:50% 50%;will-change:transform}
+#ptr{position:absolute;left:50%;top:-14px;margin-left:-17px;width:0;height:0;border:17px solid transparent;border-top:30px solid #FFB38A;border-bottom:0;filter:drop-shadow(0 4px 10px rgba(255,179,138,.5));z-index:2}
+#hub{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px;border-radius:50%;box-shadow:0 0 0 6px #0B0910,0 0 30px rgba(107,79,216,.6)}
+#glow{position:absolute;inset:-6px;border-radius:50%;opacity:0;box-shadow:0 0 0 3px #FFB38A,0 0 60px rgba(255,179,138,.35)}
+#sub{position:absolute;left:30px;right:30px;top:842px;font:600 20px/1.35 Inter;color:#9C93AB;text-align:center}
+#list{position:absolute;left:50px;right:50px;top:330px}
+#list .row{font-size:18px;padding:18px 20px;border-radius:18px;margin-bottom:12px;opacity:0}
+#list .row span{font-size:15px}
+</style></head><body><div id="s">
+<div class="brand"><img src="A.png">Rotawise</div>
+<div class="h hd" id="h1"></div><div class="h hd" id="h2"></div><div class="h hd" id="h3"></div><div class="h hd" id="h4"></div>
+<div id="wrap"><div id="glow"></div><svg id="wheel" viewBox="-250 -250 500 500"></svg><div id="ptr"></div><img id="hub" src="A.png"></div>
+<div id="sub"></div>
+<div id="list"></div>
+</div>
+<script src="common.js"></script><script>
+document.getElementById('s').insertAdjacentHTML('beforeend',END);
+const VS={
+1:{hook:'Housemate<br><em>roulette.</em>',q:'Who\'s doing<br>the <em>bins?</em>',land:'Sam',hit:'Sam. <em>Again.</em>',hs:'Third week running.',moral:'Chores shouldn\'t<br>be a <em>gamble.</em>',counts:[['Sam',9],['Priya',7],['Leah',6],['Josh',3]],pick:'Josh',sub:'Rotawise picks whoever has done the least.'},
+2:{hook:'Spin for<br>the <em>washing up.</em>',q:'Whose turn<br>at the <em>sink?</em>',land:'Priya',hit:'Priya. <em>Third night.</em>',hs:'Meanwhile, Leah hasn\'t touched a plate.',moral:'Stop spinning.<br><em>Start counting.</em>',counts:[['Priya',11],['Josh',8],['Sam',7],['Leah',2]],pick:'Leah',sub:'Rotawise counts every chore. Lowest count goes next.'},
+3:{hook:'Every house<br>plays <em>this game.</em>',q:'Who\'s cleaning<br>the <em>bathroom?</em>',land:'Leah',hit:'Leah. <em>Again.</em>',hs:'She did it last time too.',moral:'Luck isn\'t<br>a <em>rota.</em>',counts:[['Leah',8],['Sam',6],['Priya',6],['Josh',4]],pick:'Josh',sub:'Rotawise gives it to whoever is furthest behind.'},
+4:{hook:'Place your<br><em>bets.</em>',q:'Who\'s buying<br>the <em>loo roll?</em>',land:'Josh',hit:'Josh. <em>Fourth pack.</em>',hs:'Josh is starting to keep receipts.',moral:'Fair beats<br><em>lucky.</em>',counts:[['Josh',4],['Leah',2],['Priya',2],['Sam',0]],pick:'Sam',sub:'Rotawise asks whoever has bought it least.',unit:'packs bought'},
+5:{hook:'Chore<br><em>roulette.</em>',q:'Who\'s doing<br>the <em>hoovering?</em>',land:'Sam',hit:'Sam. <em>Obviously.</em>',hs:'The wheel has favourites.',moral:'Your house<br>isn\'t a <em>casino.</em>',counts:[['Sam',10],['Josh',7],['Leah',7],['Priya',5]],pick:'Priya',sub:'Rotawise has no favourites. Just a count.'}};
+const V=VS[new URLSearchParams(location.search).get('v')||1];
+$('h1').innerHTML=V.hook;$('h2').innerHTML=V.q;$('h3').innerHTML=V.hit;$('h4').innerHTML=V.moral;
+const P={Sam:'#FFB38A',Priya:'#B9A7FF',Josh:'#8FD9A8',Leah:'#7CC4FF'};
+const order=['Sam','Priya','Josh','Leah','Sam','Priya','Josh','Leah'];
+let svg='';const R=244;
+order.forEach((n,i)=>{const a0=(i*45-22.5-90)*Math.PI/180,a1=(i*45+22.5-90)*Math.PI/180;
+ svg+=`<path d="M0 0 L${R*Math.cos(a0)} ${R*Math.sin(a0)} A${R} ${R} 0 0 1 ${R*Math.cos(a1)} ${R*Math.sin(a1)} Z" fill="${i%2?'#16121C':'#1E1828'}" stroke="#2A2236" stroke-width="1.5"/>`;
+ svg+=`<g transform="rotate(${i*45})"><circle cx="0" cy="-178" r="30" fill="${P[n]}"/><text x="0" y="-166" text-anchor="middle" font-family="B" font-size="34" fill="#1E1424">${n[0]}</text><text x="0" y="-112" text-anchor="middle" font-family="Inter" font-weight="600" font-size="17" fill="#F1EDF7">${n}</text></g>`;});
+svg+=`<circle r="${R}" fill="none" stroke="#3a3348" stroke-width="3"/>`;
+$('wheel').innerHTML=svg;
+const ti=order.indexOf(V.land)+(V.land==='Sam'?4:0);
+const TOT=360*5+(360-ti*45);
+$('list').innerHTML=V.counts.map(([n,c])=>`<div class="row" data-n="${n}">${n}<span>${c} ${V.unit||'chores this month'}</span></div>`).join('');
+function render(t){
+  show($('h1'),t,.2,2.2);show($('h2'),t,2.2,6.1);show($('h3'),t,6.2,8.3);show($('h4'),t,8.5,13.2);
+  const w=ease(seg(t,.3,1.1)),sp=seg(t,1.3,6.0);const r=TOT*(1-Math.pow(1-sp,5));
+  $('wheel').style.transform=`rotate(${r}deg)`;
+  const out=inout(seg(t,8.2,8.9));
+  $('wrap').style.opacity=w*(1-out);$('wrap').style.transform=`scale(${(.88+.12*w)*(1-.25*out)}) translateY(${out*-40}px)`;
+  $('glow').style.opacity=ease(seg(t,6.0,6.4));
+  const s=$('sub');
+  if(t<8.2){s.textContent=V.hs;show(s,t,6.4,8.2);} else {s.textContent=V.sub;show(s,t,10.8,13.2);}
+  [...$('list').children].forEach((el,i)=>{const a=8.9+i*.18;const o=ease(seg(t,a,a+.45))*(1-seg(t,12.9,13.3));el.style.opacity=o;el.style.transform=`translateY(${(1-o)*14}px)`;
+    if(el.dataset.n===V.pick){const j=ease(seg(t,10.5,10.9));el.style.boxShadow=`0 0 0 ${2*j}px #FFB38A`;el.style.background=`rgba(255,179,138,${.12*j})`;el.querySelector('span').textContent=V.counts.find(c=>c[0]===V.pick)[1]+' '+(V.unit||'chores this month')+(t>10.5?' · next turn':'');}});
+  document.querySelector('.brand').style.opacity=1-seg(t,13.0,13.4);
+  endcard(t,13.3);
+}
+render(0);
+</script></body></html>

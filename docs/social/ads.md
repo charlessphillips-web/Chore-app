@@ -44,3 +44,11 @@ All in docs/mockups/ads-clean/ (shared common.css/common.js, rec.js renders fram
 - **D Laptop/Immersive:** rotawise-ad-laptop.mp4 (15.5 s). Laptop showing rotawise.org's bin-night street scrolling (frames from site.js, needs `python3 -m http.server 8765` in website/).
 - **E Carousel:** carousel/car_1–7.png (1080×1350). "5 rules of the cleanest student houses", last slide = app.
 Waiting on owner: pick favourites.
+
+## 19 Dec (late): 20 versions (owner: "make 5 variations of each so I have like 20 to post")
+docs/mockups/ads-clean/videos/: A1–A5 wheel, B1–B5 too much, C1–C5 everyone, D1–D5 laptop. Each page takes `?v=1..5` (texts in the VS object at the top of its script); `batch.sh <design> <seconds>` renders all 5; music key changes per version.
+- A (roulette → big spinning **wheel**, owner asked for smoother + fill the screen): bins / washing up / bathroom / loo roll / hoovering.
+- B: housemates / kitchens / group chats / bathrooms / Sundays (different light background each).
+- C: most chores / bins / loo roll / washing up / "Every house has a Josh".
+- D: same site footage, 5 hooks + 5 camera moves (zoom, tilt-up, close pan, side angle, drift).
+Carousel (E) unchanged.

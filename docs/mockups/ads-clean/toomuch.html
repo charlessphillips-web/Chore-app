@@ -1,6 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
 #light{position:absolute;inset:0;background:#F4F2F7}
-#s .dk{color:#15111B}
 #hook{position:absolute;left:34px;right:34px;top:300px;font:700 72px/0.95 B;color:#15111B}
 #word{position:absolute;left:34px;right:34px;top:520px;font:700 72px/0.95 B;color:#6B4FD8;height:80px}
 #pills{position:absolute;left:34px;right:34px;top:330px}
@@ -13,37 +12,39 @@
 #sub{position:absolute;left:34px;right:34px;top:850px;font:600 18px Inter;color:#9C93AB;text-align:center}
 </style></head><body><div id="s">
 <div id="light"></div>
-<div id="hook">Some housemates<br>are just…</div>
+<div id="hook"></div>
 <div id="word"></div>
-<div id="pills">
-<div class="pl"><i>🍳</i><div>Pan's been soaking since Tuesday<small>14 Elm Rd · group chat</small></div></div>
-<div class="pl"><i>🗑️</i><div>Who was meant to do the bins??<small>14 Elm Rd · group chat</small></div></div>
-<div class="pl"><i>🧻</i><div>We're out of loo roll. Again.<small>14 Elm Rd · group chat</small></div></div>
-<div class="pl"><i>💬</i><div>Not me. I did it last week.<small>14 Elm Rd · 4 people typing…</small></div></div>
-</div>
+<div id="pills"></div>
 <div id="wipe"></div>
-<div class="h" id="cap">Rotawise is just<br><em>fair.</em></div>
+<div class="h" id="cap"></div>
 <div id="phw"></div>
 <div id="sub"></div>
 </div>
 <script src="common.js"></script><script>
-$('phw').outerHTML=phone('ph1','home');
+const VS={
+1:{bg:'#F4F2F7',hook:'Some housemates<br>are just…',words:['too messy.','too loud.','too busy.','too much.'],chat:[['🍳','Pan\'s been soaking since Tuesday'],['🗑️','Who was meant to do the bins??'],['🧻','We\'re out of loo roll. Again.'],['💬','Not me. I did it last week.']],cap:'Rotawise is just<br><em>fair.</em>',screen:'home',sub:'Everyone gets their fair turn.'},
+2:{bg:'#F7F1EC',hook:'Some kitchens<br>are just…',words:['sticky.','crowded.','haunted.','a crime scene.'],chat:[['🥄','Whose spoon is in the sink'],['🧽','The sponge has gone grey 😷'],['🍽️','I\'m not washing your plates again'],['💬','Can we have a house meeting?']],cap:'Rotawise keeps it<br><em>simple.</em>',screen:'turn',sub:'One name. One turn. No meeting needed.'},
+3:{bg:'#EEEAF8',hook:'Some group chats<br>are just…',words:['loud.','passive-aggressive.','40 messages long.','exhausting.'],chat:[['💬','Just a reminder to SOME people…'],['👀','Seen by 4'],['🙃','Love that the bins are still out'],['💬','Who is "some people"??']],cap:'Rotawise is just<br><em>quiet.</em>',screen:'turn',sub:'One notification. To the right person.'},
+4:{bg:'#ECF3EF',hook:'Some bathrooms<br>are just…',words:['damp.','out of loo roll.','nobody\'s job.','too far gone.'],chat:[['🧻','Last roll. Not buying it again.'],['🚿','Whose hair is in the shower'],['🧼','Did anyone ever clean the sink?'],['💬','Not me, I use the other one']],cap:'Rotawise is just<br><em>fair.</em>',screen:'check',sub:'Snap it. A housemate checks it. Done.'},
+5:{bg:'#FFFFFF',hook:'Some Sundays<br>are just…',words:['hungover.','chaotic.','spent arguing.','too much.'],chat:[['🍕','Whose pizza boxes are these'],['🥤','Party clean-up when??'],['🗑️','Recycling is literally overflowing'],['💬','I\'ll do it later (he won\'t)']],cap:'Rotawise is just<br><em>sorted.</em>',screen:'ranks',sub:'Clean-up lists, split fairly. Points for everyone.'}};
+const V=VS[new URLSearchParams(location.search).get('v')||1];
+$('light').style.background=V.bg;$('hook').innerHTML=V.hook;$('cap').innerHTML=V.cap;
+$('pills').innerHTML=V.chat.map(([e,m],i)=>`<div class="pl"><i>${e}</i><div>${m}<small>14 Elm Rd · ${i===3?'4 people typing…':'group chat'}</small></div></div>`).join('');
+$('phw').outerHTML=phone('ph1',V.screen);
 document.getElementById('s').insertAdjacentHTML('beforeend',END);
-const W=[['too messy.',2.0],['too loud.',2.8],['too busy.',3.6],['too much.',4.4]];
+const W=V.words.map((w,i)=>[w,2.0+i*.8]);
+if(V.words.some(w=>w.length>14))$('word').style.fontSize='56px';
 function render(t){
-  // hook
   const hk=ease(seg(t,.2,.8)); const hout=seg(t,5.4,5.9);
   $('hook').style.opacity=hk*(1-hout); $('hook').style.transform=`translateY(${(1-hk)*20-hout*30}px)`;
   let w='';for(const [x,a] of W) if(t>=a) w=x; const wa=W.find(q=>q[0]===w);
-  const ws=$('word'); ws.textContent=w; if(wa){const k=ease(seg(t,wa[1],wa[1]+.35)); ws.style.opacity=k*(1-hout); ws.style.transform=`translateY(${(1-k)*24}px)`; ws.style.filter=`blur(${(1-k)*5}px)`; ws.style.color=w==='too much.'?'#15111B':'#6B4FD8';}
-  // pills stack 5.8..8
+  const ws=$('word'); ws.textContent=w; if(wa){const k=ease(seg(t,wa[1],wa[1]+.35)); ws.style.opacity=k*(1-hout); ws.style.transform=`translateY(${(1-k)*24}px)`; ws.style.filter=`blur(${(1-k)*5}px)`; ws.style.color=w===V.words[3]?'#15111B':'#6B4FD8';}
   [...$('pills').children].forEach((el,i)=>{const a=5.9+i*.45;const k=ease(seg(t,a,a+.4));el.style.opacity=k;el.style.transform=`translateY(${(1-k)*30}px) scale(${.96+.04*k})`;});
-  // wipe 8.6
   const wp=inout(seg(t,8.6,9.4)); $('wipe').style.transform=`scale(${wp*230})`;
   $('wipe').style.opacity=t<8.55?0:1;
   show($('cap'),t,9.5,14.0);
   const p=ease(seg(t,9.9,10.7)); const po=seg(t,13.6,14.0); const ph=$('ph1'); ph.style.opacity=p*(1-po); ph.style.transform=`translateY(${(1-p)*80}px)`;
-  const s=$('sub'); s.textContent='Everyone gets their fair turn.'; show(s,t,10.8,14.0);
+  const s=$('sub'); s.textContent=V.sub; show(s,t,10.8,14.0);
   endcard(t,14.0);
 }
 render(0);
