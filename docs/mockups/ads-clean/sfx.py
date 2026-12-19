@@ -33,6 +33,14 @@ def rota_chime():   # the soothing Rotawise notification
     x = np.zeros(int(2.4 * SR)); a = bell(1046.5, 2.2, 3) * .5; b = bell(1568, 2.1, 3) * .4
     x[:len(a)] += a; i = int(.12 * SR); x[i:i + len(b)] += b[:len(x) - i]; return reverb(x, 1.8, .35)
 
+def rota_pluck(g=1.0):   # calm Rotawise notification = a small version of ending sound 3
+    return sting(3)[:int(2.2 * SR)] * .7 * g
+def sour_again():         # two low notes going down: "not again"
+    x = np.zeros(int(1.6 * SR))
+    for j, f in enumerate((233.1, 196)):
+        t = T(.9); n = (np.sin(2 * np.pi * f * t) + .3 * np.sin(2 * np.pi * 2 * f * t)) * env(t, .01, 3.5); i = int(j * .28 * SR); x[i:i + len(n)] += n[:len(x) - i]
+    return reverb(x, 1.2, .25) * .8
+
 # ---------- annoying sounds ----------
 def buzz(d=.9):     # phone vibrating on a table
     t = T(d); on = ((t % .45) < .3).astype(float)
@@ -77,27 +85,30 @@ def sting(k):
 # ---------- voice ----------
 VOICE = {
  'everyone': {
-  1: ['Everyone thinks they do the most.', 'The truth? Josh has done three.', 'Rotawise keeps the score.', 'Every chore. Every point.'],
-  2: ['Everyone says they took the bins out.', 'The truth? Josh has done two.', 'Rotawise remembers. Least done goes next.', 'A reminder the night before.'],
-  3: ['Everyone swears they bought the loo roll.', 'The truth? Sam\'s bought one. In October.', 'Rotawise keeps receipts.', 'Whoever\'s bought it least, buys it next.'],
-  4: ['Nobody remembers who washed up last.', 'The truth? Leah\'s done three.', 'Rotawise does. Every chore, logged with a photo.', 'Snap it. A housemate checks it.'],
-  5: ['Every house has a Josh.', 'Josh has done two. Josh thinks it\'s ten.', 'Rotawise makes Josh fair.', 'Next turn: Josh. No nagging needed.']},
+  1: ['Everyone thinks they do the most, right?', 'But the truth? Josh has done three.', 'Rotawise keeps the score for you.', 'Every chore, every point.'],
+  2: ['Everyone says they took the bins out.', 'But Josh has only done it twice.', 'Rotawise remembers, so you don\'t have to.', 'Least done goes next.'],
+  3: ['Everyone swears they bought the loo roll.', 'Sam\'s bought one pack, back in October.', 'Rotawise keeps the receipts.', 'Bought it least? You\'re up next.'],
+  4: ['Nobody remembers who washed up last.', 'Turns out Leah\'s only done it three times.', 'Rotawise does, with a photo every time.', 'Snap it, and a housemate checks it.'],
+  5: ['Every house has a Josh.', 'Josh has done two. He thinks it\'s ten.', 'Rotawise makes Josh fair.', 'Next turn? Josh. No nagging.']},
  'laptop': {
-  1: ['Bin night. No group chat.', 'Every house gets one ping.', 'Whoever\'s done the least takes the bins out.'],
-  2: ['This is what fair looks like.', 'One ping for each house.', 'By morning, every bin is out.'],
-  3: ['One street. Zero arguments.', 'Rotawise picks who\'s up tonight.', 'No nagging. No notes on the fridge.'],
-  4: ['Watch a street take the bins out.', 'Eleven p.m. Two houses. Two pings.', 'Seven a.m. Bins out. Nobody asked twice.'],
-  5: ['Bins out. Nobody asked twice.', 'It goes to whoever\'s done the least.', 'Fair chores, for the whole house.']}}
+  1: ['Bin night, with no group chat.', 'Every house gets just one ping.', 'And whoever\'s done the least takes the bins out.'],
+  2: ['This is what fair looks like.', 'Each house gets one ping.', 'And by the morning, every bin is out.'],
+  3: ['One street, zero arguments.', 'Rotawise picks who\'s up tonight.', 'No nagging, and no notes on the fridge.'],
+  4: ['Watch a whole street take the bins out.', 'Eleven p.m., two houses, two pings.', 'And by seven, the bins are out.'],
+  5: ['Bins out, and nobody asked twice.', 'It goes to whoever\'s done the least.', 'Fair chores, for the whole house.']}}
 WINDOWS = {'everyone': [(.3, 4.2), (4.5, 7.7), (7.9, 11.3), (11.6, 14.3), (14.8, 18.2)],
            'laptop': [(.3, 2.9), (3.1, 7.0), (7.3, 12.3), (12.9, 16.2)]}
-END_LINE = 'Rotawise. Coming soon to app stores.'
+VOICE_SPEED, VOICE_PITCH = 0.85, 1.09   # Alan: quicker and a bit higher = livelier
+END_LINE = 'Rotawise, coming soon to app stores.'
 
 def say(text, model, window):
     tmp = os.path.join(HERE, '_vo.wav')
-    subprocess.run(['python3', '-m', 'piper', '-m', model, '-f', tmp, '--length-scale', '1.0', '--sentence-silence', '0.25'],
-                   input=text.encode(), check=True, capture_output=True)
-    with wave.open(tmp) as w: sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
-    x = np.interp(np.arange(0, len(x), sr / SR), np.arange(len(x)), x)   # resample to 44.1k
+    subprocess.run(['python3', '-m', 'piper', '-m', model, '-f', tmp, '--length-scale', str(VOICE_SPEED), '--noise-scale', '0.8',
+                    '--noise-w-scale', '1.0', '--sentence-silence', '0.08'], input=text.encode(), check=True, capture_output=True)
+    with wave.open(tmp) as w: sr = w.getframerate()
+    tmp2 = os.path.join(HERE, '_vo2.wav')   # raise the pitch (less deep) but keep the speed
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-af', f'asetrate={sr}*{VOICE_PITCH},aresample={SR},atempo={1/VOICE_PITCH:.5f}', '-ac', '1', tmp2], check=True)
+    with wave.open(tmp2) as w: x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
     room = window[1] - window[0]; d = len(x) / SR
     if d > room:   # speed up gently (max 18%) to fit the caption's time
         r = min(1.18, d / room); x = np.interp(np.arange(0, len(x), r), np.arange(len(x)), x)
@@ -111,21 +122,19 @@ def build(design, v, dur, st, model):
         for i in range(int(1.3 * 600), int(6.0 * 600)):
             t = i / 600; sp = (t - 1.3) / 4.7; r = TOT * (1 - (1 - sp) ** 5); c = int((r + 22.5) / 45)
             if c != last: m.add(t, soft_tick(), .9); last = c
-        m.add(6.05, rota_chime(), .5); m.add(8.4, whoosh(.7, .4)); m.add(10.5, rota_chime(), .7)
+        m.add(6.05, sour_again(), .9); m.add(8.4, whoosh(.7, .4)); m.add(10.5, rota_pluck(), .9)
         m.add(13.3, sting(st), 1.0)
     elif design == 'toomuch':
-        for j, at in enumerate((2.0, 2.8, 3.6, 4.4)):          # each word: a new annoying alert, getting worse
-            m.add(at, ANNOY[j % 5](), .6 + .15 * j)
-            if j >= 2: m.add(at + .12, buzz(.6), .5)
-        for j, at in enumerate((5.9, 6.35, 6.8, 7.25)):        # chat pills
-            m.add(at, ANNOY[(j + 1) % 5](), .9); m.add(at + .05, buzz(.5), .6)
-        t = 7.4                                                # pile-up, faster and faster, until the wipe
+        t = .5                                                # alerts start rare and quiet, then pile up
         while t < 8.6:
-            m.add(t, ANNOY[rng.integers(5)](), .7 + (t - 7.4) * .5); t += max(.06, .28 - (t - 7.4) * .2)
-        m.add(7.6, buzz(1.0), .8)
+            k = (t - .5) / 8.1                                # 0 → 1 across the build
+            m.add(t, ANNOY[rng.integers(5)](), .25 + .75 * k)
+            if k > .35 and rng.random() < k: m.add(t + .03, buzz(.5), .3 + .5 * k)
+            t += 1.1 * (0.06 / 1.1) ** k
         m.a[int(8.62 * SR):int(8.75 * SR)] *= np.linspace(1, 0, int(8.75 * SR) - int(8.62 * SR))   # hard stop at the wipe
         m.a[int(8.75 * SR):] = 0
-        m.add(8.7, whoosh(.9, .5)); m.add(10.0, rota_chime(), .9)
+        m.add(8.7, whoosh(.9, .4))
+        for at in (10.1, 11.1, 12.1): m.add(at, rota_pluck(), .8)   # three calm Rotawise notifications
         m.add(14.0, sting(st), 1.0)
     elif design in ('everyone', 'laptop'):
         lines = VOICE[design][v] + [END_LINE]; W = WINDOWS[design]

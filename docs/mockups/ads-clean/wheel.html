@@ -1,12 +1,17 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
 #s:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 56%,rgba(107,79,216,.28),transparent 62%)}
 .hd{position:absolute;left:30px;right:30px;top:100px;text-align:center}
-#wrap{position:absolute;left:20px;top:300px;width:500px;height:500px;transform-origin:50% 50%}
+#wrap{position:absolute;left:20px;top:340px;width:500px;height:500px;transform-origin:50% 50%}
 #wheel{width:500px;height:500px;transform-origin:50% 50%;will-change:transform}
 #ptr{position:absolute;left:50%;top:-14px;margin-left:-17px;width:0;height:0;border:17px solid transparent;border-top:30px solid #FFB38A;border-bottom:0;filter:drop-shadow(0 4px 10px rgba(255,179,138,.5));z-index:2}
 #hub{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px;border-radius:50%;box-shadow:0 0 0 6px #0B0910,0 0 30px rgba(107,79,216,.6)}
 #glow{position:absolute;inset:-6px;border-radius:50%;opacity:0;box-shadow:0 0 0 3px #FFB38A,0 0 60px rgba(255,179,138,.35)}
-#sub{position:absolute;left:30px;right:30px;top:842px;font:600 20px/1.35 Inter;color:#9C93AB;text-align:center}
+#sub{position:absolute;left:30px;right:30px;top:868px;font:600 20px/1.35 Inter;color:#9C93AB;text-align:center}
+#hist{position:absolute;left:0;right:0;top:246px;text-align:center;opacity:0}
+#hist .lab{font-size:11px;margin-bottom:9px}
+#hist .ch{display:inline-flex;align-items:center;gap:7px;margin:0 4px;padding:6px 12px 6px 6px;border-radius:99px;background:#16121C;border:1px solid #2A2236;font:600 14px Inter;vertical-align:middle}
+#hist .ch i{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:700 13px B;font-style:normal;color:#1E1424}
+#hist .q{color:#9C93AB;min-width:62px;justify-content:center}
 #list{position:absolute;left:50px;right:50px;top:330px}
 #list .row{font-size:18px;padding:18px 20px;border-radius:18px;margin-bottom:12px;opacity:0}
 #list .row span{font-size:15px}
@@ -14,20 +19,24 @@
 <div class="brand"><img src="A.png">Rotawise</div>
 <div class="h hd" id="h1"></div><div class="h hd" id="h2"></div><div class="h hd" id="h3"></div><div class="h hd" id="h4"></div>
 <div id="wrap"><div id="glow"></div><svg id="wheel" viewBox="-250 -250 500 500"></svg><div id="ptr"></div><img id="hub" src="A.png"></div>
+<div id="hist"><div class="lab" id="hlab"></div><span id="chips"></span></div>
 <div id="sub"></div>
 <div id="list"></div>
 </div>
 <script src="common.js"></script><script>
 document.getElementById('s').insertAdjacentHTML('beforeend',END);
 const VS={
-1:{hook:'Housemate<br><em>roulette.</em>',q:'Who\'s doing<br>the <em>bins?</em>',land:'Sam',hit:'Sam. <em>Again.</em>',hs:'Third week running.',moral:'Chores shouldn\'t<br>be a <em>gamble.</em>',counts:[['Sam',9],['Priya',7],['Leah',6],['Josh',3]],pick:'Josh',sub:'Rotawise picks whoever has done the least.'},
-2:{hook:'Spin for<br>the <em>washing up.</em>',q:'Whose turn<br>at the <em>sink?</em>',land:'Priya',hit:'Priya. <em>Third night.</em>',hs:'Meanwhile, Leah hasn\'t touched a plate.',moral:'Stop spinning.<br><em>Start counting.</em>',counts:[['Priya',11],['Josh',8],['Sam',7],['Leah',2]],pick:'Leah',sub:'Rotawise counts every chore. Lowest count goes next.'},
-3:{hook:'Every house<br>plays <em>this game.</em>',q:'Who\'s cleaning<br>the <em>bathroom?</em>',land:'Leah',hit:'Leah. <em>Again.</em>',hs:'She did it last time too.',moral:'Luck isn\'t<br>a <em>rota.</em>',counts:[['Leah',8],['Sam',6],['Priya',6],['Josh',4]],pick:'Josh',sub:'Rotawise gives it to whoever is furthest behind.'},
-4:{hook:'Place your<br><em>bets.</em>',q:'Who\'s buying<br>the <em>loo roll?</em>',land:'Josh',hit:'Josh. <em>Fourth pack.</em>',hs:'Josh is starting to keep receipts.',moral:'Fair beats<br><em>lucky.</em>',counts:[['Josh',4],['Leah',2],['Priya',2],['Sam',0]],pick:'Sam',sub:'Rotawise asks whoever has bought it least.',unit:'packs bought'},
-5:{hook:'Chore<br><em>roulette.</em>',q:'Who\'s doing<br>the <em>hoovering?</em>',land:'Sam',hit:'Sam. <em>Obviously.</em>',hs:'The wheel has favourites.',moral:'Your house<br>isn\'t a <em>casino.</em>',counts:[['Sam',10],['Josh',7],['Leah',7],['Priya',5]],pick:'Priya',sub:'Rotawise has no favourites. Just a count.'}};
+1:{hook:'Housemate<br><em>roulette.</em>',q:'Who\'s doing<br>the <em>bins?</em>',land:'Sam',hit:'Sam. <em>Again.</em>',hs:'Four bin nights in a row. Josh: zero.',hl:'LAST 3 BIN NIGHTS',moral:'Chores shouldn\'t<br>be a <em>gamble.</em>',counts:[['Sam',9],['Priya',7],['Leah',6],['Josh',3]],pick:'Josh',sub:'Rotawise picks whoever has done the least.'},
+2:{hook:'Spin for<br>the <em>washing up.</em>',q:'Whose turn<br>at the <em>sink?</em>',land:'Priya',hit:'Priya. <em>Again.</em>',hs:'Four nights running. Leah hasn\'t touched a plate.',hl:'LAST 3 NIGHTS AT THE SINK',moral:'Stop spinning.<br><em>Start counting.</em>',counts:[['Priya',11],['Josh',8],['Sam',7],['Leah',2]],pick:'Leah',sub:'Rotawise counts every chore. Lowest count goes next.'},
+3:{hook:'Every house<br>plays <em>this game.</em>',q:'Who\'s cleaning<br>the <em>bathroom?</em>',land:'Leah',hit:'Leah. <em>Again.</em>',hs:'Four cleans in a row. Josh: zero.',hl:'LAST 3 BATHROOM CLEANS',moral:'Luck isn\'t<br>a <em>rota.</em>',counts:[['Leah',8],['Sam',6],['Priya',6],['Josh',4]],pick:'Josh',sub:'Rotawise gives it to whoever is furthest behind.'},
+4:{hook:'Place your<br><em>bets.</em>',q:'Who\'s buying<br>the <em>loo roll?</em>',land:'Josh',hit:'Josh. <em>Again.</em>',hs:'Four packs in a row. Sam has never bought one.',hl:'LAST 3 PACKS BOUGHT BY',moral:'Fair beats<br><em>lucky.</em>',counts:[['Josh',4],['Leah',2],['Priya',2],['Sam',0]],pick:'Sam',sub:'Rotawise asks whoever has bought it least.',unit:'packs bought'},
+5:{hook:'Chore<br><em>roulette.</em>',q:'Who\'s doing<br>the <em>hoovering?</em>',land:'Sam',hit:'Sam. <em>Again.</em>',hs:'Four in a row. The wheel has favourites.',hl:'LAST 3 HOOVERS',moral:'Your house<br>isn\'t a <em>casino.</em>',counts:[['Sam',10],['Josh',7],['Leah',7],['Priya',5]],pick:'Priya',sub:'Rotawise has no favourites. Just a count.'}};
 const V=VS[new URLSearchParams(location.search).get('v')||1];
 $('h1').innerHTML=V.hook;$('h2').innerHTML=V.q;$('h3').innerHTML=V.hit;$('h4').innerHTML=V.moral;
 const P={Sam:'#FFB38A',Priya:'#B9A7FF',Josh:'#8FD9A8',Leah:'#7CC4FF'};
+$('hlab').textContent=V.hl;
+const chip=n=>`<span class="ch"><i style="background:${P[n]}">${n[0]}</i>${n}</span>`;
+$('chips').innerHTML=chip(V.land)+chip(V.land)+chip(V.land)+'<span class="ch q" id="c4">?</span>';
 const order=['Sam','Priya','Josh','Leah','Sam','Priya','Josh','Leah'];
 let svg='';const R=244;
 order.forEach((n,i)=>{const a0=(i*45-22.5-90)*Math.PI/180,a1=(i*45+22.5-90)*Math.PI/180;
@@ -45,6 +54,9 @@ function render(t){
   const out=inout(seg(t,8.2,8.9));
   $('wrap').style.opacity=w*(1-out);$('wrap').style.transform=`scale(${(.88+.12*w)*(1-.25*out)}) translateY(${out*-40}px)`;
   $('glow').style.opacity=ease(seg(t,6.0,6.4));
+  $('hist').style.opacity=ease(seg(t,.6,1.2))*(1-seg(t,8.0,8.4));
+  [...$('chips').children].forEach((c,i)=>{if(i<3){const k=ease(seg(t,.7+i*.15,1.0+i*.15));c.style.opacity=k;c.style.transform=`translateY(${(1-k)*8}px)`;}});
+  const c4=$('c4');if(t<6.05){c4.innerHTML='?';c4.className='ch q';c4.style.boxShadow='none';c4.style.transform='';}else{c4.className='ch';c4.innerHTML=`<i style="background:${P[V.land]}">${V.land[0]}</i>${V.land}`;const k=ease(seg(t,6.05,6.4));c4.style.transform=`scale(${1.25-.25*k})`;c4.style.boxShadow=`0 0 0 2px #FFB38A,0 0 ${24*k}px rgba(255,179,138,.5)`;}
   const s=$('sub');
   if(t<8.2){s.textContent=V.hs;show(s,t,6.4,8.2);} else {s.textContent=V.sub;show(s,t,10.8,13.2);}
   [...$('list').children].forEach((el,i)=>{const a=8.9+i*.18;const o=ease(seg(t,a,a+.45))*(1-seg(t,12.9,13.3));el.style.opacity=o;el.style.transform=`translateY(${(1-o)*14}px)`;

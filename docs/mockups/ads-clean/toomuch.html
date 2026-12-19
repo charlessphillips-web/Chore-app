@@ -8,7 +8,12 @@
 .pl small{display:block;font:500 12px Inter;color:#8A8296;margin-top:2px}
 #wipe{position:absolute;left:270px;top:520px;width:10px;height:10px;margin:-5px;border-radius:50%;background:#000}
 #cap{position:absolute;left:34px;right:34px;top:110px}
-#ph1{left:145px;top:300px}
+#notes{position:absolute;left:34px;right:34px;top:330px}
+.nt{display:flex;gap:12px;align-items:flex-start;background:rgba(40,32,58,.92);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:15px 16px;margin-bottom:14px;opacity:0;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.nt img{width:38px;height:38px;border-radius:10px;flex:none}
+.nt small{display:flex;justify-content:space-between;font:600 11px Inter;letter-spacing:.06em;color:#9C93AB}
+.nt b{display:block;font:700 16px Inter;margin-top:3px}
+.nt p{margin:2px 0 0;font:500 15px Inter;color:#C9C2D6}
 #sub{position:absolute;left:34px;right:34px;top:850px;font:600 18px Inter;color:#9C93AB;text-align:center}
 </style></head><body><div id="s">
 <div id="light"></div>
@@ -17,20 +22,20 @@
 <div id="pills"></div>
 <div id="wipe"></div>
 <div class="h" id="cap"></div>
-<div id="phw"></div>
+<div id="notes"></div>
 <div id="sub"></div>
 </div>
 <script src="common.js"></script><script>
 const VS={
-1:{bg:'#F4F2F7',hook:'Some housemates<br>are just…',words:['too messy.','too loud.','too busy.','too much.'],chat:[['🍳','Pan\'s been soaking since Tuesday'],['🗑️','Who was meant to do the bins??'],['🧻','We\'re out of loo roll. Again.'],['💬','Not me. I did it last week.']],cap:'Rotawise is just<br><em>fair.</em>',screen:'home',sub:'Everyone gets their fair turn.'},
-2:{bg:'#F7F1EC',hook:'Some kitchens<br>are just…',words:['sticky.','crowded.','haunted.','a crime scene.'],chat:[['🥄','Whose spoon is in the sink'],['🧽','The sponge has gone grey 😷'],['🍽️','I\'m not washing your plates again'],['💬','Can we have a house meeting?']],cap:'Rotawise keeps it<br><em>simple.</em>',screen:'turn',sub:'One name. One turn. No meeting needed.'},
-3:{bg:'#EEEAF8',hook:'Some group chats<br>are just…',words:['loud.','passive-aggressive.','40 messages long.','exhausting.'],chat:[['💬','Just a reminder to SOME people…'],['👀','Seen by 4'],['🙃','Love that the bins are still out'],['💬','Who is "some people"??']],cap:'Rotawise is just<br><em>quiet.</em>',screen:'turn',sub:'One notification. To the right person.'},
-4:{bg:'#ECF3EF',hook:'Some bathrooms<br>are just…',words:['damp.','out of loo roll.','nobody\'s job.','too far gone.'],chat:[['🧻','Last roll. Not buying it again.'],['🚿','Whose hair is in the shower'],['🧼','Did anyone ever clean the sink?'],['💬','Not me, I use the other one']],cap:'Rotawise is just<br><em>fair.</em>',screen:'check',sub:'Snap it. A housemate checks it. Done.'},
-5:{bg:'#FFFFFF',hook:'Some Sundays<br>are just…',words:['hungover.','chaotic.','spent arguing.','too much.'],chat:[['🍕','Whose pizza boxes are these'],['🥤','Party clean-up when??'],['🗑️','Recycling is literally overflowing'],['💬','I\'ll do it later (he won\'t)']],cap:'Rotawise is just<br><em>sorted.</em>',screen:'ranks',sub:'Clean-up lists, split fairly. Points for everyone.'}};
+1:{bg:'#F4F2F7',hook:'Some housemates<br>are just…',words:['too messy.','too loud.','too busy.','too much.'],chat:[['🍳','Pan\'s been soaking since Tuesday'],['🗑️','Who was meant to do the bins??'],['🧻','We\'re out of loo roll. Again.'],['💬','Not me. I did it last week.']],cap:'Rotawise is just<br><em>fair.</em>',notes:[['🗑️ Bins out tonight','Josh, it\'s your turn.'],['✓ Photo checked','Priya ticked your kitchen clean.'],['🧻 Loo roll','Leah\'s buying this time.']],sub:'Everyone gets their fair turn.'},
+2:{bg:'#F7F1EC',hook:'Some kitchens<br>are just…',words:['sticky.','crowded.','haunted.','a crime scene.'],chat:[['🥄','Whose spoon is in the sink'],['🧽','The sponge has gone grey 😷'],['🍽️','I\'m not washing your plates again'],['💬','Can we have a house meeting?']],cap:'Rotawise keeps it<br><em>simple.</em>',notes:[['🍽️ Washing up','Sam, you\'re up tonight.'],['✓ Kitchen done','Josh checked the photo.'],['🧽 Supplies','Priya\'s getting the sponges.']],sub:'One name. One turn. No meeting needed.'},
+3:{bg:'#EEEAF8',hook:'Some group chats<br>are just…',words:['loud.','passive-aggressive.','40 messages long.','exhausting.'],chat:[['💬','Just a reminder to SOME people…'],['👀','Seen by 4'],['🙃','Love that the bins are still out'],['💬','Who is "some people"??']],cap:'Rotawise is just<br><em>quiet.</em>',notes:[['🗑️ Bins out tonight','Leah, it\'s your turn.'],['✓ Done','Leah\'s bins photo was checked.'],['🏆 Ranks','Priya is top this month.']],sub:'One notification. To the right person.'},
+4:{bg:'#ECF3EF',hook:'Some bathrooms<br>are just…',words:['damp.','out of loo roll.','nobody\'s job.','too far gone.'],chat:[['🧻','Last roll. Not buying it again.'],['🚿','Whose hair is in the shower'],['🧼','Did anyone ever clean the sink?'],['💬','Not me, I use the other one']],cap:'Rotawise is just<br><em>fair.</em>',notes:[['🚿 Bathroom','Josh, your turn this week.'],['✓ Photo checked','Sam ticked the bathroom.'],['🧻 Loo roll','Priya\'s buying for your bathroom.']],sub:'Snap it. A housemate checks it. Done.'},
+5:{bg:'#FFFFFF',hook:'Some Sundays<br>are just…',words:['hungover.','chaotic.','spent arguing.','too much.'],chat:[['🍕','Whose pizza boxes are these'],['🥤','Party clean-up when??'],['🗑️','Recycling is literally overflowing'],['💬','I\'ll do it later (he won\'t)']],cap:'Rotawise is just<br><em>sorted.</em>',notes:[['🎉 Party clean-up','4 jobs, split between you.'],['✓ Recycling done','Sam ticked Josh\'s photo.'],['🏆 Ranks','Josh is off the bottom.']],sub:'Clean-up lists, split fairly. Points for everyone.'}};
 const V=VS[new URLSearchParams(location.search).get('v')||1];
 $('light').style.background=V.bg;$('hook').innerHTML=V.hook;$('cap').innerHTML=V.cap;
 $('pills').innerHTML=V.chat.map(([e,m],i)=>`<div class="pl"><i>${e}</i><div>${m}<small>14 Elm Rd · ${i===3?'4 people typing…':'group chat'}</small></div></div>`).join('');
-$('phw').outerHTML=phone('ph1',V.screen);
+$('notes').innerHTML=V.notes.map(([b,p])=>`<div class="nt"><img src="A.png"><div style="flex:1"><small><span>ROTAWISE</span><span>now</span></small><b>${b}</b><p>${p}</p></div></div>`).join('');
 document.getElementById('s').insertAdjacentHTML('beforeend',END);
 const W=V.words.map((w,i)=>[w,2.0+i*.8]);
 if(V.words.some(w=>w.length>14))$('word').style.fontSize='56px';
@@ -43,8 +48,8 @@ function render(t){
   const wp=inout(seg(t,8.6,9.4)); $('wipe').style.transform=`scale(${wp*230})`;
   $('wipe').style.opacity=t<8.55?0:1;
   show($('cap'),t,9.5,14.0);
-  const p=ease(seg(t,9.9,10.7)); const po=seg(t,13.6,14.0); const ph=$('ph1'); ph.style.opacity=p*(1-po); ph.style.transform=`translateY(${(1-p)*80}px)`;
-  const s=$('sub'); s.textContent=V.sub; show(s,t,10.8,14.0);
+  [...$('notes').children].forEach((el,i)=>{const a=10.1+i*1.0;const k=ease(seg(t,a,a+.5));const o=seg(t,13.6,14.0);el.style.opacity=k*(1-o);el.style.transform=`translateY(${(1-k)*-24}px) scale(${.97+.03*k})`;});
+  const s=$('sub'); s.textContent=V.sub; show(s,t,12.6,14.0);
   endcard(t,14.0);
 }
 render(0);

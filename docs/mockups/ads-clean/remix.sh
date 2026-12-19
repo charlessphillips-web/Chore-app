@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: remix.sh <sting 1-5> <voice model name>   → out_<design><v>.mp4 for all 20 (videos must exist as v_*.mp4)
-ST=${1:-1}; VM=${2:-en_GB-cori-high}; cd /tmp/claude-0/s/480249924970/scratchpad/ads
+ST=${1:-3}; VM=${2:-en_GB-alan-medium}; cd /tmp/claude-0/s/480249924970/scratchpad/ads
 M=/tmp/claude-0/s/480249924970/scratchpad/voices/$VM.onnx
 for d in "wheel 16.5" "toomuch 17" "everyone 18.3" "laptop 16.3"; do set -- $d
   for v in 1 2 3 4 5; do

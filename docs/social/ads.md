@@ -61,3 +61,8 @@ Carousel (E) unchanged.
 - Options for the owner to pick: sound-options/voice-options.mp4 (1 Alan, 2 Northern man, 3 Cori, 4 Jenny, 5 Alba) and sound-options/ending-sounds.mp4 (1 Soft chime, 2 Warm swell, 3 Two-note pluck, 4 Glass shimmer, 5 Deep tone). Current mix = voice 3 + ending 1, until the owner picks.
 - Laptop footage re-recorded with the 2-house website.
 - Limit: Claude can see the frames of the owner's reference videos but can't hear their sound.
+
+## 19 Dec (night 3): owner picks + fixes
+- Voice: Alan (en_GB-alan-medium), made livelier: speed 0.85, pitch ×1.09, smoother phrasing (whole sentences with commas). Ending sound: 3 (two-note pluck) on all.
+- B: alerts start rare + quiet and build smoothly to chaos, hard stop at the wipe, then 3 calm Rotawise notification cards, each with a small version of the pluck.
+- A: "LAST 3 …" row shows the same person 3 times, the wheel lands on them a 4th time ("X. Again.", "Four in a row…") with a sour two-note sound.
