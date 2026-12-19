@@ -5,7 +5,7 @@ they need the owner's email/phone and the codes the apps send.
 
 ## Same on both
 - **Username:** `rotawise` → if taken: `rotawise.app` → `rotawiseapp`
-- **Profile picture:** `docs/social/profile-picture.png` (the app icon, 1080×1080; fits the circle crop)
+- **Profile picture:** `docs/social/profile-picture.png` (option A, picked 19 Dec: thin-line house + peach tick on plum with purple glow, 1080×1080; made by docs/mockups/pfp/). The old flat purple app icon looked childish.
 - **Link:** rotawise.org (swap for the App Store link once live)
 - **Email:** the owner's own, or iCloud "Hide My Email" to keep it separate. Turn on two-factor login.
 - **Don't** post the App Store link until the app is live. Don't show housemates' faces without their OK.
