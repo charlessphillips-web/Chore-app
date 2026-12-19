@@ -47,3 +47,4 @@ demographics*.csv
 rules-tests/node_modules/
 *-debug.log
 feedback-*
+.firebase/
