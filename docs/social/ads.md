@@ -21,3 +21,17 @@
 - Copy the format, never another brand's look or characters.
 - **Mockup, cartoon ad (19 Dec):** docs/mockups/ad-cartoon/ (ad.html + rec.js + sound.py → rotawise-ad-cartoon.mp4, 18.5 s). Captions only; the voiceover is still to record.
 - **Bin ad sound:** the owner rejected ticks ("should sound like rubbish filling"), so it now uses rustles, thuds, cans and bottles.
+
+## 19 Dec (evening): owner's ad formula (USE FOR ALL ADS)
+1. **Hook** that stops the scroll.
+2. **A cool graphic, story or animation.**
+3. **End on the logo + "Coming soon to app stores"** (both mockups now end this way).
+The owner will send every ad/TikTok style they like; make a mockup of each.
+
+### More reference styles (19 Dec) → Rotawise ideas
+- **"Immersive." website demo:** a real laptop, a hand on the trackpad, a cinematic site scrolling. → Film rotawise.org's bin-night street scrolling on a MacBook (real footage, easy).
+- **Lean "Some politics is just too much":** kinetic words on grey, clutter tags piling up, then a colour wipe to the logo and phones on coloured backgrounds. → "Some housemates are just… too much.", with group chat notifications piling up, a wipe to Rotawise, and phones showing Home / Whose turn / Ranks.
+- **Lean "Everyone leans a bit" (no voice):** dark, one object changing colour, headline lines, then real app screens. → "Everyone thinks they do the most.", with a fairness scale tipping between housemates until Rotawise levels it.
+- **"Dictator Roulette" (History Roulette):** a spinning character carousel locks onto one ("You are absolutely cooked"). → "Housemate Roulette: who's doing the bins?" lands on a cartoon housemate: "SAM. You are absolutely cooked." Twist: "Rotawise doesn't spin. It picks whoever's done the least."
+- **"Your Politics" photo carousel:** a listicle of photo slides with green highlighted titles. → Carousel posts (not video), e.g. "5 rules of the cleanest student houses", with the last slide as the app.
+- The "Wait for the snap" ad and the hook-tips creator (repeats of earlier refs).
