@@ -58,6 +58,11 @@ def pop():
 def alarm_beep():
     t = T(.6); return np.sign(np.sin(2 * np.pi * 2093 * t)) * ((t % .15) < .08) * .22
 ANNOY = [harsh_ding, triple_chirp, pop, buzz, alarm_beep]
+def msg_ding():   # one plain, everyday message alert: two quick bright tones
+    x = np.zeros(int(.45 * SR))
+    for j, f in enumerate((1568, 2093)):
+        t = T(.3); n = (np.sin(2 * np.pi * f * t) + .25 * np.sin(2 * np.pi * 2 * f * t)) * env(t, .002, 14); i = int(j * .09 * SR); x[i:i + len(n)] += n[:len(x) - i]
+    return x * .5
 
 # ---------- end stings ----------
 def sting(k):
@@ -125,11 +130,10 @@ def build(design, v, dur, st, model):
         m.add(6.05, sour_again(), .9); m.add(8.4, whoosh(.7, .4)); m.add(10.5, rota_pluck(), .9)
         m.add(13.3, sting(st), 1.0)
     elif design == 'toomuch':
-        for j, at in enumerate((2.0, 2.8, 3.6, 4.4)):        # one sound per word
-            m.add(at, [pop, harsh_ding, triple_chirp, buzz][j](), .8)
+        for at in (2.0, 2.8, 3.6, 4.4): m.add(at, msg_ding(), .8)   # one sound per word
         N, t = 18, 5.8                                        # 18 pop-ups, each with its own alert, faster and faster
         for i in range(N):
-            m.add(t, pop(), .6); m.add(t + .02, ANNOY[i % 5](), .45 + .5 * i / N)
+            m.add(t, msg_ding(), .55 + .4 * i / N)
             t += .42 * (.11 / .42) ** (i / (N - 1))
         stop = 9.7                                            # the noise stops
         a, b = int((stop - .1) * SR), int(stop * SR); m.a[a:b] *= np.linspace(1, 0, b - a); m.a[b:] = 0
