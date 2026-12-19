@@ -12,6 +12,7 @@
 ## 19 Dec: owner's 5 reference videos → 3 styles to make
 1. **Clean, no talking** (ref: a dark "Wait for the snap." ad). One object builds tension while a meter climbs (63% → 99%). Captions change slowly ("You just watched an elastic band for 9 seconds"), then the snap, then the logo.
    → **Rotawise version:** a dark kitchen bin filling up, with a "BIN: 99%" meter. Then the ping "Sam, your turn", the bin empties, and the end card.
+   → **Mockup v1 (19 Dec):** docs/mockups/ad-bin/ (ad.html + rec.js render frames → rotawise-ad-bin.mp4, 16 s, 1080×1920). Owner chose this style first.
 2. **Animated, narrated, funny** (refs: the owner's own Lean Politics cartoon ad with its "policies understood: 0 → 12" counter, and 3D cartoon story reels). Big yellow word-by-word captions.
    → **Rotawise version:** a student on the sofa, with an "Arguments this week" counter going 0 → 7. Passive-aggressive notes, group chat chaos, "3 weeks later" the mouldy pan. Then Rotawise: "Whose turn?" → photo ✓ → arguments 0.
 3. **Stickman story** (ref: stickman-style viral video ads). Simple 2D stickman, a narrated story, dramatic cuts.
