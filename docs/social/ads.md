@@ -52,3 +52,12 @@ docs/mockups/ads-clean/videos/: A1–A5 wheel, B1–B5 too much, C1–C5 everyon
 - C: most chores / bins / loo roll / washing up / "Every house has a Josh".
 - D: same site footage, 5 hooks + 5 camera moves (zoom, tilt-up, close pan, side angle, drift).
 Carousel (E) unchanged.
+
+## 19 Dec (night 2): sound redo (owner: "really don't like that sound", "get rid of that silly piano")
+- No music bed any more. New engine: docs/mockups/ads-clean/sfx.py (`remix.sh <sting> <voice>` re-mixes all 20 in a few minutes; video untouched).
+- C (everyone) + D (laptop/bin night) have an AI voiceover: Piper TTS, free, runs locally, British voices from huggingface rhasspy/piper-voices. Lines are in VOICE in sfx.py; the logo is held 0.8 s longer for "Rotawise. Coming soon to app stores."
+- B (too much): annoying alerts (buzzing phone, harsh dings, beeps) pile up, cut to silence at the wipe, then one calm Rotawise chime.
+- A (wheel): soft ticks + gentle chimes.
+- Options for the owner to pick: sound-options/voice-options.mp4 (1 Alan, 2 Northern man, 3 Cori, 4 Jenny, 5 Alba) and sound-options/ending-sounds.mp4 (1 Soft chime, 2 Warm swell, 3 Two-note pluck, 4 Glass shimmer, 5 Deep tone). Current mix = voice 3 + ending 1, until the owner picks.
+- Laptop footage re-recorded with the 2-house website.
+- Limit: Claude can see the frames of the owner's reference videos but can't hear their sound.

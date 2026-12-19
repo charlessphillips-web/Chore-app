@@ -16,9 +16,9 @@
 <script src="common.js"></script><script>
 const VS={
 1:{hd:'Bin night.<br><em>No group chat.</em>',c1:'Every house gets one ping.',c2:'Whoever has done the least takes the bins.',cam:k=>`scale(${1+.18*k})`},
-2:{hd:'This is what<br><em>fair</em> looks like.',c1:'One street. Three houses. One ping each.',c2:'By morning, every bin is out.',cam:k=>`perspective(900px) rotateX(${22*(1-k)}deg) scale(${1+.08*k})`},
+2:{hd:'This is what<br><em>fair</em> looks like.',c1:'One street. Two houses. One ping each.',c2:'By morning, every bin is out.',cam:k=>`perspective(900px) rotateX(${22*(1-k)}deg) scale(${1+.08*k})`},
 3:{hd:'One street.<br><em>Zero arguments.</em>',c1:'Rotawise picks who\'s up tonight.',c2:'No nagging. No notes on the fridge.',cam:k=>`scale(${1.55-.45*k}) translateX(${-30+30*k}px)`},
-4:{hd:'Watch a street<br>take the <em>bins out.</em>',c1:'11pm. Three houses. Three pings.',c2:'7am. Bins out. Nobody asked twice.',cam:k=>`perspective(900px) rotateY(${-24+14*k}deg) scale(${.98+.1*k})`},
+4:{hd:'Watch a street<br>take the <em>bins out.</em>',c1:'11pm. Two houses. Two pings.',c2:'7am. Bins out. Nobody asked twice.',cam:k=>`perspective(900px) rotateY(${-24+14*k}deg) scale(${.98+.1*k})`},
 5:{hd:'Bins out.<br><em>Nobody asked twice.</em>',c1:'It goes to whoever\'s done the least.',c2:'Fair chores. For the whole house.',cam:k=>`perspective(1000px) rotateX(${-10+10*k}deg) rotateY(${10-10*k}deg) scale(${1.05+.1*k})`}};
 const V=VS[new URLSearchParams(location.search).get('v')||1];
 $('hd').innerHTML=V.hd;
