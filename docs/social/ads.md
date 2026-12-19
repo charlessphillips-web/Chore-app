@@ -35,3 +35,12 @@ The owner will send every ad/TikTok style they like; make a mockup of each.
 - **"Dictator Roulette" (History Roulette):** a spinning character carousel locks onto one ("You are absolutely cooked"). → "Housemate Roulette: who's doing the bins?" lands on a cartoon housemate: "SAM. You are absolutely cooked." Twist: "Rotawise doesn't spin. It picks whoever's done the least."
 - **"Your Politics" photo carousel:** a listicle of photo slides with green highlighted titles. → Carousel posts (not video), e.g. "5 rules of the cleanest student houses", with the last slide as the app.
 - The "Wait for the snap" ad and the hook-tips creator (repeats of earlier refs).
+
+## 19 Dec (night): clean mockups of all 5 styles (owner: "serious tone, clean house = clean design, smooth not messy")
+All in docs/mockups/ads-clean/ (shared common.css/common.js, rec.js renders frames, clean_sound.py makes calm music: soft pad, whooshes, pings, end chord). No voiceover: no AI voice tool is connected in this chat.
+- **A Roulette:** rotawise-ad-roulette.mp4 (16.5 s). Cards spin, lock on Sam ("Sam. Again."), "Chores shouldn't be a gamble.", counts list → Josh's turn.
+- **B Too much:** rotawise-ad-toomuch.mp4 (17 s). Light grey, "Some housemates are just… too messy/loud/busy/much.", group-chat pills stack, black circle wipe, "Rotawise is just fair." + Home screen.
+- **C Everyone thinks:** rotawise-ad-everyone.mp4 (17.5 s). Bar chart: all say "most", the truth (Josh 3), Rotawise evens it, Ranks screen.
+- **D Laptop/Immersive:** rotawise-ad-laptop.mp4 (15.5 s). Laptop showing rotawise.org's bin-night street scrolling (frames from site.js, needs `python3 -m http.server 8765` in website/).
+- **E Carousel:** carousel/car_1–7.png (1080×1350). "5 rules of the cleanest student houses", last slide = app.
+Waiting on owner: pick favourites.

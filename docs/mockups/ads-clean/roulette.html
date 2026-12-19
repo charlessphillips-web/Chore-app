@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+#strip{position:absolute;left:0;top:380px;height:240px;width:9999px;display:flex;gap:24px}
+.card{width:150px;height:200px;border-radius:24px;background:#16121C;border:1px solid #2A2236;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;flex:none}
+.av{width:86px;height:86px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 40px B;color:#1E1424}
+.card b{font:600 16px Inter}
+#line{position:absolute;left:269px;top:360px;width:2px;height:280px;background:linear-gradient(#FFB38A00,#FFB38A,#FFB38A00)}
+#ring{position:absolute;left:270px;top:480px;width:210px;height:250px;margin:-125px 0 0 -105px;border:2px solid #FFB38A;border-radius:30px;opacity:0;box-shadow:0 0 40px rgba(255,179,138,.35)}
+#h1,#h2,#h3,#h4{position:absolute;left:30px;right:30px;top:120px}
+#sub{position:absolute;left:30px;right:30px;top:700px;font:600 22px/1.35 Inter;color:#9C93AB;text-align:center}
+#list{position:absolute;left:50px;right:50px;top:360px}
+#list .row{font-size:17px;padding:16px 18px;border-radius:16px;margin-bottom:10px;opacity:0}
+#list .row span{font-size:15px}
+</style></head><body><div id="s">
+<div class="brand"><img src="A.png">Rotawise</div>
+<div class="h" id="h1">Housemate<br><em>roulette.</em></div>
+<div class="h" id="h2">Who's doing<br>the <em>bins?</em></div>
+<div class="h" id="h3">Sam. <em>Again.</em></div>
+<div class="h" id="h4">Chores shouldn't<br>be a <em>gamble.</em></div>
+<div id="strip"></div><div id="line"></div><div id="ring"></div>
+<div id="sub"></div>
+<div id="list"><div class="row">Sam<span>9 chores this month</span></div><div class="row">Priya<span>7 chores</span></div><div class="row">Leah<span>6 chores</span></div><div class="row" id="josh">Josh<span>3 chores</span></div></div>
+</div>
+<script src="common.js"></script><script>
+document.getElementById('s').insertAdjacentHTML('beforeend',END);
+const P=[['Sam','#FFB38A'],['Priya','#B9A7FF'],['Josh','#8FD9A8'],['Leah','#7CC4FF']];
+let html='';for(let i=0;i<40;i++){const [n,c]=P[i%4];html+=`<div class="card"><div class="av" style="background:${c}">${n[0]}</div><b>${n}</b></div>`;}
+$('strip').innerHTML=html;
+const W=174; // card+gap
+// land on index 32 (Sam) centred: card centre = idx*W+75 ; screen centre 270
+const target=32*W+75-270;
+function render(t){
+  show($('h1'),t,.2,2.2);show($('h2'),t,2.2,5.4);show($('h3'),t,5.6,7.8);show($('h4'),t,8.0,10.4);
+  // spin 1.4 -> 5.6 decelerating
+  const sp=seg(t,1.2,5.6); const x=-(target*(1-Math.pow(1-sp,4)));
+  $('strip').style.transform=`translateX(${x}px)`;
+  const stripOut=seg(t,7.8,8.3); $('strip').style.opacity=(t<1.0?seg(t,.6,1.0):1)*(1-stripOut);
+  // blur while fast
+  const v=4*Math.pow(1-sp,3)*(sp>0&&sp<1); $('strip').style.filter=`blur(${Math.min(6,v*6)}px)`;
+  $('line').style.opacity=(1-seg(t,5.5,5.8))*seg(t,.8,1.2);
+  const r=ease(seg(t,5.6,6.0)); $('ring').style.opacity=r*(1-stripOut); $('ring').style.transform=`scale(${1.15-.15*r})`;
+  // sub text
+  const s=$('sub'); if(t<7.8){s.textContent='Third week running.';show(s,t,6.0,7.8);} else if(t<10.4){s.textContent='';} else {s.textContent='Rotawise picks whoever has done the least.';show(s,t,10.6,13.2);}
+  // list
+  [...$('list').children].forEach((el,i)=>{const a=8.4+i*.18;const o=ease(seg(t,a,a+.4))*(1-seg(t,13.0,13.4));el.style.opacity=o;el.style.transform=`translateY(${(1-o)*14}px)`;});
+  const j=ease(seg(t,10.4,10.8)); $('josh').style.boxShadow=`0 0 0 ${2*j}px #FFB38A`;$('josh').style.background=`rgba(255,179,138,${.12*j})`;
+  $('josh').querySelector('span').textContent=t>10.4?'3 chores · his turn':'3 chores';
+  document.querySelector('.brand').style.opacity=1-seg(t,13.0,13.4);
+  endcard(t,13.3);
+}
+render(0);
+</script></body></html>

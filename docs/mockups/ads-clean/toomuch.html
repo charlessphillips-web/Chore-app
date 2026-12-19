@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+#light{position:absolute;inset:0;background:#F4F2F7}
+#s .dk{color:#15111B}
+#hook{position:absolute;left:34px;right:34px;top:300px;font:700 72px/0.95 B;color:#15111B}
+#word{position:absolute;left:34px;right:34px;top:520px;font:700 72px/0.95 B;color:#6B4FD8;height:80px}
+#pills{position:absolute;left:34px;right:34px;top:330px}
+.pl{background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:10px;box-shadow:0 10px 30px rgba(30,20,50,.08);font:600 15px Inter;color:#15111B;display:flex;gap:12px;align-items:center;opacity:0}
+.pl i{width:30px;height:30px;border-radius:9px;background:#EDE8F7;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px}
+.pl small{display:block;font:500 12px Inter;color:#8A8296;margin-top:2px}
+#wipe{position:absolute;left:270px;top:520px;width:10px;height:10px;margin:-5px;border-radius:50%;background:#000}
+#cap{position:absolute;left:34px;right:34px;top:110px}
+#ph1{left:145px;top:300px}
+#sub{position:absolute;left:34px;right:34px;top:850px;font:600 18px Inter;color:#9C93AB;text-align:center}
+</style></head><body><div id="s">
+<div id="light"></div>
+<div id="hook">Some housemates<br>are just…</div>
+<div id="word"></div>
+<div id="pills">
+<div class="pl"><i>🍳</i><div>Pan's been soaking since Tuesday<small>14 Elm Rd · group chat</small></div></div>
+<div class="pl"><i>🗑️</i><div>Who was meant to do the bins??<small>14 Elm Rd · group chat</small></div></div>
+<div class="pl"><i>🧻</i><div>We're out of loo roll. Again.<small>14 Elm Rd · group chat</small></div></div>
+<div class="pl"><i>💬</i><div>Not me. I did it last week.<small>14 Elm Rd · 4 people typing…</small></div></div>
+</div>
+<div id="wipe"></div>
+<div class="h" id="cap">Rotawise is just<br><em>fair.</em></div>
+<div id="phw"></div>
+<div id="sub"></div>
+</div>
+<script src="common.js"></script><script>
+$('phw').outerHTML=phone('ph1','home');
+document.getElementById('s').insertAdjacentHTML('beforeend',END);
+const W=[['too messy.',2.0],['too loud.',2.8],['too busy.',3.6],['too much.',4.4]];
+function render(t){
+  // hook
+  const hk=ease(seg(t,.2,.8)); const hout=seg(t,5.4,5.9);
+  $('hook').style.opacity=hk*(1-hout); $('hook').style.transform=`translateY(${(1-hk)*20-hout*30}px)`;
+  let w='';for(const [x,a] of W) if(t>=a) w=x; const wa=W.find(q=>q[0]===w);
+  const ws=$('word'); ws.textContent=w; if(wa){const k=ease(seg(t,wa[1],wa[1]+.35)); ws.style.opacity=k*(1-hout); ws.style.transform=`translateY(${(1-k)*24}px)`; ws.style.filter=`blur(${(1-k)*5}px)`; ws.style.color=w==='too much.'?'#15111B':'#6B4FD8';}
+  // pills stack 5.8..8
+  [...$('pills').children].forEach((el,i)=>{const a=5.9+i*.45;const k=ease(seg(t,a,a+.4));el.style.opacity=k;el.style.transform=`translateY(${(1-k)*30}px) scale(${.96+.04*k})`;});
+  // wipe 8.6
+  const wp=inout(seg(t,8.6,9.4)); $('wipe').style.transform=`scale(${wp*230})`;
+  $('wipe').style.opacity=t<8.55?0:1;
+  show($('cap'),t,9.5,14.0);
+  const p=ease(seg(t,9.9,10.7)); const po=seg(t,13.6,14.0); const ph=$('ph1'); ph.style.opacity=p*(1-po); ph.style.transform=`translateY(${(1-p)*80}px)`;
+  const s=$('sub'); s.textContent='Everyone gets their fair turn.'; show(s,t,10.8,14.0);
+  endcard(t,14.0);
+}
+render(0);
+</script></body></html>

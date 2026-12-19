@@ -1,0 +1,29 @@
+@font-face{font-family:B;src:url(barlow-condensed-700.ttf)}
+*{box-sizing:border-box}html,body{margin:0;background:#000}
+#s{width:540px;height:960px;position:relative;overflow:hidden;background:#000;font-family:Inter,sans-serif;color:#F1EDF7}
+.lay{position:absolute;inset:0}
+.h{font:700 64px/0.95 B;letter-spacing:.3px}
+.h em{font-style:normal;color:#FFB38A}
+.lab{font:600 12px Inter;letter-spacing:.2em;color:#9C93AB}
+.brand{position:absolute;left:30px;top:34px;display:flex;align-items:center;gap:10px;font:600 15px Inter;color:#F1EDF7}
+.brand img{width:26px;height:26px;border-radius:50%}
+/* end card */
+#end{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;text-align:center}
+#end:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(107,79,216,.5),transparent 60%)}
+#end>*{position:relative}
+#end img{width:160px;height:160px;border-radius:50%}
+#end h2{font:700 84px B;margin:22px 0 4px;letter-spacing:1px}
+#end p{margin:0;font:600 21px Inter}
+#end .pill{margin-top:30px;border:1.5px solid #FFB38A;color:#FFB38A;font:600 18px Inter;padding:13px 24px;border-radius:99px}
+#end .url{margin-top:16px;font:600 15px Inter;color:#9C93AB}
+/* phone */
+.ph{position:absolute;width:250px;height:520px;border-radius:40px;background:#0B0910;box-shadow:0 0 0 7px #1c1824,0 0 0 8px #3a3348,0 40px 80px rgba(0,0,0,.55);overflow:hidden;font-family:Inter}
+.ph .isl{position:absolute;left:50%;top:10px;width:76px;height:22px;margin-left:-38px;border-radius:20px;background:#000}
+.ph .in{position:absolute;inset:44px 14px 14px}
+.ph .t{font:700 22px B;letter-spacing:.3px;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;background:#16121C;border-radius:14px;padding:11px 12px;margin-bottom:7px;font:600 12.5px Inter}
+.row span{font:600 11px Inter;color:#9C93AB}
+.row .p{color:#FFB38A}.row .g{color:#8FD9A8}
+.bar{height:6px;border-radius:6px;background:#211A2C;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:#FFB38A;border-radius:6px}
+.btn{margin-top:10px;background:#FFB38A;color:#1E1424;border-radius:12px;padding:11px;text-align:center;font:700 13px Inter}
+.chip{display:inline-block;background:#173324;color:#8FD9A8;font:700 11px Inter;padding:5px 10px;border-radius:99px}

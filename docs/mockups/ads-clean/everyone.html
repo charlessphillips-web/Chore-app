@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+.hd{position:absolute;left:34px;right:34px;top:110px}
+#chart{position:absolute;left:40px;right:40px;bottom:230px;height:440px;display:flex;align-items:flex-end;gap:22px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.col b{width:100%;border-radius:16px 16px 6px 6px;background:#211A2C;display:block}
+.col .n{font:600 15px Inter;margin-top:14px}
+.col .v{font:700 26px B;margin-bottom:8px;color:#F1EDF7}
+#sub{position:absolute;left:34px;right:34px;top:780px;text-align:center;font:600 18px Inter;color:#9C93AB}
+#ph1{left:145px;top:270px}
+</style></head><body><div id="s">
+<div class="brand"><img src="A.png">Rotawise</div>
+<div class="h hd" id="h1">Everyone thinks<br>they do the <em>most.</em></div>
+<div class="h hd" id="h2">The <em>truth?</em></div>
+<div class="h hd" id="h3">Rotawise keeps<br><em>the score.</em></div>
+<div id="chart"></div>
+<div id="sub"></div>
+<div id="phw"></div>
+</div>
+<script src="common.js"></script><script>
+$('phw').outerHTML=phone('ph1','ranks');
+document.getElementById('s').insertAdjacentHTML('beforeend',END);
+const N=['Sam','Priya','Leah','Josh'];const real=[.92,.78,.66,.28],fair=[.7,.68,.66,.64];
+$('chart').innerHTML=N.map(n=>`<div class="col"><div class="v"></div><b></b><div class="n">${n}</div></div>`).join('');
+function render(t){
+  show($('h1'),t,.2,4.2);show($('h2'),t,4.4,7.6);show($('h3'),t,7.8,11.0);
+  const cols=[...$('chart').children];
+  const grow=inout(seg(t,1.0,2.6)), tr=inout(seg(t,4.6,5.8)), fx=inout(seg(t,8.0,9.4));
+  const cout=seg(t,10.6,11.0);
+  $('chart').style.opacity=seg(t,.8,1.1)*(1-cout);
+  cols.forEach((c,i)=>{
+    let h=grow*.96; h=h+(real[i]-h)*tr; h=h+(fair[i]-h)*fx;
+    c.querySelector('b').style.height=(h*360)+'px';
+    let lbl=t<4.6?'"most"':Math.round(h*10)+'';
+    c.querySelector('.v').textContent=t>1.6?lbl:'';
+    const hl=(i===3)*seg(t,5.8,6.3)*(1-fx);
+    c.querySelector('b').style.background=fx>0?`rgb(${33+(255-33)*fx|0},${26+(179-26)*fx|0},${44+(138-44)*fx|0})`:(hl?'#FFB38A':'#211A2C');
+    c.querySelector('b').style.opacity=fx>0?.35+.65*fx:1;
+  });
+  const s=$('sub');
+  if(t<4.4){s.textContent='Chores done this month, according to each housemate.';show(s,t,1.8,4.2);}
+  else if(t<7.8){s.textContent='Josh: 3. Everyone else: picking up the slack.';show(s,t,6.2,7.6);}
+  else if(t<11){s.textContent='Whoever has done the least gets the next turn.';show(s,t,8.6,11.0);}
+  else {s.style.top='830px';s.textContent='Every chore. Every photo. Every point.';show(s,t,11.6,14.4);}
+  const p=ease(seg(t,11.1,11.9)),po=seg(t,14.0,14.4);const ph=$('ph1');ph.style.opacity=p*(1-po);ph.style.transform=`translateY(${(1-p)*80}px)`;
+  document.querySelector('.brand').style.opacity=1-seg(t,14,14.4);
+  endcard(t,14.4);
+}
+render(0);
+</script></body></html>
