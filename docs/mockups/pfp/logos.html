@@ -1,0 +1,47 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Barlow; src: url(barlow-condensed-700.ttf); }
+:root { --peach:#FFB38A; --text:#F1EDF7; --purple:#6B4FD8; }
+body { margin:0; background:#222; }
+.logo { width:1080px; height:1080px; position:relative; overflow:hidden; background:#000; margin-bottom:20px; }
+.glow-low { background: radial-gradient(circle at 50% 80%, rgba(107,79,216,.75) 0%, rgba(107,79,216,.28) 40%, #1B1426 75%); }
+.glow-mid { background: radial-gradient(circle at 50% 55%, rgba(107,79,216,.6) 0%, rgba(107,79,216,.22) 38%, #1B1426 70%); }
+.glow-corner { background: radial-gradient(circle at 30% 20%, rgba(107,79,216,.75) 0%, rgba(107,79,216,.25) 40%, #1B1426 72%); }
+svg { position:absolute; inset:0; }
+.txt { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:Barlow; color:var(--text); }
+</style></head><body>
+
+<!-- A: refined house, line style -->
+<div class="logo glow-low" id="A">
+  <svg viewBox="0 0 1080 1080">
+    <path d="M265 575 L540 335 L815 575" fill="none" stroke="#F1EDF7" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M345 515 L345 805 L735 805 L735 515" fill="none" stroke="#F1EDF7" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M440 640 L510 710 L650 560" fill="none" stroke="#FFB38A" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+<!-- B: R monogram with peach tick -->
+<div class="logo glow-mid" id="B">
+  <div class="txt" style="font-size:700px; line-height:1; padding-bottom:40px; padding-right:70px; letter-spacing:-10px;">R</div>
+  <svg viewBox="0 0 1080 1080">
+    <path d="M665 690 L725 750 L855 600" fill="none" stroke="#FFB38A" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+<!-- C: stacked wordmark -->
+<div class="logo glow-corner" id="C">
+  <div class="txt" style="flex-direction:column; font-size:290px; line-height:.82; letter-spacing:6px;">
+    <span>ROTA</span><span style="color:#FFB38A">WISE</span>
+  </div>
+</div>
+
+<!-- D: bold peach -->
+<div class="logo" id="D" style="background:#FFB38A">
+  <div class="txt" style="font-size:700px; line-height:1; padding-bottom:40px; padding-right:70px; letter-spacing:-10px; color:#1E1424">R</div>
+  <svg viewBox="0 0 1080 1080">
+    <path d="M665 690 L725 750 L855 600" fill="none" stroke="#6B4FD8" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+</body></html>
