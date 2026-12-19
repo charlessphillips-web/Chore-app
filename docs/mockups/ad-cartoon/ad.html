@@ -1,0 +1,158 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(barlow-condensed-700.ttf)}
+*{box-sizing:border-box}html,body{margin:0}
+#s{width:540px;height:960px;position:relative;overflow:hidden;background:#F3E7D3;font-family:Inter,sans-serif}
+.scene{position:absolute;inset:0;opacity:0}
+#cap{position:absolute;left:20px;right:20px;top:120px;text-align:center;font:700 58px/1 B;color:#fff;-webkit-text-stroke:2px #1E1424;paint-order:stroke fill;text-shadow:0 4px 0 #1E1424;letter-spacing:.5px}
+#cap em{font-style:normal;color:#FFB38A}
+#ctr{position:absolute;right:22px;top:24px;background:#1E1424;color:#F1EDF7;border-radius:12px;padding:8px 14px;text-align:center;min-width:120px}
+#ctr small{display:block;font:700 10px Inter;letter-spacing:.12em;color:#9C93AB}
+#cn{font:700 44px B;line-height:1}
+.floor{position:absolute;left:0;right:0;bottom:0;height:300px;background:#7F86B8}
+.win{position:absolute;left:40px;top:250px;width:110px;height:130px;background:#BFDDF5;border:8px solid #fff;border-radius:6px}
+.win:before{content:"";position:absolute;left:43px;top:0;bottom:0;width:8px;background:#fff}
+.win:after{content:"";position:absolute;top:53px;left:0;right:0;height:8px;background:#fff}
+.note{position:absolute;background:#FFE680;padding:12px 14px;font:700 20px/1.15 'Comic Sans MS',Inter;color:#333;box-shadow:0 6px 14px rgba(0,0,0,.2)}
+.bub{max-width:330px;padding:12px 16px;border-radius:18px;font:600 21px Inter;margin:8px 0;opacity:0}
+.them{background:#E9E5F0;color:#1E1424;align-self:flex-start;border-bottom-left-radius:4px}
+.me{background:#6B4FD8;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.who{font:700 13px Inter;color:#6a6080;margin:6px 4px -4px}
+#banner{position:absolute;left:50%;top:640px;transform:translate(-50%,-50%) rotate(-4deg);background:#E5484D;color:#fff;font:700 64px B;padding:6px 26px;border-radius:12px;border:5px solid #fff;box-shadow:0 8px 0 #1E1424;opacity:0;white-space:nowrap}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#end{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;text-align:center;color:#F1EDF7}
+#end:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(107,79,216,.55),transparent 60%)}
+#end>*{position:relative}
+#end img{width:170px;height:170px;border-radius:50%}
+#end h2{font:700 84px B;margin:22px 0 4px}
+#end p{margin:0;font:600 22px Inter}
+#end .pill{margin-top:30px;background:#FFB38A;color:#1E1424;font:700 20px Inter;padding:14px 26px;border-radius:99px}
+#end .url{margin-top:16px;font:600 16px Inter;color:#9C93AB}
+</style></head><body><div id="s">
+
+<!-- room (scenes 1,4,5) -->
+<div class="scene" id="room">
+ <div class="win"></div><div class="floor"></div>
+ <svg width="540" height="960" style="position:absolute;inset:0">
+  <!-- sofa -->
+  <rect x="70" y="560" width="400" height="150" rx="30" fill="#6B4FD8"/>
+  <rect x="40" y="600" width="80" height="150" rx="28" fill="#5A40C4"/>
+  <rect x="420" y="600" width="80" height="150" rx="28" fill="#5A40C4"/>
+  <rect x="100" y="660" width="340" height="90" rx="20" fill="#7C62E6"/>
+  <g id="guy">
+   <!-- hoodie body -->
+   <path d="M175 760 Q180 600 270 590 Q360 600 365 760 Z" fill="#FFB38A"/>
+   <path d="M262 600 L262 650 M278 600 L278 650" stroke="#1E1424" stroke-width="5" stroke-linecap="round"/>
+   <!-- head -->
+   <circle cx="270" cy="500" r="92" fill="#F6C9A0"/>
+   <path id="hair" d="M182 480 Q185 395 270 395 Q355 395 358 480 Q330 440 270 445 Q210 440 182 480 Z" fill="#5A3A22"/>
+   <g id="stink" opacity="0"><path d="M215 405 q-10 -20 0 -40 q10 -20 0 -40" stroke="#8BC34A" stroke-width="6" fill="none"/><path d="M325 405 q-10 -20 0 -40 q10 -20 0 -40" stroke="#8BC34A" stroke-width="6" fill="none"/></g>
+   <g id="eyes"></g><g id="mouth"></g>
+   <circle cx="215" cy="530" r="12" fill="#F3A08C" opacity=".6"/><circle cx="325" cy="530" r="12" fill="#F3A08C" opacity=".6"/>
+   <!-- phone in hands -->
+   <g id="phone"><rect x="238" y="640" width="64" height="104" rx="12" fill="#1E1424"/><rect id="scr" x="244" y="648" width="52" height="88" rx="7" fill="#BFDDF5"/></g>
+   <g id="pan" opacity="0"><ellipse cx="270" cy="690" rx="70" ry="26" fill="#555"/><ellipse cx="270" cy="684" rx="58" ry="18" fill="#7DB24A"/><circle cx="250" cy="682" r="8" fill="#5E8E2E"/><circle cx="290" cy="686" r="6" fill="#5E8E2E"/><rect x="336" y="680" width="110" height="16" rx="8" fill="#333"/></g>
+  </g>
+ </svg>
+</div>
+
+<!-- kitchen with note (scene 2) -->
+<div class="scene" id="kit">
+ <div class="floor" style="background:#C9B79A"></div>
+ <svg width="540" height="960" style="position:absolute;inset:0">
+  <rect x="300" y="260" width="190" height="440" rx="14" fill="#fff" stroke="#ddd" stroke-width="4"/>
+  <line x1="300" y1="420" x2="490" y2="420" stroke="#ddd" stroke-width="4"/>
+  <rect x="318" y="300" width="10" height="70" rx="5" fill="#bbb"/><rect x="318" y="440" width="10" height="90" rx="5" fill="#bbb"/>
+  <!-- overflowing bin -->
+  <g id="kbin"><path d="M70 520 L240 520 L225 780 L85 780 Z" fill="#9AA0A6"/>
+  <circle cx="110" cy="505" r="34" fill="#333"/><circle cx="170" cy="490" r="40" fill="#222"/><circle cx="215" cy="510" r="28" fill="#333"/>
+  <rect x="95" y="455" width="60" height="40" rx="4" fill="#C98B5A" transform="rotate(-15 125 475)"/><rect x="190" y="440" width="22" height="50" rx="6" fill="#E5484D" transform="rotate(20 201 465)"/>
+  <rect x="60" y="770" width="40" height="14" rx="4" fill="#C98B5A"/><circle cx="250" cy="775" r="10" fill="#E5484D"/></g>
+ </svg>
+ <div class="note" id="n1" style="left:318px;top:300px;transform:rotate(4deg);width:150px">SOME of us take the bins out 🙂</div>
+ <div class="note" id="n2" style="left:70px;top:330px;transform:rotate(-5deg);width:170px;background:#FFC2D1">Whoever keeps "forgetting"... we know.</div>
+</div>
+
+<!-- group chat (scene 3) -->
+<div class="scene" id="chat" style="background:#1E1424">
+ <div style="position:absolute;left:60px;right:60px;top:230px;bottom:120px;background:#fff;border-radius:36px;padding:22px 18px;display:flex;flex-direction:column;box-shadow:0 0 0 10px #2A2236">
+  <div style="text-align:center;font:700 18px Inter;color:#1E1424;padding-bottom:10px;border-bottom:1px solid #eee">🏠 14 Elm Rd</div>
+  <div class="who" id="w1">Priya</div><div class="bub them" id="b1">WHO LEFT THIS PAN 😡</div>
+  <div class="who" id="w2">Sam</div><div class="bub them" id="b2">not me</div>
+  <div class="bub me" id="b3">it's literally yours Josh</div>
+  <div class="who" id="w4">Josh</div><div class="bub them" id="b4">I did the bins in October??</div>
+  <div class="who" id="w5">Priya</div><div class="bub them" id="b5">it's DECEMBER</div>
+ </div>
+</div>
+
+<div id="banner">3 WEEKS LATER</div>
+<div id="note" style="position:absolute;left:24px;right:24px;top:-140px;background:#211A2C;border-radius:22px;padding:16px 18px;display:flex;gap:14px;align-items:center;box-shadow:0 16px 40px rgba(0,0,0,.35);color:#F1EDF7"><img src="A.png" style="width:48px;height:48px;border-radius:11px"><div><small style="display:block;font:600 12px Inter;letter-spacing:.08em;color:#9C93AB">ROTAWISE · NOW</small><b style="font:600 20px Inter">Josh, your turn: wash the pan</b><div style="font:500 14px Inter;color:#9C93AB;margin-top:2px">You've done the least this week</div></div></div>
+<div id="photo" style="position:absolute;left:50%;top:640px;width:250px;background:#fff;padding:12px 12px 16px;border-radius:10px;box-shadow:0 14px 30px rgba(0,0,0,.3);opacity:0;text-align:center"><svg width="226" height="150" viewBox="0 0 226 150"><rect width="226" height="150" rx="6" fill="#DCE9F5"/><ellipse cx="113" cy="85" rx="70" ry="28" fill="#666"/><ellipse cx="113" cy="79" rx="58" ry="20" fill="#D9D9D9"/><path d="M95 70 l8 -8 M120 64 l10 -6" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="180" y="76" width="44" height="14" rx="7" fill="#444"/></svg><div style="font:700 22px B;color:#1E1424;margin-top:8px;letter-spacing:.5px">PAN: SPOTLESS</div><div style="display:inline-block;margin-top:6px;background:#173324;color:#8FD9A8;font:700 15px Inter;padding:5px 12px;border-radius:99px">✓ Checked by Priya</div></div>
+<div id="flash"></div>
+<div id="cap"></div>
+<div id="ctr"><small>ARGUMENTS<br>THIS WEEK</small><div id="cn">0</div></div>
+<div id="end"><img src="A.png"><h2>ROTAWISE</h2><p>Fair chores. No arguments.</p><div class="pill">Free on iPhone</div><div class="url">rotawise.org</div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));const seg=(t,a,b)=>cl((t-a)/(b-a));
+const ease=x=>1-Math.pow(1-x,3);const back=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const EYES={happy:'<path d="M225 490 q15 -16 30 0 M285 490 q15 -16 30 0" stroke="#1E1424" stroke-width="7" fill="none" stroke-linecap="round"/>',
+ normal:'<circle cx="240" cy="490" r="11" fill="#1E1424"/><circle cx="300" cy="490" r="11" fill="#1E1424"/>',
+ shock:'<circle cx="240" cy="488" r="20" fill="#fff" stroke="#1E1424" stroke-width="5"/><circle cx="300" cy="488" r="20" fill="#fff" stroke="#1E1424" stroke-width="5"/><circle cx="240" cy="488" r="8" fill="#1E1424"/><circle cx="300" cy="488" r="8" fill="#1E1424"/>',
+ angry:'<circle cx="240" cy="495" r="10" fill="#1E1424"/><circle cx="300" cy="495" r="10" fill="#1E1424"/><path d="M220 470 l35 14 M320 470 l-35 14" stroke="#1E1424" stroke-width="8" stroke-linecap="round"/>'};
+const MOUTH={smile:'<path d="M245 545 q25 22 50 0" stroke="#1E1424" stroke-width="7" fill="none" stroke-linecap="round"/>',
+ o:'<ellipse cx="270" cy="552" rx="16" ry="22" fill="#1E1424"/>',
+ grin:'<path d="M235 538 q35 45 70 0 Z" fill="#1E1424"/><path d="M245 540 h50" stroke="#fff" stroke-width="8"/>',
+ yell:'<path d="M235 535 q35 -10 70 0 q-5 40 -35 40 q-30 0 -35 -40 Z" fill="#1E1424"/>',
+ flat:'<path d="M248 550 h44" stroke="#1E1424" stroke-width="7" stroke-linecap="round"/>'};
+function face(e,m){$('eyes').innerHTML=EYES[e];$('mouth').innerHTML=MOUTH[m];}
+// captions: [start,end,html]
+const CAPS=[[0.2,1.2,'Has your'],[1.2,2.2,'house ever'],[2.2,3.4,'argued about<br><em>the bins?</em>'],
+[3.6,4.8,'Passive-aggressive'],[4.8,6.0,'<em>notes.</em>'],
+[6.2,7.4,'The group'],[7.4,9.0,'chat. <em>Chaos.</em>'],
+[9.2,11.2,''],
+[11.4,12.6,''],[12.6,13.8,''],[13.8,14.8,'Snap it.'],[14.8,16.0,'<em>Sorted.</em>']];
+function render(t){
+  // scenes
+  const S={room:[0,3.5],kit:[3.5,6.1],chat:[6.1,9.1],room2:[9.1,16.4]};
+  const inS=(a,b)=>t>=a&&t<b;
+  $('room').style.opacity=(inS(0,3.5)||inS(9.1,16.4))?1:0;
+  $('kit').style.opacity=inS(3.5,6.1)?1:0;
+  $('chat').style.opacity=inS(6.1,9.1)?1:0;
+  // camera punch-in on each scene start
+  const st=[0,3.5,6.1,9.1,11.3].filter(x=>x<=t).pop()||0; const z=1.08-0.08*ease(seg(t,st,st+0.4));
+  ['room','kit','chat'].forEach(k=>$(k).style.transform=`scale(${z})`);
+  // faces
+  $('pan').style.opacity=0;$('phone').style.opacity=1;$('stink').style.opacity=0;$('scr').setAttribute('fill','#BFDDF5');
+  if(t<1.2)face('normal','smile');else if(t<3.5)face('shock','o');
+  else if(t<11.3){face('shock','yell');$('pan').style.opacity=1;$('phone').style.opacity=0;$('stink').style.opacity=.5+.5*Math.sin(t*8);$('stink').setAttribute('transform',`translate(0 ${-10*Math.sin(t*6)})`)}
+  else if(t<12.6){face('normal','o');$('scr').setAttribute('fill','#6B4FD8')}
+  else face('happy','grin');
+  // shake when angry
+  const sh=inS(9.1,11.3)?Math.sin(t*70)*3:0; $('guy').setAttribute('transform',`translate(${sh} 0)`);
+  // notes pop
+  $('n1').style.opacity=seg(t,3.7,3.9);$('n1').style.transform=`rotate(4deg) scale(${.6+.4*back(seg(t,3.7,4.0))})`;
+  $('n2').style.opacity=seg(t,4.9,5.1);$('n2').style.transform=`rotate(-5deg) scale(${.6+.4*back(seg(t,4.9,5.2))})`;
+  // chat bubbles
+  [['b1','w1',6.4],['b2','w2',7.0],['b3',null,7.5],['b4','w4',8.0],['b5','w5',8.5]].forEach(([b,w,s])=>{const o=seg(t,s,s+.15);$(b).style.opacity=o;$(b).style.transform=`translateY(${12-12*ease(o)}px)`;if(w)$(w).style.opacity=o;});
+  // banner
+  const bo=seg(t,9.2,9.45)*(1-seg(t,10.9,11.2));$('banner').style.opacity=bo;$('banner').style.transform=`translate(-50%,-50%) rotate(-4deg) scale(${.5+.5*back(seg(t,9.2,9.5))})`;
+  $('banner').style.top='300px';
+  // flash (photo)
+  $('flash').style.opacity=(t>13.8&&t<14.1)?1-seg(t,13.8,14.1):0;
+  // counter: steps
+  let c=0; [[2.6,1],[3.9,2],[5.0,3],[6.5,4],[7.6,5],[8.5,6],[9.3,7]].forEach(([s,v])=>{if(t>=s)c=v});
+  if(t>=12.8){c=Math.max(0,7-Math.floor(seg(t,12.8,13.6)*8));}
+  $('cn').textContent=c; $('cn').style.color=t>=13.6?'#8FD9A8':(c>=5?'#FF6B6B':'#F1EDF7');
+  // captions
+  const cap=CAPS.find(([a,b])=>t>=a&&t<b); $('cap').innerHTML=cap?cap[2]:'';
+  $('cap').style.transform=cap?`scale(${.85+.15*back(seg(t,cap[0],cap[0]+.15))})`:'';
+  // rotawise ping on screen at 11.3: reuse banner style? show phone up + note
+  const n=seg(t,11.3,11.8),no=seg(t,13.5,13.8); $('note').style.top=(-140+330*back(n)-360*ease(no))+'px';
+  const ph=seg(t,14.0,14.35),po=seg(t,15.6,15.9); $('photo').style.opacity=ph*(1-po); $('photo').style.transform=`translate(-50%,-50%) rotate(${-6+3*ph}deg) scale(${.6+.4*back(ph)})`;
+  // end card
+  const e=seg(t,16.0,16.4); $('end').style.opacity=e;
+  $('ctr').style.opacity=1-e;
+}
+render(0);
+</script></body></html>

@@ -19,3 +19,5 @@
    → **Rotawise version:** "This is Dan. Dan hasn't washed a pan since September." The dishes tower, Rotawise pings Dan, he washes up and snaps a photo, the housemates tick it, and he climbs the ranks.
 - **Hook lesson** (ref: a creator explaining hooks): stack credibility + a numbered claim + a payoff, e.g. "3 things every student house argues about, and the free app that ends all 3."
 - Copy the format, never another brand's look or characters.
+- **Mockup, cartoon ad (19 Dec):** docs/mockups/ad-cartoon/ (ad.html + rec.js + sound.py → rotawise-ad-cartoon.mp4, 18.5 s). Captions only; the voiceover is still to record.
+- **Bin ad sound:** the owner rejected ticks ("should sound like rubbish filling"), so it now uses rustles, thuds, cans and bottles.
