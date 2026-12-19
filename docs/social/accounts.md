@@ -4,7 +4,7 @@ Set up by the owner on their phone (19 Dec 2026). Claude can't create the accoun
 they need the owner's email/phone and the codes the apps send.
 
 ## Same on both
-- **Username:** `rotawise` → if taken: `rotawise.app` → `rotawiseapp`
+- **Username:** `rotawise` and `rotawise.org` are TAKEN on Instagram (19 Dec). Next to try, in order: `rotawise.app` → `rotawiseapp` → `getrotawise` → `rotawise.uk`. Use the same handle on TikTok if it is free there.
 - **Profile picture:** `docs/social/profile-picture.png` (option A, picked 19 Dec: thin-line house + peach tick on plum with purple glow, 1080×1080; made by docs/mockups/pfp/). The old flat purple app icon looked childish.
 - **Link:** rotawise.org (swap for the App Store link once live)
 - **Email:** the owner's own, or iCloud "Hide My Email" to keep it separate. Turn on two-factor login.
