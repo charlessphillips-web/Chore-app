@@ -2,11 +2,19 @@
 #light{position:absolute;inset:0;background:#F4F2F7}
 #hook{position:absolute;left:34px;right:34px;top:300px;font:700 72px/0.95 B;color:#15111B}
 #word{position:absolute;left:34px;right:34px;top:520px;font:700 72px/0.95 B;color:#6B4FD8;height:80px}
-#pills{position:absolute;left:34px;right:34px;top:330px}
-.pl{background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:10px;box-shadow:0 10px 30px rgba(30,20,50,.08);font:600 15px Inter;color:#15111B;display:flex;gap:12px;align-items:center;opacity:0}
-.pl i{width:30px;height:30px;border-radius:9px;background:#EDE8F7;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px}
-.pl small{display:block;font:500 12px Inter;color:#8A8296;margin-top:2px}
-#wipe{position:absolute;left:270px;top:520px;width:10px;height:10px;margin:-5px;border-radius:50%;background:#000}
+#pile{position:absolute;left:24px;right:24px;top:0;bottom:0}
+.an{position:absolute;left:0;right:0;background:#fff;border-radius:20px;padding:13px 15px;box-shadow:0 10px 30px rgba(30,20,50,.12);display:flex;gap:12px;align-items:center;font:500 15px Inter;color:#15111B;opacity:0}
+.an i{width:36px;height:36px;border-radius:10px;background:#EDE8F7;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:18px}
+.an b{display:flex;justify-content:space-between;font:700 13px Inter}
+.an b span{font:500 12px Inter;color:#8A8296}
+#calm{position:absolute;left:34px;right:34px;top:400px;display:flex;gap:12px;align-items:flex-start;background:#1E1828;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:15px 16px;opacity:0;box-shadow:0 24px 60px rgba(30,20,50,.45);z-index:3;color:#F1EDF7}
+#calm img{width:38px;height:38px;border-radius:10px;flex:none}
+#calm small{display:flex;justify-content:space-between;font:600 11px Inter;letter-spacing:.06em;color:#9C93AB}
+#calm b{display:block;font:700 16px Inter;margin-top:3px}
+#calm p{margin:2px 0 0;font:500 15px Inter;color:#C9C2D6}
+#tap{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.8);opacity:0;z-index:4;left:300px;top:450px}
+#open{position:absolute;background:#000;z-index:2;opacity:0}
+#dark{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none}
 #cap{position:absolute;left:34px;right:34px;top:110px}
 #notes{position:absolute;left:34px;right:34px;top:330px}
 .nt{display:flex;gap:12px;align-items:flex-start;background:rgba(40,32,58,.92);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:15px 16px;margin-bottom:14px;opacity:0;box-shadow:0 18px 40px rgba(0,0,0,.5)}
@@ -19,38 +27,81 @@
 <div id="light"></div>
 <div id="hook"></div>
 <div id="word"></div>
-<div id="pills"></div>
-<div id="wipe"></div>
+<div id="pile"></div>
+<div id="open"></div>
+<div id="calm"><img src="A.png"><div style="flex:1"><small><span>ROTAWISE</span><span>now</span></small><b id="cb"></b><p id="cp"></p></div></div>
+<div id="tap"></div>
+<div id="dark">
 <div class="h" id="cap"></div>
 <div id="notes"></div>
 <div id="sub"></div>
 </div>
+</div>
 <script src="common.js"></script><script>
 const VS={
-1:{bg:'#F4F2F7',hook:'Some housemates<br>are just…',words:['too messy.','too loud.','too busy.','too much.'],chat:[['🍳','Pan\'s been soaking since Tuesday'],['🗑️','Who was meant to do the bins??'],['🧻','We\'re out of loo roll. Again.'],['💬','Not me. I did it last week.']],cap:'Rotawise is just<br><em>fair.</em>',notes:[['🗑️ Bins out tonight','Josh, it\'s your turn.'],['✓ Photo checked','Priya ticked your kitchen clean.'],['🧻 Loo roll','Leah\'s buying this time.']],sub:'Everyone gets their fair turn.'},
-2:{bg:'#F7F1EC',hook:'Some kitchens<br>are just…',words:['sticky.','crowded.','haunted.','a crime scene.'],chat:[['🥄','Whose spoon is in the sink'],['🧽','The sponge has gone grey 😷'],['🍽️','I\'m not washing your plates again'],['💬','Can we have a house meeting?']],cap:'Rotawise keeps it<br><em>simple.</em>',notes:[['🍽️ Washing up','Sam, you\'re up tonight.'],['✓ Kitchen done','Josh checked the photo.'],['🧽 Supplies','Priya\'s getting the sponges.']],sub:'One name. One turn. No meeting needed.'},
-3:{bg:'#EEEAF8',hook:'Some group chats<br>are just…',words:['loud.','passive-aggressive.','40 messages long.','exhausting.'],chat:[['💬','Just a reminder to SOME people…'],['👀','Seen by 4'],['🙃','Love that the bins are still out'],['💬','Who is "some people"??']],cap:'Rotawise is just<br><em>quiet.</em>',notes:[['🗑️ Bins out tonight','Leah, it\'s your turn.'],['✓ Done','Leah\'s bins photo was checked.'],['🏆 Ranks','Priya is top this month.']],sub:'One notification. To the right person.'},
-4:{bg:'#ECF3EF',hook:'Some bathrooms<br>are just…',words:['damp.','out of loo roll.','nobody\'s job.','too far gone.'],chat:[['🧻','Last roll. Not buying it again.'],['🚿','Whose hair is in the shower'],['🧼','Did anyone ever clean the sink?'],['💬','Not me, I use the other one']],cap:'Rotawise is just<br><em>fair.</em>',notes:[['🚿 Bathroom','Josh, your turn this week.'],['✓ Photo checked','Sam ticked the bathroom.'],['🧻 Loo roll','Priya\'s buying for your bathroom.']],sub:'Snap it. A housemate checks it. Done.'},
-5:{bg:'#FFFFFF',hook:'Some Sundays<br>are just…',words:['hungover.','chaotic.','spent arguing.','too much.'],chat:[['🍕','Whose pizza boxes are these'],['🥤','Party clean-up when??'],['🗑️','Recycling is literally overflowing'],['💬','I\'ll do it later (he won\'t)']],cap:'Rotawise is just<br><em>sorted.</em>',notes:[['🎉 Party clean-up','4 jobs, split between you.'],['✓ Recycling done','Sam ticked Josh\'s photo.'],['🏆 Ranks','Josh is off the bottom.']],sub:'Clean-up lists, split fairly. Points for everyone.'}};
+1:{bg:'#F4F2F7',hook:'Some housemates<br>are just…',words:['too messy.','too loud.','too busy.','too much.'],
+ annoy:[['💬','14 Elm Rd','Who left the pan in the sink??'],['🗑️','Sam','bins are literally overflowing'],['💬','14 Elm Rd','Not me. I did it last week.'],['🧻','Priya','we\'re out of loo roll AGAIN'],['👀','14 Elm Rd','Seen by 4'],['💬','Josh','I\'ll do it later'],['🍳','Leah','whose eggs are these'],['💬','14 Elm Rd','can we PLEASE have a house meeting'],['😤','Sam','I\'m not doing it again'],['💬','Priya','??'],['🔔','14 Elm Rd','4 new messages'],['💬','Josh','chill it\'s not that deep']],
+ calm:['🗑️ Bins out tonight','Josh, it\'s your turn.'],
+ cap:'Rotawise is just<br><em>fair.</em>',notes:[['✓ Photo checked','Priya ticked your kitchen clean.'],['🧻 Loo roll','Leah\'s buying this time.'],['🏆 Ranks','You\'re second this month.']],sub:'Everyone gets their fair turn.'},
+2:{bg:'#F7F1EC',hook:'Some kitchens<br>are just…',words:['sticky.','crowded.','haunted.','a crime scene.'],
+ annoy:[['🥄','14 Elm Rd','whose spoon is this'],['🧽','Priya','the sponge has gone grey'],['💬','Sam','I\'m not washing your plates'],['🍽️','14 Elm Rd','Josh your pan is growing things'],['💬','Josh','it\'s soaking'],['👀','14 Elm Rd','Seen by 4'],['🧀','Leah','who ate my cheese'],['💬','14 Elm Rd','HOUSE MEETING 7PM'],['🫠','Sam','the bin smells'],['💬','Priya','nobody bought washing up liquid'],['🔔','14 Elm Rd','6 new messages'],['💬','Josh','it\'s still soaking']],
+ calm:['🍽️ Washing up','Sam, you\'re up tonight.'],
+ cap:'Rotawise keeps it<br><em>simple.</em>',notes:[['✓ Kitchen done','Josh checked the photo.'],['🧽 Supplies','Priya\'s getting the sponges.'],['🏆 Ranks','Leah is top this month.']],sub:'One name. One turn. No meeting needed.'},
+3:{bg:'#EEEAF8',hook:'Some group chats<br>are just…',words:['loud.','passive-aggressive.','40 messages long.','exhausting.'],
+ annoy:[['💬','14 Elm Rd','just a reminder to SOME people'],['👀','14 Elm Rd','Seen by 4'],['🙃','Leah','love that the bins are still out'],['💬','Josh','who is "some people"'],['💬','Sam','not naming names'],['💬','14 Elm Rd','📊 Poll: who did the bins?'],['💬','Priya','I literally did it'],['👍','Josh','reacted 👍'],['💬','14 Elm Rd','@everyone'],['💬','Sam','ok'],['🔔','14 Elm Rd','12 new messages'],['💬','Leah','ok.']],
+ calm:['🗑️ Bins out tonight','Leah, it\'s your turn.'],
+ cap:'Rotawise is just<br><em>quiet.</em>',notes:[['✓ Done','Leah\'s bins photo was checked.'],['🧻 Loo roll','Sam\'s buying this time.'],['🏆 Ranks','Priya is top this month.']],sub:'One notification. To the right person.'},
+4:{bg:'#ECF3EF',hook:'Some bathrooms<br>are just…',words:['damp.','out of loo roll.','nobody\'s job.','too far gone.'],
+ annoy:[['🧻','Priya','LAST ROLL. not buying it again'],['🚿','14 Elm Rd','whose hair is in the shower'],['💬','Josh','not me I use the other one'],['🧼','Sam','did anyone ever clean the sink'],['👀','14 Elm Rd','Seen by 4'],['🦠','Leah','there\'s mould on the ceiling'],['💬','14 Elm Rd','someone buy bleach pls'],['💬','Josh','I cleaned it in October'],['😷','Priya','I can\'t'],['💬','Sam','rota?'],['🔔','14 Elm Rd','5 new messages'],['💬','Leah','we had a rota. nobody did it']],
+ calm:['🚿 Bathroom','Josh, your turn this week.'],
+ cap:'Rotawise is just<br><em>fair.</em>',notes:[['✓ Photo checked','Sam ticked the bathroom.'],['🧻 Loo roll','Priya\'s buying for your bathroom.'],['🏆 Ranks','Josh is off the bottom.']],sub:'Snap it. A housemate checks it. Done.'},
+5:{bg:'#FFFFFF',hook:'Some Sundays<br>are just…',words:['hungover.','chaotic.','spent arguing.','too much.'],
+ annoy:[['🍕','14 Elm Rd','whose pizza boxes are these'],['🥤','Leah','party clean up WHEN'],['🗑️','Sam','recycling is overflowing'],['💬','Josh','I\'ll do it later'],['🍺','14 Elm Rd','there are cans in the garden'],['👀','14 Elm Rd','Seen by 4'],['💬','Priya','I hosted, I\'m not cleaning'],['💬','Sam','you HOSTED'],['🧹','Leah','who broke the hoover'],['💬','Josh','later'],['🔔','14 Elm Rd','9 new messages'],['💬','Priya','unbelievable']],
+ calm:['🎉 Party clean-up','4 jobs, split between you.'],
+ cap:'Rotawise is just<br><em>sorted.</em>',notes:[['✓ Recycling done','Sam ticked Josh\'s photo.'],['🧹 Hoovering','Leah\'s turn this week.'],['🏆 Ranks','Josh is off the bottom.']],sub:'Clean-up lists, split fairly. Points for everyone.'}};
 const V=VS[new URLSearchParams(location.search).get('v')||1];
 $('light').style.background=V.bg;$('hook').innerHTML=V.hook;$('cap').innerHTML=V.cap;
-$('pills').innerHTML=V.chat.map(([e,m],i)=>`<div class="pl"><i>${e}</i><div>${m}<small>14 Elm Rd · ${i===3?'4 people typing…':'group chat'}</small></div></div>`).join('');
-$('notes').innerHTML=V.notes.map(([b,p])=>`<div class="nt"><img src="A.png"><div style="flex:1"><small><span>ROTAWISE</span><span>now</span></small><b>${b}</b><p>${p}</p></div></div>`).join('');
+$('cb').textContent=V.calm[0];$('cp').textContent=V.calm[1];
+const nt=([b,p])=>`<div class="nt"><img src="A.png"><div style="flex:1"><small><span>ROTAWISE</span><span>now</span></small><b>${b}</b><p>${p}</p></div></div>`;
+$('notes').innerHTML=nt(V.calm)+V.notes.map(nt).join('');
 document.getElementById('s').insertAdjacentHTML('beforeend',END);
+// annoying pile: 18 pop-ups, faster and faster (same times as sfx.py)
+const N=18,TIMES=[];{let t=5.8;for(let i=0;i<N;i++){TIMES.push(t);t+=.42*Math.pow(.11/.42,i/(N-1));}}
+const NAMES=['now','now','1m','now','2m','now'];
+$('pile').innerHTML=TIMES.map((_,i)=>{const [e,w,m]=V.annoy[i%V.annoy.length];return `<div class="an"><i>${e}</i><div style="flex:1"><b>${w}<span>${NAMES[i%6]}</span></b>${m}</div></div>`;}).join('');
 const W=V.words.map((w,i)=>[w,2.0+i*.8]);
 if(V.words.some(w=>w.length>14))$('word').style.fontSize='56px';
+const H=78; // height+gap of one pop-up
 function render(t){
-  const hk=ease(seg(t,.2,.8)); const hout=seg(t,5.4,5.9);
+  const hk=ease(seg(t,.2,.8)); const hout=seg(t,5.3,5.8);
   $('hook').style.opacity=hk*(1-hout); $('hook').style.transform=`translateY(${(1-hk)*20-hout*30}px)`;
   let w='';for(const [x,a] of W) if(t>=a) w=x; const wa=W.find(q=>q[0]===w);
-  const ws=$('word'); ws.textContent=w; if(wa){const k=ease(seg(t,wa[1],wa[1]+.35)); ws.style.opacity=k*(1-hout); ws.style.transform=`translateY(${(1-k)*24}px)`; ws.style.filter=`blur(${(1-k)*5}px)`; ws.style.color=w===V.words[3]?'#15111B':'#6B4FD8';}
-  [...$('pills').children].forEach((el,i)=>{const a=5.9+i*.45;const k=ease(seg(t,a,a+.4));el.style.opacity=k;el.style.transform=`translateY(${(1-k)*30}px) scale(${.96+.04*k})`;});
-  const wp=inout(seg(t,8.6,9.4)); $('wipe').style.transform=`scale(${wp*230})`;
-  $('wipe').style.opacity=t<8.55?0:1;
-  show($('cap'),t,9.5,14.0);
-  [...$('notes').children].forEach((el,i)=>{const a=10.1+i*1.0;const k=ease(seg(t,a,a+.5));const o=seg(t,13.6,14.0);el.style.opacity=k*(1-o);el.style.transform=`translateY(${(1-k)*-24}px) scale(${.97+.03*k})`;});
-  const s=$('sub'); s.textContent=V.sub; show(s,t,12.6,14.0);
-  endcard(t,14.0);
+  const ws=$('word'); ws.textContent=w; if(wa){const k=ease(seg(t,wa[1],wa[1]+.3)); ws.style.opacity=k*(1-hout); ws.style.transform=`translateY(${(1-k)*24}px) scale(${1.06-.06*k})`; ws.style.filter=`blur(${(1-k)*5}px)`; ws.style.color=w===V.words[3]?'#15111B':'#6B4FD8';}
+  // pile: each new one drops in at the top, the rest slide down
+  const shown=TIMES.filter(x=>x<=t).length;
+  [...$('pile').children].forEach((el,i)=>{
+    if(t<TIMES[i]){el.style.opacity=0;return;}
+    const k=ease(seg(t,TIMES[i],TIMES[i]+.18));
+    let y=60; for(let j=i+1;j<N;j++) y+=H*ease(seg(t,TIMES[j],TIMES[j]+.18));
+    el.style.opacity=k; el.style.top=y+'px'; el.style.transform=`translateY(${(1-k)*-30}px) scale(${.92+.08*k})`;
+  });
+  // the noise stops: pile blurs back, one quiet Rotawise notification
+  const calm=ease(seg(t,9.7,10.2));
+  $('pile').style.filter=`blur(${calm*7}px)`;$('pile').style.opacity=1-.55*calm;
+  $('light').style.filter=`brightness(${1-.25*calm})`;
+  const tapT=seg(t,10.9,11.2),press=Math.sin(Math.PI*tapT);
+  const op=inout(seg(t,11.15,11.75));
+  const c=$('calm');c.style.opacity=calm*(1-seg(t,11.5,11.75));c.style.transform=`translateY(${(1-calm)*-40}px) scale(${1-.04*press})`;
+  const tp=$('tap');tp.style.opacity=seg(t,10.6,10.85)*(1-seg(t,11.1,11.3));tp.style.transform=`scale(${1-.25*press})`;
+  // the card opens into a full black screen
+  const o=$('open');o.style.opacity=op>0?1:0;
+  const L=34*(1-op),T=400*(1-op),Rr=34*(1-op),Hh=88+(960-88)*op;
+  o.style.left=L+'px';o.style.right=Rr+'px';o.style.top=T+'px';o.style.height=Hh+'px';o.style.borderRadius=(22*(1-op))+'px';
+  $('dark').style.opacity=seg(t,11.75,11.8)>0?1:0;
+  show($('cap'),t,11.8,15.0);
+  [...$('notes').children].forEach((el,i)=>{const a=12.2+i*.8;const k=ease(seg(t,a,a+.45));const oo=seg(t,14.6,15.0);el.style.opacity=k*(1-oo);el.style.transform=`translateY(${(1-k)*-22}px) scale(${.97+.03*k})`;});
+  const s=$('sub'); s.textContent=V.sub; show(s,t,14.0,15.0);
+  endcard(t,15.0);
 }
 render(0);
 </script></body></html>

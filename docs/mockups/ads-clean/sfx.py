@@ -125,17 +125,19 @@ def build(design, v, dur, st, model):
         m.add(6.05, sour_again(), .9); m.add(8.4, whoosh(.7, .4)); m.add(10.5, rota_pluck(), .9)
         m.add(13.3, sting(st), 1.0)
     elif design == 'toomuch':
-        t = .5                                                # alerts start rare and quiet, then pile up
-        while t < 8.6:
-            k = (t - .5) / 8.1                                # 0 → 1 across the build
-            m.add(t, ANNOY[rng.integers(5)](), .25 + .75 * k)
-            if k > .35 and rng.random() < k: m.add(t + .03, buzz(.5), .3 + .5 * k)
-            t += 1.1 * (0.06 / 1.1) ** k
-        m.a[int(8.62 * SR):int(8.75 * SR)] *= np.linspace(1, 0, int(8.75 * SR) - int(8.62 * SR))   # hard stop at the wipe
-        m.a[int(8.75 * SR):] = 0
-        m.add(8.7, whoosh(.9, .4))
-        for at in (10.1, 11.1, 12.1): m.add(at, rota_pluck(), .8)   # three calm Rotawise notifications
-        m.add(14.0, sting(st), 1.0)
+        for j, at in enumerate((2.0, 2.8, 3.6, 4.4)):        # one sound per word
+            m.add(at, [pop, harsh_ding, triple_chirp, buzz][j](), .8)
+        N, t = 18, 5.8                                        # 18 pop-ups, each with its own alert, faster and faster
+        for i in range(N):
+            m.add(t, pop(), .6); m.add(t + .02, ANNOY[i % 5](), .45 + .5 * i / N)
+            t += .42 * (.11 / .42) ** (i / (N - 1))
+        stop = 9.7                                            # the noise stops
+        a, b = int((stop - .1) * SR), int(stop * SR); m.a[a:b] *= np.linspace(1, 0, b - a); m.a[b:] = 0
+        m.add(9.75, rota_pluck(), .55)                       # one quiet Rotawise notification
+        m.add(11.0, soft_tick(), .8)                         # tap
+        m.add(11.15, whoosh(.7, .3))                         # it opens
+        for at in (12.2, 13.0, 13.8): m.add(at, rota_pluck(), .7)
+        m.add(15.0, sting(st), 1.0)
     elif design in ('everyone', 'laptop'):
         lines = VOICE[design][v] + [END_LINE]; W = WINDOWS[design]
         if design == 'everyone':
