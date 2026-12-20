@@ -10,7 +10,8 @@
 </style></head><body><div id="s">
 <div class="brand"><img src="A.png">Rotawise</div>
 <div class="h hd" id="h1"></div>
-<div class="h hd" id="h2">The <em>truth?</em></div>
+<div class="h hd" id="h1b"></div>
+<div class="h hd" id="h2">The <em>truth.</em></div>
 <div class="h hd" id="h3"></div>
 <div id="chart"></div>
 <div id="sub"></div>
@@ -18,25 +19,25 @@
 </div>
 <script src="common.js"></script><script>
 const VS={
-1:{h1:'Everyone thinks<br>they do the <em>most.</em>',claim:'"most"',s1:'Chores done this month, according to each housemate.',N:['Sam','Priya','Leah','Josh'],real:[.92,.78,.66,.28],low:3,s2:'Josh: 3. Everyone else: picking up the slack.',h3:'Rotawise keeps<br><em>the score.</em>',s3:'Whoever has done the least gets the next turn.',screen:'ranks',s4:'Every chore. Every photo. Every point.'},
-2:{h1:'Everyone says they<br>took the <em>bins out.</em>',claim:'"me"',s1:'Bin nights this term, according to each housemate.',N:['Leah','Sam','Priya','Josh'],real:[.86,.72,.62,.2],low:2,s2:'Josh: 2. The bins remember.',h3:'Rotawise<br><em>remembers too.</em>',s3:'Bin night goes to whoever has done it least.',screen:'turn',s4:'A reminder the night before. A name on every bin.'},
-3:{h1:'Everyone swears they<br>bought the <em>loo roll.</em>',claim:'"always"',s1:'Packs bought this term, according to each housemate.',N:['Leah','Priya','Josh','Sam'],real:[.9,.74,.5,.12],low:1,s2:'Sam: 1 pack. In October.',h3:'Rotawise<br><em>keeps receipts.</em>',s3:'"We\'re out" goes to whoever has bought it least.',screen:'home',s4:'Photo of the shop. Optional price. Split fairly.'},
-4:{h1:'Nobody remembers who<br><em>washed up</em> last.',claim:'"me"',s1:'Washing-up nights, according to each housemate.',N:['Priya','Sam','Josh','Leah'],real:[.94,.7,.6,.24],low:3,s2:'Leah: 3. Everyone else: wrinkly hands.',h3:'Rotawise<br><em>does.</em>',s3:'Every chore is logged with a photo.',screen:'check',s4:'Snap it. A housemate checks it. Points on the board.'},
-5:{h1:'Every house<br>has a <em>Josh.</em>',claim:'"loads"',s1:'Chores done this month, according to each housemate.',N:['Sam','Priya','Leah','Josh'],real:[.88,.8,.7,.16],low:2,s2:'Josh: 2. Josh thinks it\'s 10.',h3:'Rotawise makes<br>Josh <em>fair.</em>',s3:'The next turn goes to Josh. Automatically.',screen:'turn',s4:'No nagging. No group chat. Just his turn.'}};
+1:{lie:'But who\'s<br><em>lying?</em>',h1:'Everyone thinks<br>they\'ve done the<br><em>most chores.</em>',claim:'"most"',s1:'Chores done this month, according to each housemate.',N:['Sam','Priya','Leah','Josh'],real:[.92,.78,.66,.28],low:3,s2:'Josh: 3. Everyone else: picking up the slack.',h3:'Rotawise keeps<br><em>the score.</em>',s3:'Whoever has done the least gets the next turn.',screen:'ranks',s4:'Every chore. Every photo. Every point.'},
+2:{lie:'So who\'s<br><em>lying?</em>',h1:'Everyone says they<br>took the <em>bins out.</em>',claim:'"me"',s1:'Bin nights this term, according to each housemate.',N:['Leah','Sam','Priya','Josh'],real:[.86,.72,.62,.2],low:2,s2:'Josh: 2. The bins remember.',h3:'Rotawise<br><em>remembers too.</em>',s3:'Bin night goes to whoever has done it least.',screen:'turn',s4:'A reminder the night before. A name on every bin.'},
+3:{lie:'So who\'s<br><em>lying?</em>',h1:'Everyone swears<br>they bought the<br><em>loo roll.</em>',claim:'"always"',s1:'Packs bought this term, according to each housemate.',N:['Leah','Priya','Josh','Sam'],real:[.9,.74,.5,.12],low:1,s2:'Sam: 1 pack. In October.',h3:'Rotawise<br><em>keeps receipts.</em>',s3:'"We\'re out" goes to whoever has bought it least.',screen:'home',s4:'Photo of the shop. Optional price. Split fairly.'},
+4:{lie:'So who\'s<br><em>lying?</em>',h1:'Everyone thinks<br>they did the<br><em>washing up.</em>',claim:'"me"',s1:'Washing-up nights, according to each housemate.',N:['Priya','Sam','Josh','Leah'],real:[.94,.7,.6,.24],low:3,s2:'Leah: 3. Everyone else: wrinkly hands.',h3:'Rotawise<br><em>does.</em>',s3:'Every chore is logged with a photo.',screen:'check',s4:'Snap it. A housemate checks it. Points on the board.'},
+5:{lie:'But does<br><em>he?</em>',h1:'Every house<br>has a <em>Josh.</em>',claim:'"loads"',s1:'Chores done this month, according to each housemate.',N:['Sam','Priya','Leah','Josh'],real:[.88,.8,.7,.16],low:2,s2:'Josh: 2. Josh thinks it\'s 10.',h3:'Rotawise makes<br>Josh <em>fair.</em>',s3:'The next turn goes to Josh. Automatically.',screen:'turn',s4:'No nagging. No group chat. Just his turn.'}};
 const V=VS[new URLSearchParams(location.search).get('v')||1];
-$('h1').innerHTML=V.h1;$('h3').innerHTML=V.h3;
+$('h1').innerHTML=V.h1;$('h1b').innerHTML=V.lie;$('h3').innerHTML=V.h3;
 $('phw').outerHTML=phone('ph1',V.screen);
 document.getElementById('s').insertAdjacentHTML('beforeend',END);
 const real=V.real,fair=[.7,.68,.66,.64];
 $('chart').innerHTML=V.N.map(n=>`<div class="col"><div class="v"></div><b></b><div class="n">${n}</div></div>`).join('');
 function render(t){
-  show($('h1'),t,.2,4.2);show($('h2'),t,4.4,7.6);show($('h3'),t,7.8,11.0);
+  show($('h1'),t,.2,2.95);show($('h1b'),t,3.0,4.45);show($('h2'),t,4.5,7.6);show($('h3'),t,7.8,11.0);
   const cols=[...$('chart').children];
   const grow=inout(seg(t,1.0,2.6)), tr=inout(seg(t,4.6,5.8)), fx=inout(seg(t,8.0,9.4));
   const cout=seg(t,10.6,11.0);
   $('chart').style.opacity=seg(t,.8,1.1)*(1-cout);
   cols.forEach((c,i)=>{
-    let h=grow*.96; h=h+(real[i]-h)*tr; h=h+(fair[i]-h)*fx;
+    let h=grow*.96; h+=.035*Math.sin((t-3)*9+i*1.7)*seg(t,3.0,3.3)*(1-seg(t,4.3,4.6)); h=h+(real[i]-h)*tr; h=h+(fair[i]-h)*fx;
     c.querySelector('b').style.height=(h*360)+'px';
     let lbl=t<4.6?V.claim:(i===3&&fx===0?V.low+'':Math.round(h*10)+'');
     c.querySelector('.v').textContent=t>1.6?lbl:'';
@@ -45,7 +46,7 @@ function render(t){
     c.querySelector('b').style.opacity=fx>0?.35+.65*fx:1;
   });
   const s=$('sub');s.style.top='780px';
-  if(t<4.4){s.textContent=V.s1;show(s,t,1.8,4.2);}
+  if(t<3.0){s.textContent=V.s1;show(s,t,1.6,2.95);} else if(t<4.5){s.textContent='';}
   else if(t<7.8){s.textContent=V.s2;show(s,t,6.2,7.6);}
   else if(t<11){s.textContent=V.s3;show(s,t,8.6,11.0);}
   else {s.style.top='830px';s.textContent=V.s4;show(s,t,11.6,14.4);}
@@ -53,5 +54,8 @@ function render(t){
   document.querySelector('.brand').style.opacity=1-seg(t,14,14.4);
   endcard(t,14.4);
 }
+// slow the story down so the voice has room: real time → original timeline
+const WARP=[[0,0],[3.2,2.95],[5.6,4.5],[10.6,7.7],[15.8,11.3],[18.9,14.4],[22.1,17.5]];
+const _render=render;render=function(t){for(let i=1;i<WARP.length;i++){const [r0,o0]=WARP[i-1],[r1,o1]=WARP[i];if(t<=r1||i===WARP.length-1)return _render(o0+(t-r0)*(o1-o0)/(r1-r0));}};
 render(0);
 </script></body></html>

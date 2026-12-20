@@ -91,18 +91,18 @@ def sting(k):
 # ---------- voice ----------
 VOICE = {
  'everyone': {
-  1: ['Everyone thinks they do the most.', 'But Josh has only done three.', 'Rotawise keeps the score.', 'Every chore, every point.'],
-  2: ['Everyone says they took the bins out.', 'But Josh has only done it twice.', 'Rotawise remembers, so you don\'t have to.', 'Least done goes next.'],
-  3: ['Everyone swears they bought the loo roll.', 'But Sam\'s only bought one pack, back in October.', 'Rotawise keeps the receipts.', 'Whoever\'s bought it least buys it next.'],
-  4: ['Nobody remembers who washed up last.', 'But Leah\'s only done it three times.', 'Rotawise remembers, with a photo every time.', 'Snap it, and a housemate checks it.'],
-  5: ['Every house has a Josh.', 'He\'s done two chores, but he thinks it\'s ten.', 'Rotawise makes Josh fair.', 'The next turn is Josh\'s.']},
+  1: ['Everyone thinks they\'ve done the most chores.', 'But who\'s lying?', 'Here\'s the truth. Josh has only done three.', 'Rotawise counts every chore. Least done goes next.', 'Every chore, every point.'],
+  2: ['Everyone says they took the bins out.', 'So who\'s lying?', 'Here\'s the truth. Josh has only done it twice.', 'Rotawise remembers. Least done goes next.', 'With a reminder the night before.'],
+  3: ['Everyone swears they bought the loo roll.', 'So who\'s lying?', 'Here\'s the truth. Sam\'s bought one pack, since October.', 'Rotawise keeps the receipts.', 'Whoever\'s bought the least buys it next.'],
+  4: ['Everyone thinks they did the washing up.', 'So who\'s lying?', 'Here\'s the truth. Leah\'s only done it three times.', 'Rotawise remembers, with a photo every time.', 'Snap it, and a housemate checks it.'],
+  5: ['Every house has a Josh.', 'But does he?', 'Here\'s the truth. Josh has done two.', 'Rotawise makes Josh fair.', 'The next turn is Josh\'s.']},
  'laptop': {
   1: ['Bin night, with no group chat.', 'Every house gets just one ping.', 'And whoever\'s done the least takes the bins out.'],
   2: ['This is what fair looks like.', 'Each house gets one ping.', 'And by the morning, every bin is out.'],
   3: ['One street, zero arguments.', 'Rotawise picks who\'s up tonight.', 'No nagging, and no notes on the fridge.'],
   4: ['Watch a whole street take the bins out.', 'Eleven p.m., two houses, two pings.', 'And by seven, the bins are out.'],
   5: ['Bins out, and nobody asked twice.', 'It goes to whoever\'s done the least.', 'Fair chores, for the whole house.']}}
-WINDOWS = {'everyone': [(.3, 4.2), (4.5, 7.7), (7.9, 11.3), (11.6, 14.3), (14.8, 18.2)],
+WINDOWS = {'everyone': [(.3, 3.1), (3.3, 5.5), (5.7, 10.4), (10.7, 15.6), (15.9, 18.8), (19.1, 22.6)],
            'laptop': [(.3, 2.9), (3.1, 7.0), (7.3, 12.3), (12.9, 16.2)]}
 VOICE_SPEED, VOICE_PITCH = 0.85, 1.09   # Alan: quicker and a bit higher = livelier
 END_LINE = 'Rotawise, coming soon to app stores.'
@@ -172,8 +172,8 @@ def build(design, v, dur, st, model):
     elif design in ('everyone', 'laptop'):
         lines = VOICE[design][v] + [END_LINE]; W = WINDOWS[design]
         if design == 'everyone':
-            for at in (1.0, 4.6, 8.1): m.add(at, whoosh(.7, .35))
-            m.add(5.9, soft_tick(), .6); m.add(14.4, sting(st), .55)
+            for at in (1.0, 5.6, 10.6): m.add(at, whoosh(.7, .35))
+            m.add(7.6, soft_tick(), .6); m.add(18.9, sting(st), .55)
         else:
             m.add(1.0, whoosh(.8, .4)); m.add(12.3, whoosh(.7, .35)); m.add(12.6, sting(st), .55)
         vo = Mix(dur)
