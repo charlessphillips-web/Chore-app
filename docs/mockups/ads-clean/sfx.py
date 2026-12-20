@@ -91,11 +91,11 @@ def sting(k):
 # ---------- voice ----------
 VOICE = {
  'everyone': {
-  1: ['Everyone thinks they do the most, right?', 'But the truth? Josh has done three.', 'Rotawise keeps the score for you.', 'Every chore, every point.'],
+  1: ['Everyone thinks they do the most.', 'But Josh has only done three.', 'Rotawise keeps the score.', 'Every chore, every point.'],
   2: ['Everyone says they took the bins out.', 'But Josh has only done it twice.', 'Rotawise remembers, so you don\'t have to.', 'Least done goes next.'],
-  3: ['Everyone swears they bought the loo roll.', 'Sam\'s bought one pack, back in October.', 'Rotawise keeps the receipts.', 'Bought it least? You\'re up next.'],
-  4: ['Nobody remembers who washed up last.', 'Turns out Leah\'s only done it three times.', 'Rotawise does, with a photo every time.', 'Snap it, and a housemate checks it.'],
-  5: ['Every house has a Josh.', 'Josh has done two. He thinks it\'s ten.', 'Rotawise makes Josh fair.', 'Next turn? Josh. No nagging.']},
+  3: ['Everyone swears they bought the loo roll.', 'But Sam\'s only bought one pack, back in October.', 'Rotawise keeps the receipts.', 'Whoever\'s bought it least buys it next.'],
+  4: ['Nobody remembers who washed up last.', 'But Leah\'s only done it three times.', 'Rotawise remembers, with a photo every time.', 'Snap it, and a housemate checks it.'],
+  5: ['Every house has a Josh.', 'He\'s done two chores, but he thinks it\'s ten.', 'Rotawise makes Josh fair.', 'The next turn is Josh\'s.']},
  'laptop': {
   1: ['Bin night, with no group chat.', 'Every house gets just one ping.', 'And whoever\'s done the least takes the bins out.'],
   2: ['This is what fair looks like.', 'Each house gets one ping.', 'And by the morning, every bin is out.'],
@@ -107,7 +107,32 @@ WINDOWS = {'everyone': [(.3, 4.2), (4.5, 7.7), (7.9, 11.3), (11.6, 14.3), (14.8,
 VOICE_SPEED, VOICE_PITCH = 0.85, 1.09   # Alan: quicker and a bit higher = livelier
 END_LINE = 'Rotawise, coming soon to app stores.'
 
+_KOK = None
+KOKORO_SPEED, KOKORO_PAUSE = 0.95, 0.38   # Fable: a touch slower, with a real pause between sentences
+def say_kokoro(text, voice):
+    global _KOK
+    import re
+    if _KOK is None:
+        from kokoro_onnx import Kokoro
+        D = '/tmp/claude-0/s/480249924970/scratchpad/voices/'
+        _KOK = Kokoro(D + 'kokoro.onnx', D + 'voices.bin')
+    parts = [p for p in re.split(r'(?<=[.?!])\s+', text.strip()) if p]
+    out = []
+    for i, p in enumerate(parts):
+        x, sr = _KOK.create(p, voice=voice, speed=KOKORO_SPEED, lang='en-gb')
+        x = np.interp(np.arange(0, len(x), sr / SR), np.arange(len(x)), x)
+        nz = np.where(np.abs(x) > .01)[0]                       # trim silence at the ends
+        if len(nz): x = x[max(0, nz[0] - 200):nz[-1] + 2000]
+        out.append(x)
+        if i < len(parts) - 1: out.append(np.zeros(int(KOKORO_PAUSE * SR)))
+    return np.concatenate(out)
+
 def say(text, model, window):
+    if model.startswith('kokoro:'):
+        x = say_kokoro(text, model.split(':', 1)[1]); room = window[1] - window[0]; d = len(x) / SR
+        if d > room:
+            r = min(1.12, d / room); x = np.interp(np.arange(0, len(x), r), np.arange(len(x)), x)
+        return x / (np.abs(x).max() + 1e-9) * .9
     tmp = os.path.join(HERE, '_vo.wav')
     subprocess.run(['python3', '-m', 'piper', '-m', model, '-f', tmp, '--length-scale', str(VOICE_SPEED), '--noise-scale', '0.8',
                     '--noise-w-scale', '1.0', '--sentence-silence', '0.08'], input=text.encode(), check=True, capture_output=True)
