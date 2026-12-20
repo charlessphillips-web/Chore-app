@@ -3,6 +3,7 @@ usage: python3 sfx.py <design> <version> <seconds> <out.wav> [sting 1-5] [voice-
 designs: wheel, toomuch, everyone, laptop, stings (demo of all 5 stings)"""
 import sys, os, subprocess, wave, numpy as np
 SR = 44100
+HOOK = int(os.environ.get('HOOK', '0'))
 rng = np.random.default_rng(3)
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -123,9 +124,10 @@ def build(design, v, dur, st, model):
     m = Mix(dur)
     if design == 'wheel':
         ti = {1: 4, 2: 1, 3: 3, 4: 2, 5: 4}[v]; TOT = 360 * 5 + (360 - ti * 45); last = 0
-        m.add(1.0, whoosh(.8, .6))
-        for i in range(int(1.3 * 600), int(6.0 * 600)):
-            t = i / 600; sp = (t - 1.3) / 4.7; r = TOT * (1 - (1 - sp) ** 5); c = int((r + 22.5) / 45)
+        S0 = 0.0 if HOOK else 1.3
+        if not HOOK: m.add(1.0, whoosh(.8, .6))
+        for i in range(int(S0 * 600), int(6.0 * 600)):
+            t = i / 600; sp = (t - S0) / (6.0 - S0); r = TOT * (1 - (1 - sp) ** 5); c = int((r + 22.5) / 45)
             if c != last: m.add(t, soft_tick(), .9); last = c
         m.add(6.05, sour_again(), .9); m.add(8.4, whoosh(.7, .4)); m.add(10.5, rota_pluck(), .9)
         m.add(13.3, sting(st), 1.0)
