@@ -91,11 +91,11 @@ def sting(k):
 # ---------- voice ----------
 VOICE = {
  'everyone': {
-  1: ['Everyone thinks they\'ve done the most chores.', 'But who\'s lying?', 'Here\'s the truth. Josh has only done three.', 'Rotawise counts every chore. Least done goes next.', 'Every chore, every point.'],
-  2: ['Everyone says they took the bins out.', 'So who\'s lying?', 'Here\'s the truth. Josh has only done it twice.', 'Rotawise remembers. Least done goes next.', 'With a reminder the night before.'],
-  3: ['Everyone swears they bought the loo roll.', 'So who\'s lying?', 'Here\'s the truth. Sam\'s bought one pack, since October.', 'Rotawise keeps the receipts.', 'Whoever\'s bought the least buys it next.'],
-  4: ['Everyone thinks they did the washing up.', 'So who\'s lying?', 'Here\'s the truth. Leah\'s only done it three times.', 'Rotawise remembers, with a photo every time.', 'Snap it, and a housemate checks it.'],
-  5: ['Every house has a Josh.', 'But does he?', 'Here\'s the truth. Josh has done two.', 'Rotawise makes Josh fair.', 'The next turn is Josh\'s.']},
+  1: ['Everyone thinks they\'ve done the most chores.', 'But who\'s lying?', 'The truth? Josh has only done three.', 'Rotawise counts every chore. Least done goes next.', 'Every chore, every point.'],
+  2: ['Everyone says they took the bins out.', 'So who\'s lying?', 'The truth? Josh has only done it twice.', 'Rotawise remembers. Least done goes next.', 'With a reminder the night before.'],
+  3: ['Everyone swears they bought the loo roll.', 'So who\'s lying?', 'The truth? Sam\'s bought one pack, since October.', 'Rotawise keeps the receipts.', 'Whoever\'s bought the least buys it next.'],
+  4: ['Everyone thinks they did the washing up.', 'So who\'s lying?', 'The truth? Leah\'s only done it three times.', 'Rotawise remembers, with a photo every time.', 'Snap it, and a housemate checks it.'],
+  5: ['Every house has a Josh.', 'But does he?', 'The truth? Josh has done two.', 'Rotawise makes Josh fair.', 'The next turn is Josh\'s.']},
  'laptop': {
   1: ['Bin night, with no group chat.', 'Every house gets just one ping.', 'And whoever\'s done the least takes the bins out.'],
   2: ['This is what fair looks like.', 'Each house gets one ping.', 'And by the morning, every bin is out.'],
@@ -124,7 +124,7 @@ def say_kokoro(text, voice):
         nz = np.where(np.abs(x) > .01)[0]                       # trim silence at the ends
         if len(nz): x = x[max(0, nz[0] - 200):nz[-1] + 2000]
         out.append(x)
-        if i < len(parts) - 1: out.append(np.zeros(int(KOKORO_PAUSE * SR)))
+        if i < len(parts) - 1: out.append(np.zeros(int((.12 if p.endswith('?') else KOKORO_PAUSE) * SR)))   # short gap after a question
     return np.concatenate(out)
 
 def say(text, model, window):
