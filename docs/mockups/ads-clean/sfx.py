@@ -108,7 +108,7 @@ VOICE_SPEED, VOICE_PITCH = 0.85, 1.09   # Alan: quicker and a bit higher = livel
 END_LINE = 'Rotawise, coming soon to app stores.'
 
 _KOK = None
-KOKORO_SPEED, KOKORO_PAUSE = 0.95, 0.38   # Fable: a touch slower, with a real pause between sentences
+KOKORO_SPEED, KOKORO_PAUSE, KOKORO_SEMIS = 0.95, 0.38, -1.5   # Fable: a touch slower, with a real pause between sentences
 def say_kokoro(text, voice):
     global _KOK
     import re
@@ -125,7 +125,13 @@ def say_kokoro(text, voice):
         if len(nz): x = x[max(0, nz[0] - 200):nz[-1] + 2000]
         out.append(x)
         if i < len(parts) - 1: out.append(np.zeros(int((.12 if p.endswith('?') else KOKORO_PAUSE) * SR)))   # short gap after a question
-    return np.concatenate(out)
+    x = np.concatenate(out)
+    if KOKORO_SEMIS:   # lower the pitch a little, same speed (owner picked "Fable, a bit lower")
+        r = 2 ** (KOKORO_SEMIS / 12); t1, t2 = os.path.join(HERE, '_k1.wav'), os.path.join(HERE, '_k2.wav')
+        with wave.open(t1, 'w') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x / (np.abs(x).max() + 1e-9) * .9 * 32767).astype(np.int16).tobytes())
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', t1, '-af', f'asetrate={SR}*{r},aresample={SR},atempo={1/r:.5f}', t2], check=True)
+        with wave.open(t2) as w: x = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768
+    return x
 
 def say(text, model, window):
     if model.startswith('kokoro:'):
